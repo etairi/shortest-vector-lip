@@ -40,6 +40,7 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Lemma 18, call count `N(w, M) ≤ 2^{3(a+2)w} M²` and Eq. (31) | Proved for abstract trees |
 | Step 5 greedy pivots: distinct, `k ≤ ⌈dm/R⌉`, and `k ⌊log₂ A⌋ ≤ 16 d` (Eq. (34)) | Proved |
 | Rational forms: rational projections and centers, discreteness of integer spans, ℚ- and ℝ-ranks | Proved |
+| Bridge from rational Gram matrices to real lattices: `isoMatrices G G' ≃ latticeTransporter K K'`, `aut G ≃* Aut(K)` | Proved |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -140,6 +141,7 @@ and `Quot.sound`.
 | [Lattice/RationalForm.lean](SingleExponentialLIP/Lattice/RationalForm.lean) | Rational forms: projections, centers, discreteness, ranks |
 | [Cost/PotentialTree.lean](SingleExponentialLIP/Cost/PotentialTree.lean) | The potential call tree of Algorithm 1.1 and `Shell_D` |
 | [Cost/PotentialTreeFacts.lean](SingleExponentialLIP/Cost/PotentialTreeFacts.lean), [Cost/PotentialTreeValid.lean](SingleExponentialLIP/Cost/PotentialTreeValid.lean) | Validity of the potential call tree and its `2^{2^199 n}` node bound |
+| [Lattice/GramRealization.lean](SingleExponentialLIP/Lattice/GramRealization.lean) | Realizing rational Gram matrices in Euclidean space; the bridge to lattice transporters |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

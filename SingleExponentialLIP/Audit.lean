@@ -29,6 +29,7 @@ import SingleExponentialLIP.Shell.Greedy
 import SingleExponentialLIP.Cost.PotentialTree
 import SingleExponentialLIP.Cost.PotentialTreeFacts
 import SingleExponentialLIP.Cost.PotentialTreeValid
+import SingleExponentialLIP.Lattice.GramRealization
 import Lean.Util.CollectAxioms
 
 /-!

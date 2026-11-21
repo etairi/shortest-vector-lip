@@ -33,6 +33,7 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.Cost.PivotCount, `SingleExponentialLIP.Lattice.RationalForm,
     `SingleExponentialLIP.Cost.PotentialTree, `SingleExponentialLIP.Shell.Greedy,
     `SingleExponentialLIP.Cost.PotentialTreeFacts, `SingleExponentialLIP.Cost.PotentialTreeValid,
+    `SingleExponentialLIP.Lattice.GramRealization,
     `SingleExponentialLIP.Groups.Cosets,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
