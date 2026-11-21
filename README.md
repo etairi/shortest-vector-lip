@@ -45,8 +45,14 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Lemma 12, first part: abelian sections `≤ 2w² · 3^{m/3}` | Proved, assuming [KP89] (a stated hypothesis) |
 | Word-RAM multi-word arithmetic: compare, copy, add, subtract, multiply, shifts, bit tests, division with remainder, binary gcd; signed integers with Euclidean division; bit-string input and output | Proved (exact instruction bounds, at every word size `w ≥ 2`) |
 | Exact rational coordinates: realization in Euclidean space and orthogonal projections computed by cslib-frontier's verified Bareiss solver | Proved |
-| Word-RAM realization of the algorithm | In progress (rationals and linear algebra next) |
-| Remaining parts of Sections 2–7 | In progress |
+| Executable algorithm (Level F), proved against the mathematics for every oracle meeting its specification: Lemma 1 (spans, kernels, sections, projections), the Gram realization of Theorem 2's proof, Lemma 2 (relevant vectors, shortest shells), the projection chain and the lattice level of Algorithm 1.1 (Proposition 1, Lemma 3, Theorem 2), Step 1 (Gram-graph transporter), Step 2 (thresholds, Lemma 7 via shrunk subspaces, branch selection matching the potential call tree), Step 3 (Eq. (13)), Lemma 4 (`R_D`), Lemma 5 (gluing), Lemma 11 (2-adic lifting), Lemma 15 (isotypic summands), compact cosets and Lemma 17 | Proved |
+| Permutation-group layer (orbits, Schreier generators, pruning, pointwise stabilizers, orders) and integral matrix groups on `M/3M` (Lemma 8, computational side) | Proved, on a constructive-membership oracle |
+| Lemma 12, second part (central simple algebras: base change, Skolem–Noether for matrix algebras, Jordan's theorem) | Proved, assuming [Col07] |
+| Lemma 9, existence of a base tuple with trivial stabilizer | Proved, assuming [HM16] |
+| Lemma 1 height bounds (`m^{O(1)}(H+1)` with explicit constants) and LDL entries as ratios of minors | Proved |
+| Cited results stated as explicit hypotheses with verbatim source quotes: [KB79] (square Hermite normal form; the row-style form is derived), [MV13], [KL90] (P6, P11, P15, P16 and constructive membership), [LST26], [SW19], [Bab16], [FSG23], [LLL82], [HM16], [GK00], [Col07], [Rob24], [KP89] | Stated |
+| Word-RAM realization: multi-word integers and rationals, Bareiss elimination, the rational solver, vectors, matrices, orthogonal projections, input parsing and answer printing | Proved (exact instruction bounds) |
+| Remaining: Corollary 1, Lemmas 10, 14, 16, 18 and Steps 4–5 at Level F; the mutual recursion and Proposition 2 at Level F; Level W for the group layer and the recursion; Lemma 20 and Theorem 3's cost assembly; the final theorem | In progress |
 
 ## Requirements
 
@@ -154,6 +160,14 @@ and `Quot.sound`.
 | [WordRAM/Bignum/Bits.lean](SingleExponentialLIP/WordRAM/Bignum/Bits.lean) | Reading and writing the binary encodings of numbers (input parsing, output printing) |
 | [Cost/PotentialTreeFuel.lean](SingleExponentialLIP/Cost/PotentialTreeFuel.lean) | Fuel sufficiency (depth `O(n)`) of the potential call tree |
 | [Algorithm/Ambient.lean](SingleExponentialLIP/Algorithm/Ambient.lean) | Rational coordinates, their realization, and exact orthogonal projections |
+| [Algorithm/](SingleExponentialLIP/Algorithm/) `Oracles`, `CitedOracles`, `Interfaces` | Cited algorithms as oracle structures (function and specification); interfaces for Corollary 1 and Lemma 16 |
+| [Algorithm/](SingleExponentialLIP/Algorithm/) `Lattices`, `Hermite`, `HNFFromSquare`, `GramRealize`, `ShortestShellF`, `ShellChainF`, `LatticeFilter`, `LatticeStepF` | Lattice side of the executable algorithm (Lemmas 1–3, Theorem 2, Algorithm 1.1's lattice level) |
+| [Algorithm/](SingleExponentialLIP/Algorithm/) `ShellData`, `Dichotomy`, `BranchF`, `GramGraph`, `BaseCosets`, `Step3F`, `GlueF` | Finite side (`Shell_D` Steps 1–3, Lemmas 4, 5, 7) |
+| [Algorithm/](SingleExponentialLIP/Algorithm/) `SLP`, `PermGroups`, `MatrixGroups`, `Cosets`, `TupleTransporter`, `Isotypic` | Group layer (straight-line programs, permutation groups, Lemma 8, compact cosets, Lemmas 11, 15, 17) |
+| [Groups/CentralSimpleIndex.lean](SingleExponentialLIP/Groups/CentralSimpleIndex.lean), [Groups/RadicalBase.lean](SingleExponentialLIP/Groups/RadicalBase.lean) | Lemma 12 (second part) and Lemma 9's existence argument |
+| [Cited/Structural.lean](SingleExponentialLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([HM16], [GK00], [Col07], [Rob24]) |
+| [Cost/Heights.lean](SingleExponentialLIP/Cost/Heights.lean) | Heights and Lemma 1's bounds |
+| [WordRAM/LinAlg/](SingleExponentialLIP/WordRAM/LinAlg/) `Bareiss`, `RatSolve`, `RatVec`, `Proj`; [WordRAM/Bignum/Rat.lean](SingleExponentialLIP/WordRAM/Bignum/Rat.lean); [WordRAM/IO.lean](SingleExponentialLIP/WordRAM/IO.lean) | Word-RAM rationals, linear algebra and input/output |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing
