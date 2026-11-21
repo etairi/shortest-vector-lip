@@ -35,7 +35,11 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Theorem 2, reduction to points: relevant vectors generate `K`; `uK = K'` iff `uV(K) = V(K')` | Proved (relevance is defined by Voronoi's coset criterion) |
 | Lemma 5 (gluing): compatible piece isometries glue uniquely, and only compatible ones do | Proved (the computation is not yet formalized) |
 | Step 2 of `Shell_D`: Lemma 7 over ℚ on the stars; the cut is intrinsic; ℚ- and ℝ-ranks agree | Proved |
-| Theorem 3, counting: valid call trees of rank `n` have at most `2^{2^198 n}` leaves and `2^{2^199 n}` nodes | Proved for abstract trees; that the algorithm's tree is valid is not yet formalized |
+| Theorem 3, counting: valid call trees of rank `n` have at most `2^{2^198 n}` leaves and `2^{2^199 n}` nodes | Proved |
+| The potential call tree of Algorithm 1.1 (all five steps of `Shell_D`) is valid, so it has at most `2^{2^199 n}` nodes, for lattices in a rational form | Proved (the per-node bit cost and the matching of the potential tree to an executable algorithm are not yet formalized) |
+| Lemma 18, call count `N(w, M) ≤ 2^{3(a+2)w} M²` and Eq. (31) | Proved for abstract trees |
+| Step 5 greedy pivots: distinct, `k ≤ ⌈dm/R⌉`, and `k ⌊log₂ A⌋ ≤ 16 d` (Eq. (34)) | Proved |
+| Rational forms: rational projections and centers, discreteness of integer spans, ℚ- and ℝ-ranks | Proved |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -129,6 +133,13 @@ and `Quot.sound`.
 | [Geometry/Gluing.lean](SingleExponentialLIP/Geometry/Gluing.lean) | Lemma 5: extension of Gram-preserving families and gluing of piece isometries |
 | [Shell/Branch.lean](SingleExponentialLIP/Shell/Branch.lean) | Step 2 of `Shell_D`: eligible pivots, rational stars, the intrinsic cut |
 | [Cost/CallTree.lean](SingleExponentialLIP/Cost/CallTree.lean) | Theorem 3: the potential argument bounding leaves and nodes of valid call trees |
+| [Cost/AssemblyCount.lean](SingleExponentialLIP/Cost/AssemblyCount.lean) | Lemma 18: Eq. (31) and the call count `2^{cw} M²` |
+| [Cost/PivotCount.lean](SingleExponentialLIP/Cost/PivotCount.lean) | Eq. (34): `k ⌊log₂ A⌋ ≤ 16 d` |
+| [Shell/Children.lean](SingleExponentialLIP/Shell/Children.lean) | Centered fibers and levels have smaller dimension (Proposition 2) |
+| [Shell/Greedy.lean](SingleExponentialLIP/Shell/Greedy.lean) | Step 5: the greedy chain of star spans, its stopping index and distinct pivots |
+| [Lattice/RationalForm.lean](SingleExponentialLIP/Lattice/RationalForm.lean) | Rational forms: projections, centers, discreteness, ranks |
+| [Cost/PotentialTree.lean](SingleExponentialLIP/Cost/PotentialTree.lean) | The potential call tree of Algorithm 1.1 and `Shell_D` |
+| [Cost/PotentialTreeFacts.lean](SingleExponentialLIP/Cost/PotentialTreeFacts.lean), [Cost/PotentialTreeValid.lean](SingleExponentialLIP/Cost/PotentialTreeValid.lean) | Validity of the potential call tree and its `2^{2^199 n}` node bound |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing
