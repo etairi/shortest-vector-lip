@@ -19,6 +19,8 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Shortest shells: `λ₁`, symmetry, separation, `#X ≤ 3^r`, first step of Lemma 2 | Proved |
 | Lemma 6: star dimension, positivity, `s ≤ 1/2`, subset monotonicity, Eqs. (8)–(9), spherical-code estimate | Proved (assembling the lower bound (7) remains) |
 | Lemma 7: supermodularity, least maximizer, both alternatives, invariance | Proved (the computation via [FSG23] is not yet formalized) |
+| Lemma 3 (lifting through a shortest span) and the rank identity of Proposition 1 | Proved |
+| Lemmas 10 and 12: `k ≤ 2φ(k)²`, `k ≤ 4^{φ(k)}`, finite unit groups of number fields | Proved |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -93,6 +95,9 @@ and `Quot.sound`.
 | [Shell/Quantile.lean](SingleExponentialLIP/Shell/Quantile.lean) | Windows, quota `B`, quantile `s_h` of Eq. (6), Eqs. (8)–(9) |
 | [Shell/SubspaceDichotomy.lean](SingleExponentialLIP/Shell/SubspaceDichotomy.lean) | Lemma 7: the objective (10), its least maximizer and the dichotomy |
 | [Shell/Threshold.lean](SingleExponentialLIP/Shell/Threshold.lean) | Lemma 6 for configurations (5): star dimension, positivity, recentering, Eqs. (8)–(9) |
+| [Geometry/SubspaceIso.lean](SingleExponentialLIP/Geometry/SubspaceIso.lean) | Isometries between subspaces: composition, inverse, restriction, orthogonal sums |
+| [Lattice/Restriction.lean](SingleExponentialLIP/Lattice/Restriction.lean) | Lattice and point transporters; Lemma 3; rank identity of Proposition 1 |
+| [Groups/CyclotomicBounds.lean](SingleExponentialLIP/Groups/CyclotomicBounds.lean) | Totient bounds and finite unit groups of number fields (Lemmas 10, 12) |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

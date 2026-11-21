@@ -4,6 +4,8 @@ import SingleExponentialLIP.Shell.Quantile
 import SingleExponentialLIP.Shell.SubspaceDichotomy
 import SingleExponentialLIP.Shell.Threshold
 import SingleExponentialLIP.Geometry.SphericalCodes
+import SingleExponentialLIP.Lattice.Restriction
+import SingleExponentialLIP.Groups.CyclotomicBounds
 import Lean.Util.CollectAxioms
 
 /-!
