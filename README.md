@@ -41,6 +41,9 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Step 5 greedy pivots: distinct, `k ≤ ⌈dm/R⌉`, and `k ⌊log₂ A⌋ ≤ 16 d` (Eq. (34)) | Proved |
 | Rational forms: rational projections and centers, discreteness of integer spans, ℚ- and ℝ-ranks | Proved |
 | Bridge from rational Gram matrices to real lattices: `isoMatrices G G' ≃ latticeTransporter K K'`, `aut G ≃* Aut(K)` | Proved |
+| Lemma 12, first part: abelian sections `≤ 2w² · 3^{m/3}` | Proved, assuming [KP89] (a stated hypothesis) |
+| Word-RAM multi-word arithmetic: compare, copy, add, subtract, multiply, shifts, bit tests, division with remainder; signed integers | Proved (exact instruction bounds, at every word size `w ≥ 2`) |
+| Word-RAM realization of the algorithm | In progress (rationals, linear algebra and I/O next) |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -142,6 +145,10 @@ and `Quot.sound`.
 | [Cost/PotentialTree.lean](SingleExponentialLIP/Cost/PotentialTree.lean) | The potential call tree of Algorithm 1.1 and `Shell_D` |
 | [Cost/PotentialTreeFacts.lean](SingleExponentialLIP/Cost/PotentialTreeFacts.lean), [Cost/PotentialTreeValid.lean](SingleExponentialLIP/Cost/PotentialTreeValid.lean) | Validity of the potential call tree and its `2^{2^199 n}` node bound |
 | [Lattice/GramRealization.lean](SingleExponentialLIP/Lattice/GramRealization.lean) | Realizing rational Gram matrices in Euclidean space; the bridge to lattice transporters |
+| [Groups/AbelianSections.lean](SingleExponentialLIP/Groups/AbelianSections.lean) | Lemma 12, first part, with the Kovács–Praeger bound as a hypothesis |
+| [WordRAM/Bignum/Basic.lean](SingleExponentialLIP/WordRAM/Bignum/Basic.lean) | Canonical multi-word blocks (`Nat.digits` in base `2^{⌊w/2⌋}`), frame lemmas, conventions |
+| [WordRAM/Numbers.lean](SingleExponentialLIP/WordRAM/Numbers.lean) | Memory representation of integers, rationals, vectors and matrices |
+| [WordRAM/Bignum/](SingleExponentialLIP/WordRAM/Bignum/) `Compare`, `Add`, `Sub`, `Shift`, `Mul`, `DivMod`, `Int` | Word-RAM routines with `ExecWithin` contracts and explicit instruction bounds |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

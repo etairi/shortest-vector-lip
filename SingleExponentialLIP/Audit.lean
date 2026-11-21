@@ -30,6 +30,16 @@ import SingleExponentialLIP.Cost.PotentialTree
 import SingleExponentialLIP.Cost.PotentialTreeFacts
 import SingleExponentialLIP.Cost.PotentialTreeValid
 import SingleExponentialLIP.Lattice.GramRealization
+import SingleExponentialLIP.Groups.AbelianSections
+import SingleExponentialLIP.WordRAM.Bignum.Basic
+import SingleExponentialLIP.WordRAM.Numbers
+import SingleExponentialLIP.WordRAM.Bignum.Compare
+import SingleExponentialLIP.WordRAM.Bignum.Add
+import SingleExponentialLIP.WordRAM.Bignum.Sub
+import SingleExponentialLIP.WordRAM.Bignum.Shift
+import SingleExponentialLIP.WordRAM.Bignum.Mul
+import SingleExponentialLIP.WordRAM.Bignum.Int
+import SingleExponentialLIP.WordRAM.Bignum.DivMod
 import Lean.Util.CollectAxioms
 
 /-!
