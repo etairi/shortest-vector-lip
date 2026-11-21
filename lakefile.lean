@@ -25,6 +25,9 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.Groups.ScalarCommutators, `SingleExponentialLIP.Groups.IntegralGroups,
     `SingleExponentialLIP.Lattice.Projection, `SingleExponentialLIP.Shell.Cut,
     `SingleExponentialLIP.Shell.Stars, `SingleExponentialLIP.Cost.WindowCharges,
+    `SingleExponentialLIP.Shell.Fibers, `SingleExponentialLIP.Shell.Base,
+    `SingleExponentialLIP.Lattice.RationalStructure, `SingleExponentialLIP.Lattice.Relevant,
+    `SingleExponentialLIP.Shell.Assembly,
     `SingleExponentialLIP.Groups.Cosets,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.

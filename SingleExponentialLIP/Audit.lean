@@ -13,6 +13,11 @@ import SingleExponentialLIP.Groups.Cosets
 import SingleExponentialLIP.Shell.Cut
 import SingleExponentialLIP.Shell.Stars
 import SingleExponentialLIP.Cost.WindowCharges
+import SingleExponentialLIP.Shell.Fibers
+import SingleExponentialLIP.Shell.Base
+import SingleExponentialLIP.Lattice.RationalStructure
+import SingleExponentialLIP.Lattice.Relevant
+import SingleExponentialLIP.Shell.Assembly
 import Lean.Util.CollectAxioms
 
 /-!

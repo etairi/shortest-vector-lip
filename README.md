@@ -28,6 +28,11 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Step 3 of `Shell_D`, Eq. (13): two lattice calls at an intrinsic cut | Proved |
 | Step 5 of `Shell_D`, Eqs. (16), (17), (19): spanning stars; invariance of the threshold, neighbors and pivots; level decomposition | Proved |
 | Lemma 19, summation of the level-edge charges over windows (`≤ 5000 D`) | Proved |
+| Step 4 of `Shell_D` and Corollary 2: label maps, fibers carried to fibers, `D(I) = Iso(X, X')` | Proved |
+| Step 1 of `Shell_D` and `R_D`: Gram-graph transporter, rejections, centering | Proved |
+| Lemma 18, invariant (30): `A(I) ⊆ D(I) ⊆ Iso(X, X')` through any balanced split | Proved (the split of Lemma 16 and the call count (32) are not yet formalized) |
+| Rational structure of lattices: ℚ- and ℝ-independence agree; clearing denominators | Proved |
+| Theorem 2, reduction to points: relevant vectors generate `K`; `uK = K'` iff `uV(K) = V(K')` | Proved (relevance is defined by Voronoi's coset criterion) |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -113,6 +118,11 @@ and `Quot.sound`.
 | [Shell/Cut.lean](SingleExponentialLIP/Shell/Cut.lean) | Step 3 of `Shell_D`, Eq. (13) |
 | [Shell/Stars.lean](SingleExponentialLIP/Shell/Stars.lean) | Step 5 of `Shell_D`, Eq. (19), and the level decomposition |
 | [Cost/WindowCharges.lean](SingleExponentialLIP/Cost/WindowCharges.lean) | Lemma 19: the window-charge sum |
+| [Shell/Fibers.lean](SingleExponentialLIP/Shell/Fibers.lean) | Step 4 of `Shell_D`: labels, fibers, Corollary 2's inclusion |
+| [Shell/Base.lean](SingleExponentialLIP/Shell/Base.lean) | Step 1 of `Shell_D` and the centered recursion `R_D` |
+| [Shell/Assembly.lean](SingleExponentialLIP/Shell/Assembly.lean) | §5.2: `A_g(I)`, `A(I)` (Eq. (28)), Lemma 18's invariant (30), Corollary 2 |
+| [Lattice/RationalStructure.lean](SingleExponentialLIP/Lattice/RationalStructure.lean) | Discreteness, independent generators, ℚ- versus ℝ-dimension |
+| [Lattice/Relevant.lean](SingleExponentialLIP/Lattice/Relevant.lean) | Voronoi-relevant vectors and Theorem 2's reduction to points |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing
