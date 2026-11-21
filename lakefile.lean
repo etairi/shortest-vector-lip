@@ -16,6 +16,9 @@ require «cslib-frontier» from git
 @[default_target]
 lean_lib SingleExponentialLIP where
   roots := #[`SingleExponentialLIP.Foundations, `SingleExponentialLIP.Statement,
+    `SingleExponentialLIP.Geometry.PointIso, `SingleExponentialLIP.Geometry.Centering,
+    `SingleExponentialLIP.Geometry.Packing, `SingleExponentialLIP.Lattice.ShortestShell,
+    `SingleExponentialLIP.Shell.Quantile, `SingleExponentialLIP.Shell.SubspaceDichotomy,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
