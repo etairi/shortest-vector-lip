@@ -17,10 +17,12 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Point-set transporters and the extension of Gram-preserving bijections (§2, §3.3 Step 1) | Proved |
 | Lemma 4 (centering) | Proved |
 | Shortest shells: `λ₁`, symmetry, separation, `#X ≤ 3^r`, first step of Lemma 2 | Proved |
-| Lemma 6: star dimension, positivity, `s ≤ 1/2`, subset monotonicity, Eqs. (8)–(9), spherical-code estimate | Proved (assembling the lower bound (7) remains) |
+| Lemma 6 (correlation quantile), including the bound (7) with `c = 1/64`, `D₀ = 2^192` | Proved |
 | Lemma 7: supermodularity, least maximizer, both alternatives, invariance | Proved (the computation via [FSG23] is not yet formalized) |
 | Lemma 3 (lifting through a shortest span) and the rank identity of Proposition 1 | Proved |
 | Lemmas 10 and 12: `k ≤ 2φ(k)²`, `k ≤ 4^{φ(k)}`, finite unit groups of number fields | Proved |
+| Lemma 8 (faithful reductions modulo 3 and 2, Eq. (20)); finiteness of `GL_d(ℤ) ∩ O(Q)` | Proved |
+| Lemma 13 (scalar commutator characters), for nonzero central algebras | Proved |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -98,6 +100,9 @@ and `Quot.sound`.
 | [Geometry/SubspaceIso.lean](SingleExponentialLIP/Geometry/SubspaceIso.lean) | Isometries between subspaces: composition, inverse, restriction, orthogonal sums |
 | [Lattice/Restriction.lean](SingleExponentialLIP/Lattice/Restriction.lean) | Lattice and point transporters; Lemma 3; rank identity of Proposition 1 |
 | [Groups/CyclotomicBounds.lean](SingleExponentialLIP/Groups/CyclotomicBounds.lean) | Totient bounds and finite unit groups of number fields (Lemmas 10, 12) |
+| [Groups/IntegralGroups.lean](SingleExponentialLIP/Groups/IntegralGroups.lean) | Lemma 8: Minkowski-type faithfulness, entry bound (20), finiteness of isometry groups |
+| [Groups/ScalarCommutators.lean](SingleExponentialLIP/Groups/ScalarCommutators.lean) | Lemma 13 and its necessary nontriviality hypothesis |
+| [Shell/ThresholdBound.lean](SingleExponentialLIP/Shell/ThresholdBound.lean) | Lemma 6, Eq. (7), and the reciprocal bound `1/s ≤ M_h` |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

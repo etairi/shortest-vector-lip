@@ -21,7 +21,8 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.Shell.Quantile, `SingleExponentialLIP.Shell.SubspaceDichotomy,
     `SingleExponentialLIP.Shell.Threshold, `SingleExponentialLIP.Geometry.SphericalCodes,
     `SingleExponentialLIP.Geometry.SubspaceIso, `SingleExponentialLIP.Lattice.Restriction,
-    `SingleExponentialLIP.Groups.CyclotomicBounds,
+    `SingleExponentialLIP.Groups.CyclotomicBounds, `SingleExponentialLIP.Shell.ThresholdBound,
+    `SingleExponentialLIP.Groups.ScalarCommutators, `SingleExponentialLIP.Groups.IntegralGroups,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

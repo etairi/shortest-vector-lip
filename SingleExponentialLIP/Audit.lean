@@ -6,6 +6,9 @@ import SingleExponentialLIP.Shell.Threshold
 import SingleExponentialLIP.Geometry.SphericalCodes
 import SingleExponentialLIP.Lattice.Restriction
 import SingleExponentialLIP.Groups.CyclotomicBounds
+import SingleExponentialLIP.Shell.ThresholdBound
+import SingleExponentialLIP.Groups.ScalarCommutators
+import SingleExponentialLIP.Groups.IntegralGroups
 import Lean.Util.CollectAxioms
 
 /-!
