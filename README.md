@@ -26,6 +26,8 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Lemma 17 (merging cosets) and the generator-count bound `2^k ≤ #G` | Proved |
 | Projections of lattices away from lattice subspaces are lattices | Proved |
 | Step 3 of `Shell_D`, Eq. (13): two lattice calls at an intrinsic cut | Proved |
+| Step 5 of `Shell_D`, Eqs. (16), (17), (19): spanning stars; invariance of the threshold, neighbors and pivots; level decomposition | Proved |
+| Lemma 19, summation of the level-edge charges over windows (`≤ 5000 D`) | Proved |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -109,6 +111,8 @@ and `Quot.sound`.
 | [Groups/Cosets.lean](SingleExponentialLIP/Groups/Cosets.lean) | Lemma 17 and subgroup-chain length bounds |
 | [Lattice/Projection.lean](SingleExponentialLIP/Lattice/Projection.lean) | Local finiteness of projected lattices |
 | [Shell/Cut.lean](SingleExponentialLIP/Shell/Cut.lean) | Step 3 of `Shell_D`, Eq. (13) |
+| [Shell/Stars.lean](SingleExponentialLIP/Shell/Stars.lean) | Step 5 of `Shell_D`, Eq. (19), and the level decomposition |
+| [Cost/WindowCharges.lean](SingleExponentialLIP/Cost/WindowCharges.lean) | Lemma 19: the window-charge sum |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

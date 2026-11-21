@@ -11,6 +11,8 @@ import SingleExponentialLIP.Groups.ScalarCommutators
 import SingleExponentialLIP.Groups.IntegralGroups
 import SingleExponentialLIP.Groups.Cosets
 import SingleExponentialLIP.Shell.Cut
+import SingleExponentialLIP.Shell.Stars
+import SingleExponentialLIP.Cost.WindowCharges
 import Lean.Util.CollectAxioms
 
 /-!

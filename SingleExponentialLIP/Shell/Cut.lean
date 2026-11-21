@@ -70,6 +70,61 @@ theorem latticeSpan_cutLattice {J : AddSubgroup E} {W : Submodule ℝ E} {T : Se
   · rw [hW]
     exact span_mono fun x hx => ⟨hTJ hx, hW ▸ subset_span hx⟩
 
+/-- **Splitting off an invariant subspace.** If `u ∈ Iso(X, X')` maps `W ≤ V = ⟨X⟩` onto `W'`, then
+its restriction to `W⊥ ∩ V` is an element of `Iso(π_{W⊥} ℤX, π_{W'⊥} ℤX')`, and `u` is the sum of
+its restrictions to `W` and to `W⊥ ∩ V`. -/
+theorem exists_projAway_transporter_of_map {X X' : Finset E} {W W' : Submodule ℝ E}
+    (hWV : W ≤ span ℝ (X : Set E))
+    {u : SubIso (span ℝ (X : Set E)) (span ℝ (X' : Set E))} (hu : u ∈ pointTransporter X X')
+    (hmap : W.map u.toLinearMap = W') :
+    ∃ g ∈ latticeTransporter (projAway W (AddSubgroup.closure (X : Set E)))
+        (projAway W' (AddSubgroup.closure (X' : Set E))),
+      ∀ x, u x = u.restrict hWV hmap x + g x := by
+  set J := AddSubgroup.closure (X : Set E)
+  set J' := AddSubgroup.closure (X' : Set E)
+  have hW'V : W' ≤ span ℝ (X' : Set E) := by
+    rw [← hmap]
+    rintro _ ⟨x, hx, rfl⟩
+    exact u.map_mem (hWV hx)
+  have hJ : u.Carries (J : Set E) (J' : Set E) := carries_closure u hu
+  have hJV : (J : Set E) ⊆ span ℝ (X : Set E) := by
+    rw [← latticeSpan_closure]
+    exact subset_span
+  have hJspan : latticeSpan J = span ℝ (X : Set E) := latticeSpan_closure _
+  have hJspan' : latticeSpan J' = span ℝ (X' : Set E) := latticeSpan_closure _
+  have hspan2 : latticeSpan (projAway W J) = Wᗮ ⊓ span ℝ (X : Set E) := by
+    rw [latticeSpan_projAway_eq (hJspan ▸ hWV), hJspan]
+  have hspan2' : latticeSpan (projAway W' J') = W'ᗮ ⊓ span ℝ (X' : Set E) := by
+    rw [latticeSpan_projAway_eq (hJspan' ▸ hW'V), hJspan']
+  let g₀ := u.restrict (W := Wᗮ ⊓ span ℝ (X : Set E)) inf_le_right
+    (u.map_inf_orthogonal hWV hmap)
+  let g := g₀.congr hspan2.symm hspan2'.symm
+  refine ⟨g, ?_, fun x => u.apply_eq_restrict_add_restrict hWV hmap x⟩
+  change g '' _ = _
+  ext y
+  simp only [Set.mem_image, SetLike.mem_coe, mem_projAway]
+  constructor
+  · rintro ⟨_, ⟨x, hxJ, rfl⟩, rfl⟩
+    have hxV := hJV hxJ
+    refine ⟨u x, hJ.mem hxJ, ?_⟩
+    have hmem : Wᗮ.starProjection x ∈ Wᗮ ⊓ span ℝ (X : Set E) := by
+      rw [← hspan2, latticeSpan_projAway]
+      exact Submodule.mem_map_of_mem (subset_span hxJ)
+    change _ = u.restrict (W := Wᗮ ⊓ span ℝ (X : Set E)) inf_le_right
+      (u.map_inf_orthogonal hWV hmap) (Wᗮ.starProjection x)
+    rw [u.restrict_apply_of_mem _ _ hmem, u.apply_starProjection_orthogonal_of_map hWV hmap hxV]
+  · rintro ⟨x', hx'J, rfl⟩
+    have hpre : x' ∈ u '' (J : Set E) := by rw [hJ]; exact hx'J
+    obtain ⟨x, hxJ, rfl⟩ := hpre
+    have hxV := hJV hxJ
+    refine ⟨Wᗮ.starProjection x, ⟨x, hxJ, rfl⟩, ?_⟩
+    have hmem : Wᗮ.starProjection x ∈ Wᗮ ⊓ span ℝ (X : Set E) := by
+      rw [← hspan2, latticeSpan_projAway]
+      exact Submodule.mem_map_of_mem (subset_span hxJ)
+    change u.restrict (W := Wᗮ ⊓ span ℝ (X : Set E)) inf_le_right
+      (u.map_inf_orthogonal hWV hmap) (Wᗮ.starProjection x) = _
+    rw [u.restrict_apply_of_mem _ _ hmem, u.apply_starProjection_orthogonal_of_map hWV hmap hxV]
+
 /-- **Step 3 of `Shell_D`, Eq. (13).** Let `W ≤ V = ⟨X⟩` and `W' ≤ V' = ⟨X'⟩` be spanned by
 vectors of `J = ℤX`, `J' = ℤX'`, and suppose every element of `Iso(X, X')` maps `W` onto `W'`.
 Then an isometry `u : V → V'` lies in `Iso(X, X')` exactly when it is the orthogonal sum of
@@ -77,7 +132,7 @@ elements of `Iso(J ∩ W, J' ∩ W')` and `Iso(π_{W⊥} J, π_{W'⊥} J')` and 
 theorem mem_pointTransporter_iff_cut {X X' : Finset E} {W W' : Submodule ℝ E} {T T' : Set E}
     (hTJ : T ⊆ AddSubgroup.closure (X : Set E)) (hW : W = span ℝ T)
     (hTJ' : T' ⊆ AddSubgroup.closure (X' : Set E)) (hW' : W' = span ℝ T')
-    (hWV : W ≤ span ℝ (X : Set E)) (hW'V : W' ≤ span ℝ (X' : Set E))
+    (hWV : W ≤ span ℝ (X : Set E))
     (hint : ∀ u ∈ pointTransporter X X', W.map u.toLinearMap = W')
     (u : SubIso (span ℝ (X : Set E)) (span ℝ (X' : Set E))) :
     u ∈ pointTransporter X X' ↔
@@ -96,59 +151,23 @@ theorem mem_pointTransporter_iff_cut {X X' : Finset E} {W W' : Submodule ℝ E} 
     have hJV : (J : Set E) ⊆ span ℝ (X : Set E) := by
       rw [← latticeSpan_closure]
       exact subset_span
-    -- the two spans
     have hspan1 := latticeSpan_cutLattice hTJ hW
     have hspan1' := latticeSpan_cutLattice hTJ' hW'
-    have hJspan : latticeSpan J = span ℝ (X : Set E) := latticeSpan_closure _
-    have hJspan' : latticeSpan J' = span ℝ (X' : Set E) := latticeSpan_closure _
-    have hspan2 : latticeSpan (projAway W J) = Wᗮ ⊓ span ℝ (X : Set E) := by
-      rw [latticeSpan_projAway_eq (hJspan ▸ hWV), hJspan]
-    have hspan2' : latticeSpan (projAway W' J') = W'ᗮ ⊓ span ℝ (X' : Set E) := by
-      rw [latticeSpan_projAway_eq (hJspan' ▸ hW'V), hJspan']
-    -- the restrictions of `u`
-    let f₀ := u.restrict hWV hmap
-    let g₀ := u.restrict (W := Wᗮ ⊓ span ℝ (X : Set E)) inf_le_right
-      (u.map_inf_orthogonal hWV hmap)
-    let f := f₀.congr hspan1.symm hspan1'.symm
-    let g := g₀.congr hspan2.symm hspan2'.symm
-    refine ⟨f, ?_, g, ?_, fun x => u.apply_eq_restrict_add_restrict hWV hmap x⟩
-    · -- `f` carries `J ∩ W` onto `J' ∩ W'`
-      change f '' _ = _
-      have himage : u '' ((J : Set E) ∩ W) = (J' : Set E) ∩ W' := by
-        rw [u.image_inter hJV hWV, hJ]
-        congr 1
-        rw [← hmap]
-        rfl
-      calc f '' ((J : Set E) ∩ W) = u '' ((J : Set E) ∩ W) := by
-            apply Set.image_congr
-            intro y hy
-            exact u.restrict_apply_of_mem hWV hmap hy.2
-        _ = _ := himage
-    · -- `g` carries `π_{W⊥} J` onto `π_{W'⊥} J'`
-      change g '' _ = _
-      ext y
-      simp only [Set.mem_image, SetLike.mem_coe, mem_projAway]
-      constructor
-      · rintro ⟨_, ⟨x, hxJ, rfl⟩, rfl⟩
-        have hxV := hJV hxJ
-        refine ⟨u x, hJ.mem hxJ, ?_⟩
-        have hmem : Wᗮ.starProjection x ∈ Wᗮ ⊓ span ℝ (X : Set E) := by
-          rw [← hspan2, latticeSpan_projAway]
-          exact Submodule.mem_map_of_mem (subset_span hxJ)
-        change _ = u.restrict (W := Wᗮ ⊓ span ℝ (X : Set E)) inf_le_right
-          (u.map_inf_orthogonal hWV hmap) (Wᗮ.starProjection x)
-        rw [u.restrict_apply_of_mem _ _ hmem, u.apply_starProjection_orthogonal_of_map hWV hmap hxV]
-      · rintro ⟨x', hx'J, rfl⟩
-        have hpre : x' ∈ u '' (J : Set E) := by rw [hJ]; exact hx'J
-        obtain ⟨x, hxJ, rfl⟩ := hpre
-        have hxV := hJV hxJ
-        refine ⟨Wᗮ.starProjection x, ⟨x, hxJ, rfl⟩, ?_⟩
-        have hmem : Wᗮ.starProjection x ∈ Wᗮ ⊓ span ℝ (X : Set E) := by
-          rw [← hspan2, latticeSpan_projAway]
-          exact Submodule.mem_map_of_mem (subset_span hxJ)
-        change u.restrict (W := Wᗮ ⊓ span ℝ (X : Set E)) inf_le_right
-          (u.map_inf_orthogonal hWV hmap) (Wᗮ.starProjection x) = _
-        rw [u.restrict_apply_of_mem _ _ hmem, u.apply_starProjection_orthogonal_of_map hWV hmap hxV]
+    obtain ⟨g, hg, hug⟩ := exists_projAway_transporter_of_map hWV hu hmap
+    let f := (u.restrict hWV hmap).congr hspan1.symm hspan1'.symm
+    refine ⟨f, ?_, g, hg, hug⟩
+    -- `f` carries `J ∩ W` onto `J' ∩ W'`
+    change f '' _ = _
+    have himage : u '' ((J : Set E) ∩ W) = (J' : Set E) ∩ W' := by
+      rw [u.image_inter hJV hWV, hJ]
+      congr 1
+      rw [← hmap]
+      rfl
+    calc f '' ((J : Set E) ∩ W) = u '' ((J : Set E) ∩ W) := by
+          apply Set.image_congr
+          intro y hy
+          exact u.restrict_apply_of_mem hWV hmap hy.2
+      _ = _ := himage
   · rintro ⟨-, hu⟩
     exact hu
 
