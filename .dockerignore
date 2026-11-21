@@ -1,0 +1,5 @@
+.git/
+.lake/
+tmp/
+docs/
+.DS_Store

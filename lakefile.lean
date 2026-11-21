@@ -1,0 +1,21 @@
+import Lake
+
+open Lake DSL
+
+package «single-exponential-lip-certificate» where
+  version := v!"0.1.0"
+  leanOptions := #[⟨`autoImplicit, false⟩, ⟨`relaxedAutoImplicit, false⟩]
+
+-- The word-RAM model comes from cslib-frontier. Mathlib and cslib are pinned transitively
+-- through cslib-frontier's manifest; they are never pinned separately here.
+require «cslib-frontier» from git
+  "https://github.com/cslib-community/cslib-frontier.git" @
+    "8d2c13693386a60dd7ea085d3fb64f1fde9bd17f"
+
+-- Every proof module is an explicit root, so each one is built and checked independently.
+@[default_target]
+lean_lib SingleExponentialLIP where
+  roots := #[`SingleExponentialLIP.Foundations, `SingleExponentialLIP.Statement,
+    `SingleExponentialLIP.Audit]
+  -- Mathlib and cslib-frontier use the module system; these files do not.
+  allowNonModules := true
