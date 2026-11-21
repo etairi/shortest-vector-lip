@@ -33,6 +33,9 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Lemma 18, invariant (30): `A(I) ⊆ D(I) ⊆ Iso(X, X')` through any balanced split | Proved (the split of Lemma 16 and the call count (32) are not yet formalized) |
 | Rational structure of lattices: ℚ- and ℝ-independence agree; clearing denominators | Proved |
 | Theorem 2, reduction to points: relevant vectors generate `K`; `uK = K'` iff `uV(K) = V(K')` | Proved (relevance is defined by Voronoi's coset criterion) |
+| Lemma 5 (gluing): compatible piece isometries glue uniquely, and only compatible ones do | Proved (the computation is not yet formalized) |
+| Step 2 of `Shell_D`: Lemma 7 over ℚ on the stars; the cut is intrinsic; ℚ- and ℝ-ranks agree | Proved |
+| Theorem 3, counting: valid call trees of rank `n` have at most `2^{2^198 n}` leaves and `2^{2^199 n}` nodes | Proved for abstract trees; that the algorithm's tree is valid is not yet formalized |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -123,6 +126,9 @@ and `Quot.sound`.
 | [Shell/Assembly.lean](SingleExponentialLIP/Shell/Assembly.lean) | §5.2: `A_g(I)`, `A(I)` (Eq. (28)), Lemma 18's invariant (30), Corollary 2 |
 | [Lattice/RationalStructure.lean](SingleExponentialLIP/Lattice/RationalStructure.lean) | Discreteness, independent generators, ℚ- versus ℝ-dimension |
 | [Lattice/Relevant.lean](SingleExponentialLIP/Lattice/Relevant.lean) | Voronoi-relevant vectors and Theorem 2's reduction to points |
+| [Geometry/Gluing.lean](SingleExponentialLIP/Geometry/Gluing.lean) | Lemma 5: extension of Gram-preserving families and gluing of piece isometries |
+| [Shell/Branch.lean](SingleExponentialLIP/Shell/Branch.lean) | Step 2 of `Shell_D`: eligible pivots, rational stars, the intrinsic cut |
+| [Cost/CallTree.lean](SingleExponentialLIP/Cost/CallTree.lean) | Theorem 3: the potential argument bounding leaves and nodes of valid call trees |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

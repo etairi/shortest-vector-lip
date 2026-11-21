@@ -1,12 +1,82 @@
 import SingleExponentialLIP.Shell.Quantile
 import SingleExponentialLIP.Cost.WindowCharges
 
-set_option autoImplicit false
-
 /-!
 # The recursion tree has single-exponentially many nodes (Lemma 19, Theorem 3)
 
-DOCSTRING PLACEHOLDER
+This module formalizes the counting part of Lemma 19 (*Cost between lattice calls*) and of
+Theorem 3 (*Bit complexity*) of §6: a recursion tree of Algorithm 1.1 and `Shell_D` whose root is
+a lattice call of rank `n` has at most `2^{O(n)}` leaves and `2^{O(n)}` nodes. The bit cost of
+the nodes (Lemma 20 and the rest of Theorem 3) is not treated.
+
+The tree is abstract: `CallTree` keeps only the parameters that the counting uses, and
+`CallTree.Valid` records at each node the facts that the paper proves about the steps of §3.3:
+at most `D` shell comparisons per rank-`D` lattice call; `A ≤ 3^d` and `d ≤ D`; leaves in the
+base cases of Step 1; `0 < s`, and `1/s ≤ M_h` for `D ≥ 2^192` (Eq. (7)), in a large window;
+and for each step the edge kinds of the table in the proof of Lemma 19, the ranks of Eq. (18),
+the strict decrease of the dimension on finite edges (Proposition 2), the threshold monotonicity
+of Lemma 6 on fibers, the increment of Eq. (9) on level edges, the bounds `∑ a² ≤ A²`, `kA²` and
+`A^k` on the numbers of children, and `k log₂ A ≤ 16 d` (Eq. (34)).
+
+## Main definitions
+
+* `SingleExponentialLIP.EdgeKind`, `SingleExponentialLIP.CallTree`: recursion edges and trees.
+* `SingleExponentialLIP.levelBound`: `M_h = 64 √(D log₂(2 + D/h)/h)`, the bound of Eq. (7).
+* `CallTree.leaves`, `CallTree.nodes`: the numbers of leaves and of nodes.
+* `CallTree.CutStep`, `CallTree.FiberStep`, `CallTree.StarStep`: the children of Steps 3–5.
+* `CallTree.ValidWith m`: validity with fibers of at least `m` points, and
+  `CallTree.Valid = CallTree.ValidWith 1`.
+* `CallTree.weight`: the potential `2^Φ`, the inductive form of the mass of Lemma 19.
+
+## Main results
+
+* `CallTree.leaves_le`: **Theorem 3, tree bound.** A valid tree whose root is a lattice call of
+  rank `n` has at most `2^{C n}` leaves, with `C = 2^198`.
+* `CallTree.nodes_le`: it has at most `2^{C' n}` nodes, with `C' = 2^199`.
+* `CallTree.leaves_le_weight`: the mass inequality (33) in inductive form, `leaves ≤ weight`.
+* `CallTree.nodes_le_mul_leaves`: the depth bound, `nodes ≤ (6n + 2) · leaves` at the root.
+* `CallTree.not_leaves_bounded_of_validWith_zero`: without nonempty fibers no bound
+  `2^{C n}` holds.
+* `CallTree.two_pow_le_of_leaves_le`: every constant `C` that works in `leaves_le` is at least
+  `2^190`.
+
+## Implementation notes
+
+The mass distribution of Lemma 19 is used in inductive form: a weight `2^Φ` with
+`∑_{children w} 2^{Φ(w)} ≤ 2^{Φ(v)}` at every node, so that `leaves t ≤ 2^{Φ(t)}` by induction.
+With `α = 3 · 2^196`, the weight is `2^{2^198 D}` at a rank-`D` lattice call and
+`2^{α D + d + E} · max(A, 1)²` at a finite call `(D, d, A, s)`. The budget `E` is `6Dd` for
+`D < 2^192`; for `D ≥ 2^192` in a large window `h = window A` it is
+`(M_h − 1/s + 1)(1 + 6h) + ∑_{g(D) ≤ h' < h} (1 + M_{h'})(1 + 6h')` over windows `h'` (powers of
+two); otherwise it is `0`. Each edge of the table of Lemma 19 is checked separately.
+
+* Fiber (`a²/(2A²)`): `d' < d` pays the factor `2`, the factor `a²/A²` is the ratio of the
+  `max(A, 1)²` terms, and `E` does not increase. In the same window `1/s' ≥ 1/s` (Lemma 6); a
+  smaller window keeps only the charges below `h`.
+* Level (`1/(2kA²)`): `k · max(a, 1)² ≤ A³ < 2^{6h}`, and `E` drops by `1 + 6h`, since
+  `1/s' ≥ 1/s + 1` in the same window (Eq. (9)) and `1/s ≤ M_h` (Eq. (7)). For `D < 2^192`,
+  `A³ ≤ 2^{6d}` and `E` drops by `6D`.
+* Lattice edges (`1/2`, `1/2`, `1/(2A^k)`): `A^k ≤ 2^{32d}`, and `2^198 r + 1 + 32 d ≤ α D` for
+  the ranks `r` of Eq. (18).
+* Shell comparisons of a lattice call (`1/D`): `E ≤ 2^195 D`, by `sum_window_charge_le`
+  (`5000 D`) for `D ≥ 2^192` and by `6Dd ≤ 6 · 2^192 D` otherwise, and `max(A, 1)² ≤ 2^{4D}`.
+
+Nodes are counted through the depth: `heightBound` (`6D + 1` at lattice calls, `5D + d` at
+finite calls) drops by at least one along every edge.
+
+Two points differ from a literal reading of the invariant list.
+
+* **Nonempty fibers.** `Valid` requires `1 ≤ a` for every fiber child (the paper's fibers
+  `F_y = X ∩ (y + E⊥)` with `y ∈ π_E X` are nonempty). Without it the tree bound is false: an
+  empty fiber is a leaf that adds `0` to `∑ a²`, so nothing bounds the number of empty fibers
+  (`not_leaves_bounded_of_validWith_zero`).
+* "Exactly one of three steps" is a disjunction. The steps can only overlap at a node without
+  children, and the disjunction makes `Valid` weaker, so the theorems are stronger.
+
+The constants are large for a structural reason. For `D < 2^192`, Eq. (7) is not part of the
+invariants and `1/s` is controlled only through the strictly decreasing dimension, so a block
+may carry `Θ(D²)` logarithmic charge; the paper notes that it enlarges the absolute constant for
+the finitely many smaller `D`. Accordingly `C ≥ 2^190` is forced (`two_pow_le_of_leaves_le`).
 -/
 
 namespace SingleExponentialLIP
@@ -73,11 +143,13 @@ def nodesEdges : List (EdgeKind × CallTree) → ℕ
   | (_, c) :: cs => nodes c + nodesEdges cs
 end
 
+/-- The leaves of a list of trees are the sum of their leaves. -/
 theorem leavesList_eq (cs : List CallTree) : leavesList cs = (cs.map leaves).sum := by
   induction cs with
   | nil => rfl
   | cons c cs ih => rw [List.map_cons, List.sum_cons, ← ih]; rfl
 
+/-- The leaves of a list of edges are the sum of the leaves of their trees. -/
 theorem leavesEdges_eq (cs : List (EdgeKind × CallTree)) :
     leavesEdges cs = (cs.map fun p => p.2.leaves).sum := by
   induction cs with
@@ -87,11 +159,13 @@ theorem leavesEdges_eq (cs : List (EdgeKind × CallTree)) :
     rw [List.map_cons, List.sum_cons, ← ih]
     rfl
 
+/-- The nodes of a list of trees are the sum of their nodes. -/
 theorem nodesList_eq (cs : List CallTree) : nodesList cs = (cs.map nodes).sum := by
   induction cs with
   | nil => rfl
   | cons c cs ih => rw [List.map_cons, List.sum_cons, ← ih]; rfl
 
+/-- The nodes of a list of edges are the sum of the nodes of their trees. -/
 theorem nodesEdges_eq (cs : List (EdgeKind × CallTree)) :
     nodesEdges cs = (cs.map fun p => p.2.nodes).sum := by
   induction cs with
@@ -101,27 +175,33 @@ theorem nodesEdges_eq (cs : List (EdgeKind × CallTree)) :
     rw [List.map_cons, List.sum_cons, ← ih]
     rfl
 
+/-- A lattice call without children is a leaf. -/
 theorem leaves_lattice_nil (D : ℕ) : (lattice D []).leaves = 1 := rfl
 
+/-- A finite call without children is a leaf. -/
 theorem leaves_finite_nil (D d A : ℕ) (s : ℝ) (k : ℕ) : (finite D d A s k []).leaves = 1 := rfl
 
+/-- The leaves of a lattice call with children are the leaves of its children. -/
 theorem leaves_lattice_of_ne_nil {D : ℕ} {cs : List CallTree} (hcs : cs ≠ []) :
     (lattice D cs).leaves = (cs.map leaves).sum := by
   obtain ⟨c, cs, rfl⟩ := List.exists_cons_of_ne_nil hcs
   rw [List.map_cons, List.sum_cons, ← leavesList_eq]
   rfl
 
+/-- The leaves of a finite call with children are the leaves of its children. -/
 theorem leaves_finite_of_ne_nil {D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind × CallTree)}
     (hcs : cs ≠ []) : (finite D d A s k cs).leaves = (cs.map fun p => p.2.leaves).sum := by
   obtain ⟨⟨e, c⟩, cs, rfl⟩ := List.exists_cons_of_ne_nil hcs
   rw [List.map_cons, List.sum_cons, ← leavesEdges_eq]
   rfl
 
+/-- The nodes of a lattice call: itself and the nodes of its children. -/
 theorem nodes_lattice (D : ℕ) (cs : List CallTree) :
     (lattice D cs).nodes = 1 + (cs.map nodes).sum := by
   rw [← nodesList_eq]
   rfl
 
+/-- The nodes of a finite call: itself and the nodes of its children. -/
 theorem nodes_finite (D d A : ℕ) (s : ℝ) (k : ℕ) (cs : List (EdgeKind × CallTree)) :
     (finite D d A s k cs).nodes = 1 + (cs.map fun p => p.2.nodes).sum := by
   rw [← nodesEdges_eq]
@@ -209,13 +289,13 @@ noncomputable def levelBudget (D h : ℕ) (P : ℝ) : ℝ :=
 
 /-- The remaining logarithmic budget of a finite call: `6Dd` for `D < 2^192`, the level budget in
 a large window for `D ≥ 2^192`, and `0` otherwise. -/
-noncomputable def budget (D d A : ℕ) (s : ℝ) : ℝ :=
+noncomputable def finiteBudget (D d A : ℕ) (s : ℝ) : ℝ :=
   if D < 2 ^ 192 then 6 * D * d
   else if 2 ≤ A ∧ largeShellCutoff D ≤ window A then levelBudget D (window A) (1 / s) else 0
 
-/-- The exponent `3 · 2^196 · D + d + budget` of the weight of a finite call. -/
+/-- The exponent `3 · 2^196 · D + d + finiteBudget` of the weight of a finite call. -/
 noncomputable def finiteExponent (D d A : ℕ) (s : ℝ) : ℝ :=
-  3 * 2 ^ 196 * D + d + budget D d A s
+  3 * 2 ^ 196 * D + d + finiteBudget D d A s
 
 /-- The facts about a finite call `(D, d, A, s)` that its validity provides and that the
 potential uses. -/
@@ -226,11 +306,13 @@ def FiniteFacts (D d A : ℕ) (s : ℝ) : Prop :=
 namespace CallTree
 
 /-- The weight `2^Φ` of a node, the inductive form of the mass of Lemma 19: `2^{2^198 D}` at a
-rank-`D` lattice call and `2^{3·2^196 D + d + budget} · max(A, 1)²` at a finite call. -/
+rank-`D` lattice call and `2^{3·2^196 D + d + E} · max(A, 1)²`, with `E = finiteBudget D d A s`,
+at a finite call. -/
 noncomputable def weight : CallTree → ℝ
   | lattice D _ => 2 ^ (2 ^ 198 * D)
   | finite D d A s _ _ => 2 ^ finiteExponent D d A s * ((max A 1 : ℕ) : ℝ) ^ 2
 
+/-- A valid finite call satisfies `FiniteFacts`. -/
 theorem ValidWith.finiteFacts {m D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind × CallTree)}
     (h : (CallTree.finite D d A s k cs).ValidWith m) : FiniteFacts D d A s := by
   cases h with
@@ -241,13 +323,16 @@ end CallTree
 
 /-! ### The level budget and the window sums -/
 
+/-- `M_h ≥ 0`. -/
 theorem levelBound_nonneg (D h : ℕ) : 0 ≤ levelBound D h := by
   unfold levelBound
   positivity
 
+/-- The window charges are nonnegative. -/
 theorem windowCharge_nonneg (D h : ℕ) : 0 ≤ windowCharge D h :=
   mul_nonneg (by linarith [levelBound_nonneg D h]) (by positivity)
 
+/-- The charges of the windows below `h` sum to a nonnegative number. -/
 theorem sum_windowCharge_nonneg (D h : ℕ) : 0 ≤ ∑ h' ∈ windowsBelow D h, windowCharge D h' :=
   Finset.sum_nonneg fun _ _ => windowCharge_nonneg _ _
 
@@ -341,9 +426,10 @@ theorem windowCharge_add_sum_le_mul {D A : ℕ} (hD : 1 ≤ D) (hA : 2 ≤ A) (h
 /-! ### The budget of a finite call -/
 
 /-- The budget of a valid finite call is nonnegative. -/
-theorem budget_nonneg {D d A : ℕ} {s : ℝ} (hf : FiniteFacts D d A s) : 0 ≤ budget D d A s := by
+theorem finiteBudget_nonneg {D d A : ℕ} {s : ℝ} (hf : FiniteFacts D d A s) :
+    0 ≤ finiteBudget D d A s := by
   obtain ⟨-, -, hlarge⟩ := hf
-  unfold budget
+  unfold finiteBudget
   split_ifs with h1 h2
   · positivity
   · obtain ⟨-, hM⟩ := hlarge h2.1 h2.2
@@ -354,10 +440,10 @@ theorem budget_nonneg {D d A : ℕ} {s : ℝ} (hf : FiniteFacts D d A s) : 0 ≤
   · exact le_rfl
 
 /-- The budget of a valid finite call is at most `2^195 D`. -/
-theorem budget_le {D d A : ℕ} {s : ℝ} (hf : FiniteFacts D d A s) :
-    budget D d A s ≤ 2 ^ 195 * D := by
+theorem finiteBudget_le {D d A : ℕ} {s : ℝ} (hf : FiniteFacts D d A s) :
+    finiteBudget D d A s ≤ 2 ^ 195 * D := by
   obtain ⟨hA3, hd, hlarge⟩ := hf
-  unfold budget
+  unfold finiteBudget
   split_ifs with h1 h2
   · have h6 : 6 * D * d ≤ 2 ^ 195 * D := by
       have : 6 * d ≤ 2 ^ 195 := by omega
@@ -376,13 +462,13 @@ theorem budget_le {D d A : ℕ} {s : ℝ} (hf : FiniteFacts D d A s) :
 
 /-- **Fiber edges** do not increase the budget (proof of Lemma 19): in the same window the
 threshold does not increase (Lemma 6), and a smaller window only keeps the charges below. -/
-theorem budget_fiber_le {D d A d' a : ℕ} {s s' : ℝ} (hA2 : 2 ≤ A)
+theorem finiteBudget_fiber_le {D d A d' a : ℕ} {s s' : ℝ} (hA2 : 2 ≤ A)
     (hg : largeShellCutoff D ≤ window A) (hM : 2 ^ 192 ≤ D → 1 / s ≤ levelBound D (window A))
     (hf' : FiniteFacts D d' a s') (hdd' : d' ≤ d) (haA : a ≤ A)
     (hss' : window a = window A → 2 ≤ a → s' ≤ s) :
-    budget D d' a s' ≤ budget D d A s := by
+    finiteBudget D d' a s' ≤ finiteBudget D d A s := by
   obtain ⟨-, -, hlarge'⟩ := hf'
-  unfold budget
+  unfold finiteBudget
   by_cases h1 : D < 2 ^ 192
   · simp only [h1, ↓reduceIte]
     have : (d' : ℝ) ≤ d := by exact_mod_cast hdd'
@@ -407,11 +493,11 @@ theorem budget_fiber_le {D d A d' a : ℕ} {s s' : ℝ} (hA2 : 2 ≤ A)
 /-- **Level edges** lower the budget by an amount `X` with `A³ ≤ 2^X` (proof of Lemma 19): for
 `D ≥ 2^192` by `1 + 6h` with `A < 2^{2h}`, since `1/s` rises by one in the same window (Eq. (9))
 and `1/s ≤ M_h` (Eq. (7)); for `D < 2^192` by `6D ≥ 6d` with `A ≤ 3^d`. -/
-theorem budget_level_drop {D d A d' a : ℕ} {s s' : ℝ} (hA2 : 2 ≤ A)
+theorem finiteBudget_level_drop {D d A d' a : ℕ} {s s' : ℝ} (hA2 : 2 ≤ A)
     (hg : largeShellCutoff D ≤ window A) (hM : 2 ^ 192 ≤ D → 1 / s ≤ levelBound D (window A))
     (hA3 : A ≤ 3 ^ d) (hd : d ≤ D) (hf' : FiniteFacts D d' a s') (hdd' : d' < d)
     (haA : a ≤ A) (hss' : window a = window A → 2 ≤ a → 1 / s ≤ 1 / s' - 1) :
-    ∃ X : ℕ, A ^ 3 ≤ 2 ^ X ∧ budget D d' a s' + X ≤ budget D d A s := by
+    ∃ X : ℕ, A ^ 3 ≤ 2 ^ X ∧ finiteBudget D d' a s' + X ≤ finiteBudget D d A s := by
   obtain ⟨-, -, hlarge'⟩ := hf'
   by_cases h1 : D < 2 ^ 192
   · refine ⟨6 * d, ?_, ?_⟩
@@ -420,7 +506,7 @@ theorem budget_level_drop {D d A d' a : ℕ} {s s' : ℝ} (hA2 : 2 ≤ A)
         _ = 2 ^ (6 * d) := by
           rw [← pow_mul, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]
           ring_nf
-    · unfold budget
+    · unfold finiteBudget
       simp only [h1, ↓reduceIte]
       have h' : 6 * D * d' + 6 * d ≤ 6 * D * d := by
         have e1 : 6 * D * (d' + 1) ≤ 6 * D * d := Nat.mul_le_mul_left _ hdd'
@@ -433,7 +519,7 @@ theorem budget_level_drop {D d A d' a : ℕ} {s s' : ℝ} (hA2 : 2 ≤ A)
         _ = 2 ^ (6 * window A) := by
           rw [← pow_mul]
           ring_nf
-    · unfold budget
+    · unfold finiteBudget
       simp only [h1, ↓reduceIte, hA2, hg, and_self]
       have hpar := le_levelBudget (hM (by omega))
       have hS := sum_windowCharge_nonneg D (window A)
@@ -469,30 +555,36 @@ theorem pow_le_of_mul_log_le {A k d : ℕ} (hA2 : 2 ≤ A) (hk : k * Nat.log 2 A
 
 namespace CallTree
 
+/-- The weight of a rank-`D` lattice call. -/
 theorem weight_lattice (D : ℕ) (cs : List CallTree) :
     (lattice D cs).weight = 2 ^ (2 ^ 198 * D) :=
   rfl
 
+/-- The weight of a finite call. -/
 theorem weight_finite (D d A : ℕ) (s : ℝ) (k : ℕ) (cs : List (EdgeKind × CallTree)) :
     (finite D d A s k cs).weight = 2 ^ finiteExponent D d A s * ((max A 1 : ℕ) : ℝ) ^ 2 :=
   rfl
 
+/-- Weights are nonnegative. -/
 theorem weight_nonneg (t : CallTree) : 0 ≤ t.weight := by
   cases t with
   | lattice D cs => rw [weight_lattice]; positivity
   | finite D d A s k cs => rw [weight_finite]; positivity
 
+/-- A natural power of two is at most a real power of two with a larger exponent. -/
 theorem two_pow_le_two_rpow {n : ℕ} {x : ℝ} (h : (n : ℝ) ≤ x) : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ x := by
   rw [← Real.rpow_natCast]
   exact Real.rpow_le_rpow_of_exponent_le (by norm_num) h
 
+/-- A real power of two is at most a natural power of two with a larger exponent. -/
 theorem two_rpow_le_two_pow {x : ℝ} {n : ℕ} (h : x ≤ n) : (2 : ℝ) ^ x ≤ (2 : ℝ) ^ n := by
   rw [← Real.rpow_natCast]
   exact Real.rpow_le_rpow_of_exponent_le (by norm_num) h
 
 /-- A finite call with nonnegative budget has weight at least `2^{3·2^196 D}`. -/
 theorem two_pow_le_weight_finite {D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind × CallTree)}
-    (h0 : 0 ≤ budget D d A s) : (2 : ℝ) ^ (3 * 2 ^ 196 * D) ≤ (finite D d A s k cs).weight := by
+    (h0 : 0 ≤ finiteBudget D d A s) :
+    (2 : ℝ) ^ (3 * 2 ^ 196 * D) ≤ (finite D d A s k cs).weight := by
   rw [weight_finite]
   have h1 : (2 : ℝ) ^ (3 * 2 ^ 196 * D) ≤ 2 ^ finiteExponent D d A s := by
     apply two_pow_le_two_rpow
@@ -512,7 +604,7 @@ theorem two_pow_le_weight_finite {D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (E
 `3r ≤ 2d` has at most half the weight of its parent. -/
 theorem two_mul_weight_lattice_le {D d A r : ℕ} {s : ℝ} {k : ℕ}
     {cs : List (EdgeKind × CallTree)} {cs' : List CallTree} (hD : 1 ≤ D) (hd : d ≤ D)
-    (h0 : 0 ≤ budget D d A s) (hr : 3 * r ≤ 2 * d) :
+    (h0 : 0 ≤ finiteBudget D d A s) (hr : 3 * r ≤ 2 * d) :
     2 * (lattice r cs').weight ≤ (finite D d A s k cs).weight := by
   rw [weight_lattice]
   calc (2 : ℝ) * 2 ^ (2 ^ 198 * r) = 2 ^ (2 ^ 198 * r + 1) := by rw [pow_succ]; ring
@@ -522,7 +614,7 @@ theorem two_mul_weight_lattice_le {D d A r : ℕ} {s : ℝ} {k : ℕ}
 /-- **Star lattice edges, fraction `1/(2A^k)`** (Step 5): a lattice child of rank `r` with
 `2r ≤ d` has at most a `1/(2A^k)` fraction of the weight of its parent, as `A^k ≤ 2^{32d}`. -/
 theorem star_weight_le {D d A r : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind × CallTree)}
-    {cs' : List CallTree} (hD : 1 ≤ D) (hd : d ≤ D) (h0 : 0 ≤ budget D d A s)
+    {cs' : List CallTree} (hD : 1 ≤ D) (hd : d ≤ D) (h0 : 0 ≤ finiteBudget D d A s)
     (hAk : A ^ k ≤ 2 ^ (32 * d)) (hr : 2 * r ≤ d) :
     2 * (A : ℝ) ^ k * (lattice r cs').weight ≤ (finite D d A s k cs).weight := by
   rw [weight_lattice]
@@ -540,7 +632,7 @@ theorem fiber_weight_le {D d A d' a k k' : ℕ} {s s' : ℝ} {cs cs' : List (Edg
     (hss' : window a = window A → 2 ≤ a → s' ≤ s) :
     2 * (A : ℝ) ^ 2 * (finite D d' a s' k' cs').weight ≤
       (a : ℝ) ^ 2 * (finite D d A s k cs).weight := by
-  have hb := budget_fiber_le hA2 hg hM hf' hdd'.le haA hss'
+  have hb := finiteBudget_fiber_le hA2 hg hM hf' hdd'.le haA hss'
   have hexp : finiteExponent D d' a s' + 1 ≤ finiteExponent D d A s := by
     unfold finiteExponent
     have : (d' : ℝ) + 1 ≤ d := by exact_mod_cast (hdd' : d' + 1 ≤ d)
@@ -565,7 +657,7 @@ theorem level_weight_le {D d A d' a k k' : ℕ} {s s' : ℝ} {cs cs' : List (Edg
     (hss' : window a = window A → 2 ≤ a → 1 / s ≤ 1 / s' - 1) :
     2 * (k : ℝ) * (A : ℝ) ^ 2 * (finite D d' a s' k' cs').weight ≤
       (finite D d A s k cs).weight := by
-  obtain ⟨X, hX, hbX⟩ := budget_level_drop hA2 hg hM hA3 hd hf' hdd' haA hss'
+  obtain ⟨X, hX, hbX⟩ := finiteBudget_level_drop hA2 hg hM hA3 hd hf' hdd' haA hss'
   have hexp : finiteExponent D d' a s' + 1 + X ≤ finiteExponent D d A s := by
     unfold finiteExponent
     have : (d' : ℝ) + 1 ≤ d := by exact_mod_cast (hdd' : d' + 1 ≤ d)
@@ -599,7 +691,7 @@ theorem level_weight_le {D d A d' a k k' : ℕ} {s s' : ℝ} {cs cs' : List (Edg
 theorem weight_finite_le {D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind × CallTree)}
     (hf : FiniteFacts D d A s) :
     (finite D d A s k cs).weight ≤ 2 ^ ((3 * 2 ^ 196 + 5 + 2 ^ 195) * D) := by
-  have hb := budget_le hf
+  have hb := finiteBudget_le hf
   obtain ⟨hA3, hd, -⟩ := hf
   rw [weight_finite]
   have h1 : (2 : ℝ) ^ finiteExponent D d A s ≤ 2 ^ ((3 * 2 ^ 196 + 1 + 2 ^ 195) * D) := by
@@ -627,6 +719,7 @@ theorem weight_finite_le {D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind 
 
 /-! ### The mass inequality (33) at each node -/
 
+/-- A sum of `l.length` terms, each at most `c`, is at most `l.length · c`. -/
 theorem sum_map_le_length_mul {α : Type*} (l : List α) (f : α → ℝ) (c : ℝ)
     (h : ∀ x ∈ l, f x ≤ c) : (l.map f).sum ≤ l.length * c := by
   have := List.sum_le_length_nsmul (l.map f) c (by
@@ -646,6 +739,7 @@ theorem sum_map_le_of_mul_le {α : Type*} {l : List α} {f : α → ℝ} {q W : 
     _ ≤ q * (W / q) := mul_le_mul_of_nonneg_right hlen (div_nonneg hW hq.le)
     _ = W := by field_simp
 
+/-- A sum of naturals, each at most a real number, is at most the sum of these reals. -/
 theorem cast_sum_le {α : Type*} {l : List α} {f : α → ℕ} {g : α → ℝ}
     (h : ∀ x ∈ l, (f x : ℝ) ≤ g x) : (((l.map f).sum : ℕ) : ℝ) ≤ (l.map g).sum := by
   rw [Nat.cast_list_sum, List.map_map]
@@ -676,7 +770,7 @@ theorem sum_weight_lattice_le {m D : ℕ} {cs : List CallTree} (hlen : cs.length
 
 /-- **Eq. (33) at a Step-3 node**: two lattices of fraction `1/2`. -/
 theorem sum_weight_cutStep_le {D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind × CallTree)}
-    (hD : 1 ≤ D) (hd : d ≤ D) (h0 : 0 ≤ budget D d A s) (h3 : CutStep d cs) :
+    (hD : 1 ≤ D) (hd : d ≤ D) (h0 : 0 ≤ finiteBudget D d A s) (h3 : CutStep d cs) :
     (cs.map fun p => p.2.weight).sum ≤ (finite D d A s k cs).weight := by
   obtain ⟨hlen, hcs⟩ := h3
   refine sum_map_le_of_mul_le (q := 2) (by norm_num) (weight_nonneg _) (by exact_mod_cast hlen)
@@ -689,7 +783,7 @@ theorem sum_weight_cutStep_le {D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (Edge
 sizes `a`, with `∑ a² ≤ A²`, fractions `a²/(2A²)`. -/
 theorem sum_weight_fiberStep_le {m D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind × CallTree)}
     (hm : 1 ≤ m) (hD : 1 ≤ D) (hd : d ≤ D) (hA2 : 2 ≤ A) (hg : largeShellCutoff D ≤ window A)
-    (hM : 2 ^ 192 ≤ D → 1 / s ≤ levelBound D (window A)) (h0 : 0 ≤ budget D d A s)
+    (hM : 2 ^ 192 ≤ D → 1 / s ≤ levelBound D (window A)) (h0 : 0 ≤ finiteBudget D d A s)
     (hvalid : ∀ p ∈ cs, p.2.ValidWith m) (h4 : FiberStep m D d A s cs) :
     (cs.map fun p => p.2.weight).sum ≤ (finite D d A s k cs).weight := by
   obtain ⟨hkind, hlab1, hlab, hfib, hsum⟩ := h4
@@ -749,7 +843,8 @@ at most `A^k` star lattices of fraction `1/(2A^k)`. -/
 theorem sum_weight_starStep_le {m D d A : ℕ} {s : ℝ} {k : ℕ} {cs : List (EdgeKind × CallTree)}
     (hD : 1 ≤ D) (hd : d ≤ D) (hA3 : A ≤ 3 ^ d) (hA2 : 2 ≤ A)
     (hg : largeShellCutoff D ≤ window A) (hM : 2 ^ 192 ≤ D → 1 / s ≤ levelBound D (window A))
-    (h0 : 0 ≤ budget D d A s) (hvalid : ∀ p ∈ cs, p.2.ValidWith m) (h5 : StarStep D d A s k cs) :
+    (h0 : 0 ≤ finiteBudget D d A s) (hvalid : ∀ p ∈ cs, p.2.ValidWith m)
+    (h5 : StarStep D d A s k cs) :
     (cs.map fun p => p.2.weight).sum ≤ (finite D d A s k cs).weight := by
   obtain ⟨hk1, hkA, hklog, hkind, hlev, hlevlen, hstarlen, hstar⟩ := h5
   have hW0 := weight_nonneg (finite D d A s k cs)
@@ -801,7 +896,7 @@ theorem leaves_le_weight {m : ℕ} (hm : 1 ≤ m) {t : CallTree} (h : t.ValidWit
   | @finite D d A s k cs hvalid hA hd hbase hlarge ih =>
     have hf : FiniteFacts D d A s :=
       ⟨hA, hd, fun h1 h2 => ⟨(hlarge h1 h2).1, (hlarge h1 h2).2.1⟩⟩
-    have h0 := budget_nonneg hf
+    have h0 := finiteBudget_nonneg hf
     rcases eq_or_ne cs [] with rfl | hcs
     · rw [leaves_finite_nil, Nat.cast_one]
       exact (one_le_pow₀ (by norm_num)).trans (two_pow_le_weight_finite h0)
@@ -910,6 +1005,7 @@ theorem nodes_le_mul_leaves {m : ℕ} {t : CallTree} (h : t.ValidWith m) :
         simp only [heightBound]
         omega
 
+/-- `6n + 2 ≤ 2^{3n}` for `n ≥ 1`. -/
 theorem six_mul_add_two_le_two_pow {n : ℕ} (hn : 1 ≤ n) : 6 * n + 2 ≤ 2 ^ (3 * n) := by
   induction n with
   | zero => omega
@@ -1032,5 +1128,117 @@ theorem CallTree.not_leaves_bounded_of_validWith_zero :
   rw [hleaves] at h1
   have h2 : N ≤ 2 ^ (C * 2048) := by exact_mod_cast h1
   omega
+
+/-! ### The constant must be large -/
+
+namespace CallTree
+
+/-- A chain of Step-5 calls of block `D`, each with `A` points and one pivot: the call at height
+`i` has dimension `b + i`, reciprocal threshold `J + 1 − i`, and `A²` level children, all equal
+to the call at height `i − 1`. -/
+noncomputable def levelChain (D b A J : ℕ) : ℕ → CallTree
+  | 0 => .finite D b A (1 / ((J + 1 : ℕ) : ℝ)) 1 []
+  | i + 1 => .finite D (b + (i + 1)) A (1 / ((J + 1 - (i + 1) : ℕ) : ℝ)) 1
+      (List.replicate (A ^ 2) (.level, levelChain D b A J i))
+
+/-- The call at height `i` of the level chain. -/
+theorem levelChain_eq (D b A J i : ℕ) :
+    ∃ cs, levelChain D b A J i = .finite D (b + i) A (1 / ((J + 1 - i : ℕ) : ℝ)) 1 cs := by
+  cases i with
+  | zero => exact ⟨[], rfl⟩
+  | succ i => exact ⟨_, rfl⟩
+
+/-- The call at height `i` of the level chain has `(A²)^i` leaves. -/
+theorem leaves_levelChain {D b A J : ℕ} (hA : 1 ≤ A) :
+    ∀ i, (levelChain D b A J i).leaves = (A ^ 2) ^ i
+  | 0 => rfl
+  | i + 1 => by
+    have hne : List.replicate (A ^ 2) (EdgeKind.level, levelChain D b A J i) ≠ [] := by
+      rw [Ne, List.replicate_eq_nil_iff]
+      exact pow_ne_zero 2 (by omega)
+    rw [levelChain, leaves_finite_of_ne_nil hne, List.map_replicate, List.sum_replicate,
+      smul_eq_mul, leaves_levelChain hA i, ← pow_succ']
+
+/-- For `D < 2^192`, the level chain of height at most `J` is valid when the window of `A` is
+large, `A ≤ 3^b`, `b + J ≤ D` and `log₂ A ≤ 16 b`. -/
+theorem levelChain_valid {D b A J : ℕ} (hD : D < 2 ^ 192) (hA2 : 2 ≤ A)
+    (hg : largeShellCutoff D ≤ window A) (hA3 : A ≤ 3 ^ b) (hbJ : b + J ≤ D)
+    (hlog : Nat.log 2 A ≤ 16 * b) : ∀ i ≤ J, (levelChain D b A J i).ValidWith 1
+  | 0, _ => .finite (fun p hp => absurd hp List.not_mem_nil) hA3 (by omega) (fun _ => rfl)
+      fun _ _ => ⟨one_div_pos.2 (Nat.cast_pos.2 (by omega)), fun h => absurd h (by omega),
+        Or.inl ⟨by simp, fun p hp => absurd hp List.not_mem_nil⟩⟩
+  | i + 1, hi => by
+    have ih := levelChain_valid hD hA2 hg hA3 hbJ hlog i (by omega)
+    obtain ⟨cs, hcs⟩ := levelChain_eq D b A J i
+    have hmem : ∀ p ∈ List.replicate (A ^ 2) (EdgeKind.level, levelChain D b A J i),
+        p = (.level, levelChain D b A J i) := fun p hp => (List.mem_replicate.1 hp).2
+    refine .finite (fun p hp => by rw [hmem p hp]; exact ih)
+      (hA3.trans (Nat.pow_le_pow_right (by norm_num) (by omega))) (by omega)
+      (fun h => absurd h (by omega)) fun _ _ => ⟨one_div_pos.2 (Nat.cast_pos.2 (by omega)),
+        fun h => absurd h (by omega), Or.inr (Or.inr ⟨le_rfl, by omega, by omega,
+          fun p hp => Or.inl (by rw [hmem p hp]), fun p hp _ => ?_, ?_, ?_, fun p hp h => ?_⟩)⟩
+    · rw [hmem p hp]
+      refine ⟨b + i, A, _, 1, cs, hcs, by omega, le_rfl, fun _ _ => ?_⟩
+      rw [one_div_one_div, one_div_one_div]
+      have : J + 1 - i = (J + 1 - (i + 1)) + 1 := by omega
+      rw [this]
+      push_cast
+      linarith
+    · exact (List.length_filter_le _ _).trans (by rw [List.length_replicate, one_mul])
+    · rw [List.filter_eq_nil_iff.2 fun p hp => by rw [hmem p hp]; simp]
+      simp
+    · rw [hmem p hp] at h
+      exact absurd h (by simp)
+
+end CallTree
+
+/-- **The constant must be large.** For block parameters `D < 2^192` the invariants control `1/s`
+only through the dimension, so the level edges of a block can carry `Θ(D²)` logarithmic charge.
+A chain of `2^190` Step-5 calls with `A = 2^{2^190}` points and `A²` level children each fits in a
+lattice call of rank `n = 2^191` and has `2^{2^381}` leaves. Hence every constant `C` that works
+in `CallTree.leaves_le` is at least `2^190`; `C = 2^198` is used there. -/
+theorem CallTree.two_pow_le_of_leaves_le {C : ℕ}
+    (hC : ∀ (n : ℕ) (cs : List CallTree), (CallTree.lattice n cs).Valid →
+      ((CallTree.lattice n cs).leaves : ℝ) ≤ 2 ^ (C * n)) : 2 ^ 190 ≤ C := by
+  obtain ⟨t, ht⟩ : ∃ t, t = 2 ^ 190 := ⟨_, rfl⟩
+  rw [← ht]
+  have ht0 : 0 < t := by rw [ht]; positivity
+  have hlogt : Nat.log 2 t = 190 := by rw [ht, Nat.log_pow (by norm_num)]
+  have hlogA : Nat.log 2 (2 ^ t) = t := Nat.log_pow (by norm_num) t
+  have hw : window (2 ^ t) = t := by
+    unfold window
+    rw [hlogA, hlogt, ht]
+  have hg : largeShellCutoff (2 * t) = 192 ^ 3 := by
+    unfold largeShellCutoff
+    rw [show 2 * (2 * t) = 2 ^ 192 by rw [ht]; ring, Nat.clog_pow _ _ (by norm_num)]
+    norm_num
+  have hg' : largeShellCutoff (2 * t) ≤ window (2 ^ t) := by
+    rw [hg, hw, ht]
+    norm_num
+  have hA1 : 1 ≤ 2 ^ t := Nat.one_le_two_pow
+  have hA2 : 2 ≤ 2 ^ t :=
+    calc 2 = 2 ^ 1 := (pow_one 2).symm
+      _ ≤ 2 ^ t := Nat.pow_le_pow_right (by norm_num) ht0
+  have hA3 : 2 ^ t ≤ 3 ^ t := pow_le_pow_left₀ (by norm_num) (by norm_num) t
+  have hD : 2 * t < 2 ^ 192 := by
+    rw [ht]
+    norm_num
+  have hvalid := CallTree.levelChain_valid hD hA2 hg' hA3 (by omega : t + t ≤ 2 * t)
+    (by rw [hlogA]; omega) t le_rfl
+  obtain ⟨cs, hcs⟩ := CallTree.levelChain_eq (2 * t) t (2 ^ t) t t
+  have hroot :
+      (CallTree.lattice (2 * t) [CallTree.levelChain (2 * t) t (2 ^ t) t t]).ValidWith 1 := by
+    refine .lattice (by rw [List.length_singleton]; omega) (fun c hc => ?_) (fun c hc => ?_)
+    · exact ⟨_, _, _, _, _, (List.mem_singleton.1 hc).trans hcs, by omega⟩
+    · rw [List.mem_singleton.1 hc]
+      exact hvalid
+  have h1 := hC _ _ hroot
+  rw [CallTree.leaves_lattice_of_ne_nil (List.cons_ne_nil _ _), List.map_singleton,
+    List.sum_singleton, CallTree.leaves_levelChain hA1 t] at h1
+  have h2 : ((2 ^ t) ^ 2) ^ t = 2 ^ (t * (2 * t)) := by
+    rw [← pow_mul, ← pow_mul]
+  rw [h2] at h1
+  have h3 : 2 ^ (t * (2 * t)) ≤ 2 ^ (C * (2 * t)) := by exact_mod_cast h1
+  exact Nat.le_of_mul_le_mul_right ((Nat.pow_le_pow_iff_right (by norm_num)).1 h3) (by omega)
 
 end SingleExponentialLIP

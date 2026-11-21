@@ -18,6 +18,9 @@ import SingleExponentialLIP.Shell.Base
 import SingleExponentialLIP.Lattice.RationalStructure
 import SingleExponentialLIP.Lattice.Relevant
 import SingleExponentialLIP.Shell.Assembly
+import SingleExponentialLIP.Geometry.Gluing
+import SingleExponentialLIP.Shell.Branch
+import SingleExponentialLIP.Cost.CallTree
 import Lean.Util.CollectAxioms
 
 /-!
