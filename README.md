@@ -36,14 +36,16 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Lemma 5 (gluing): compatible piece isometries glue uniquely, and only compatible ones do | Proved (the computation is not yet formalized) |
 | Step 2 of `Shell_D`: Lemma 7 over ℚ on the stars; the cut is intrinsic; ℚ- and ℝ-ranks agree | Proved |
 | Theorem 3, counting: valid call trees of rank `n` have at most `2^{2^198 n}` leaves and `2^{2^199 n}` nodes | Proved |
+| Depth of the potential call tree: fuel `6 rank + 2` suffices, after which the tree no longer changes | Proved |
 | The potential call tree of Algorithm 1.1 (all five steps of `Shell_D`) is valid, so it has at most `2^{2^199 n}` nodes, for lattices in a rational form | Proved (the per-node bit cost and the matching of the potential tree to an executable algorithm are not yet formalized) |
 | Lemma 18, call count `N(w, M) ≤ 2^{3(a+2)w} M²` and Eq. (31) | Proved for abstract trees |
 | Step 5 greedy pivots: distinct, `k ≤ ⌈dm/R⌉`, and `k ⌊log₂ A⌋ ≤ 16 d` (Eq. (34)) | Proved |
 | Rational forms: rational projections and centers, discreteness of integer spans, ℚ- and ℝ-ranks | Proved |
 | Bridge from rational Gram matrices to real lattices: `isoMatrices G G' ≃ latticeTransporter K K'`, `aut G ≃* Aut(K)` | Proved |
 | Lemma 12, first part: abelian sections `≤ 2w² · 3^{m/3}` | Proved, assuming [KP89] (a stated hypothesis) |
-| Word-RAM multi-word arithmetic: compare, copy, add, subtract, multiply, shifts, bit tests, division with remainder; signed integers | Proved (exact instruction bounds, at every word size `w ≥ 2`) |
-| Word-RAM realization of the algorithm | In progress (rationals, linear algebra and I/O next) |
+| Word-RAM multi-word arithmetic: compare, copy, add, subtract, multiply, shifts, bit tests, division with remainder, binary gcd; signed integers with Euclidean division; bit-string input and output | Proved (exact instruction bounds, at every word size `w ≥ 2`) |
+| Exact rational coordinates: realization in Euclidean space and orthogonal projections computed by cslib-frontier's verified Bareiss solver | Proved |
+| Word-RAM realization of the algorithm | In progress (rationals and linear algebra next) |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -148,7 +150,10 @@ and `Quot.sound`.
 | [Groups/AbelianSections.lean](SingleExponentialLIP/Groups/AbelianSections.lean) | Lemma 12, first part, with the Kovács–Praeger bound as a hypothesis |
 | [WordRAM/Bignum/Basic.lean](SingleExponentialLIP/WordRAM/Bignum/Basic.lean) | Canonical multi-word blocks (`Nat.digits` in base `2^{⌊w/2⌋}`), frame lemmas, conventions |
 | [WordRAM/Numbers.lean](SingleExponentialLIP/WordRAM/Numbers.lean) | Memory representation of integers, rationals, vectors and matrices |
-| [WordRAM/Bignum/](SingleExponentialLIP/WordRAM/Bignum/) `Compare`, `Add`, `Sub`, `Shift`, `Mul`, `DivMod`, `Int` | Word-RAM routines with `ExecWithin` contracts and explicit instruction bounds |
+| [WordRAM/Bignum/](SingleExponentialLIP/WordRAM/Bignum/) `Compare`, `Add`, `Sub`, `Shift`, `Mul`, `DivMod`, `Gcd`, `Int`, `IntDiv` | Word-RAM routines with `ExecWithin` contracts and explicit instruction bounds |
+| [WordRAM/Bignum/Bits.lean](SingleExponentialLIP/WordRAM/Bignum/Bits.lean) | Reading and writing the binary encodings of numbers (input parsing, output printing) |
+| [Cost/PotentialTreeFuel.lean](SingleExponentialLIP/Cost/PotentialTreeFuel.lean) | Fuel sufficiency (depth `O(n)`) of the potential call tree |
+| [Algorithm/Ambient.lean](SingleExponentialLIP/Algorithm/Ambient.lean) | Rational coordinates, their realization, and exact orthogonal projections |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

@@ -38,7 +38,9 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.WordRAM.Bignum.Compare, `SingleExponentialLIP.WordRAM.Bignum.Add,
     `SingleExponentialLIP.WordRAM.Bignum.Sub, `SingleExponentialLIP.WordRAM.Bignum.Shift,
     `SingleExponentialLIP.WordRAM.Bignum.Mul, `SingleExponentialLIP.WordRAM.Bignum.Int,
-    `SingleExponentialLIP.WordRAM.Bignum.DivMod,
+    `SingleExponentialLIP.WordRAM.Bignum.DivMod, `SingleExponentialLIP.WordRAM.Bignum.Bits,
+    `SingleExponentialLIP.Cost.PotentialTreeFuel, `SingleExponentialLIP.WordRAM.Bignum.IntDiv,
+    `SingleExponentialLIP.WordRAM.Bignum.Gcd, `SingleExponentialLIP.Algorithm.Ambient,
     `SingleExponentialLIP.Groups.Cosets,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.

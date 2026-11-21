@@ -40,6 +40,11 @@ import SingleExponentialLIP.WordRAM.Bignum.Shift
 import SingleExponentialLIP.WordRAM.Bignum.Mul
 import SingleExponentialLIP.WordRAM.Bignum.Int
 import SingleExponentialLIP.WordRAM.Bignum.DivMod
+import SingleExponentialLIP.WordRAM.Bignum.Bits
+import SingleExponentialLIP.Cost.PotentialTreeFuel
+import SingleExponentialLIP.WordRAM.Bignum.IntDiv
+import SingleExponentialLIP.WordRAM.Bignum.Gcd
+import SingleExponentialLIP.Algorithm.Ambient
 import Lean.Util.CollectAxioms
 
 /-!
