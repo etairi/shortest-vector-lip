@@ -23,6 +23,9 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Lemmas 10 and 12: `k ≤ 2φ(k)²`, `k ≤ 4^{φ(k)}`, finite unit groups of number fields | Proved |
 | Lemma 8 (faithful reductions modulo 3 and 2, Eq. (20)); finiteness of `GL_d(ℤ) ∩ O(Q)` | Proved |
 | Lemma 13 (scalar commutator characters), for nonzero central algebras | Proved |
+| Lemma 17 (merging cosets) and the generator-count bound `2^k ≤ #G` | Proved |
+| Projections of lattices away from lattice subspaces are lattices | Proved |
+| Step 3 of `Shell_D`, Eq. (13): two lattice calls at an intrinsic cut | Proved |
 | Remaining parts of Sections 2–7 | In progress |
 
 ## Requirements
@@ -103,6 +106,9 @@ and `Quot.sound`.
 | [Groups/IntegralGroups.lean](SingleExponentialLIP/Groups/IntegralGroups.lean) | Lemma 8: Minkowski-type faithfulness, entry bound (20), finiteness of isometry groups |
 | [Groups/ScalarCommutators.lean](SingleExponentialLIP/Groups/ScalarCommutators.lean) | Lemma 13 and its necessary nontriviality hypothesis |
 | [Shell/ThresholdBound.lean](SingleExponentialLIP/Shell/ThresholdBound.lean) | Lemma 6, Eq. (7), and the reciprocal bound `1/s ≤ M_h` |
+| [Groups/Cosets.lean](SingleExponentialLIP/Groups/Cosets.lean) | Lemma 17 and subgroup-chain length bounds |
+| [Lattice/Projection.lean](SingleExponentialLIP/Lattice/Projection.lean) | Local finiteness of projected lattices |
+| [Shell/Cut.lean](SingleExponentialLIP/Shell/Cut.lean) | Step 3 of `Shell_D`, Eq. (13) |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

@@ -9,6 +9,8 @@ import SingleExponentialLIP.Groups.CyclotomicBounds
 import SingleExponentialLIP.Shell.ThresholdBound
 import SingleExponentialLIP.Groups.ScalarCommutators
 import SingleExponentialLIP.Groups.IntegralGroups
+import SingleExponentialLIP.Groups.Cosets
+import SingleExponentialLIP.Shell.Cut
 import Lean.Util.CollectAxioms
 
 /-!

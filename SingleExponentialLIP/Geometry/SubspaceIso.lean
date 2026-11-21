@@ -306,6 +306,95 @@ theorem Carries.mem {f : SubIso V V'} {S S' : Set E} (h : f.Carries S S') {x : E
     f x ∈ S' :=
   h ▸ Set.mem_image_of_mem f hx
 
+/-! ### Splitting an isometry along an invariant subspace -/
+
+omit [FiniteDimensional ℝ E] in
+/-- If `u` maps `W ≤ V` onto `W'`, it maps `W⊥ ∩ V` onto `W'⊥ ∩ V'`. -/
+theorem map_inf_orthogonal (f : SubIso V V') {W W' : Submodule ℝ E} (hWV : W ≤ V)
+    (hmap : W.map f.toLinearMap = W') : (Wᗮ ⊓ V).map f.toLinearMap = W'ᗮ ⊓ V' := by
+  ext y
+  simp only [Submodule.mem_map, Submodule.mem_inf, coe_toLinearMap]
+  constructor
+  · rintro ⟨x, ⟨hxW, hxV⟩, rfl⟩
+    refine ⟨?_, f.map_mem hxV⟩
+    rw [Submodule.mem_orthogonal]
+    intro w hw
+    rw [← hmap] at hw
+    obtain ⟨v, hv, rfl⟩ := Submodule.mem_map.1 hw
+    rw [coe_toLinearMap, f.inner_map (hWV hv) hxV]
+    exact (Submodule.mem_orthogonal _ _).1 hxW v hv
+  · rintro ⟨hyW, hyV⟩
+    obtain ⟨x, hxV, rfl⟩ := f.surj hyV
+    refine ⟨x, ⟨?_, hxV⟩, rfl⟩
+    rw [Submodule.mem_orthogonal]
+    intro v hv
+    have hfv : f v ∈ W' := by
+      rw [← hmap]
+      exact Submodule.mem_map_of_mem hv
+    rw [← f.inner_map (hWV hv) hxV]
+    exact (Submodule.mem_orthogonal _ _).1 hyW _ hfv
+
+/-- For `W ≤ V`, the projections onto `W` and onto `W⊥ ∩ V` add up to the projection onto `V`. -/
+theorem starProjection_add_starProjection_inf (V W : Submodule ℝ E) (hWV : W ≤ V) (x : E) :
+    W.starProjection x + (Wᗮ ⊓ V).starProjection x = V.starProjection x := by
+  symm
+  apply eq_starProjection_of_mem_of_inner_eq_zero
+  · exact V.add_mem (hWV (starProjection_apply_mem W x))
+      (inf_le_right (a := Wᗮ) (starProjection_apply_mem (Wᗮ ⊓ V) x))
+  · intro v hv
+    -- decompose `v = π_W v + (v - π_W v)` with the second part in `W⊥ ∩ V`
+    have hv1 : W.starProjection v ∈ W := starProjection_apply_mem W v
+    have hv2 : v - W.starProjection v ∈ Wᗮ ⊓ V :=
+      ⟨sub_starProjection_mem_orthogonal v, V.sub_mem hv (hWV hv1)⟩
+    have hsplit : v = W.starProjection v + (v - W.starProjection v) := by abel
+    have hA : ⟪x - (W.starProjection x + (Wᗮ ⊓ V).starProjection x), W.starProjection v⟫ = 0 := by
+      have e : x - (W.starProjection x + (Wᗮ ⊓ V).starProjection x) =
+          (x - W.starProjection x) - (Wᗮ ⊓ V).starProjection x := by abel
+      rw [e, inner_sub_left, starProjection_inner_eq_zero x _ hv1,
+        (Submodule.mem_orthogonal' _ _).1 (inf_le_left (b := V)
+          (starProjection_apply_mem (Wᗮ ⊓ V) x)) _ hv1, sub_zero]
+    have hB : ⟪x - (W.starProjection x + (Wᗮ ⊓ V).starProjection x),
+        v - W.starProjection v⟫ = 0 := by
+      have e : x - (W.starProjection x + (Wᗮ ⊓ V).starProjection x) =
+          (x - (Wᗮ ⊓ V).starProjection x) - W.starProjection x := by abel
+      rw [e, inner_sub_left, starProjection_inner_eq_zero x _ hv2]
+      have : ⟪W.starProjection x, v - W.starProjection v⟫ = 0 :=
+        (Submodule.mem_orthogonal _ _).1 hv2.1 _ (starProjection_apply_mem W x)
+      rw [this, sub_zero]
+    rw [hsplit, inner_add_right, hA, hB, add_zero]
+
+/-- **Splitting.** If `u : V → V'` maps `W ≤ V` onto `W'`, then `u` is the sum of its
+restrictions to `W` and to `W⊥ ∩ V`. -/
+theorem apply_eq_restrict_add_restrict (f : SubIso V V') {W W' : Submodule ℝ E} (hWV : W ≤ V)
+    (hmap : W.map f.toLinearMap = W') (x : E) :
+    f x = f.restrict hWV hmap x +
+      f.restrict (W := Wᗮ ⊓ V) inf_le_right (f.map_inf_orthogonal hWV hmap) x := by
+  change f x = f (W.starProjection x) + f ((Wᗮ ⊓ V).starProjection x)
+  rw [← map_add, starProjection_add_starProjection_inf V W hWV, f.apply_starProjection]
+
+omit [FiniteDimensional ℝ E] in
+/-- If `u : V → V'` maps `W ≤ V` onto `W'`, it commutes with the projections away from `W`:
+`u (π_{W⊥} x) = π_{W'⊥} (u x)` for `x ∈ V`. -/
+theorem apply_starProjection_orthogonal_of_map (f : SubIso V V') {W W' : Submodule ℝ E}
+    [W.HasOrthogonalProjection] [W'.HasOrthogonalProjection] (hWV : W ≤ V)
+    (hmap : W.map f.toLinearMap = W') {x : E} (hx : x ∈ V) :
+    f (Wᗮ.starProjection x) = W'ᗮ.starProjection (f x) := by
+  set a := W.starProjection x
+  have ha : a ∈ W := starProjection_apply_mem W x
+  have hb : Wᗮ.starProjection x = x - a := starProjection_orthogonal_val x
+  have hbV : x - a ∈ V := V.sub_mem hx (hWV ha)
+  have hua : f a ∈ W' := by
+    rw [← hmap]
+    exact Submodule.mem_map_of_mem ha
+  have hub : f (x - a) ∈ W'ᗮ := by
+    have hmem : x - a ∈ Wᗮ ⊓ V := ⟨by rw [← hb]; exact starProjection_apply_mem _ x, hbV⟩
+    have := Submodule.mem_map_of_mem (f := f.toLinearMap) hmem
+    rw [f.map_inf_orthogonal hWV hmap] at this
+    exact this.1
+  have hux : f x = f a + f (x - a) := by rw [← map_add, add_sub_cancel]
+  rw [hb, hux, _root_.map_add, starProjection_orthogonal_apply_eq_zero hua,
+    starProjection_eq_self_iff.2 hub, zero_add]
+
 end SubIso
 
 end SingleExponentialLIP
