@@ -16,8 +16,8 @@ when they compile with no `sorry` and no axioms beyond Lean's standard foundatio
 | Word-RAM statement of Theorem 1 (`CompactLatticeIsomorphismTheorem`) | Stated |
 | Point-set transporters and the extension of Gram-preserving bijections (§2, §3.3 Step 1) | Proved |
 | Lemma 4 (centering) | Proved |
-| Shortest shells: `λ₁`, symmetry, separation, `|X| ≤ 3^r`, first step of Lemma 2 | Proved |
-| Lemma 6: packing, obtuse vectors, windows, quota, quantile, recentering arithmetic | Proved (spherical-code estimate in progress) |
+| Shortest shells: `λ₁`, symmetry, separation, `#X ≤ 3^r`, first step of Lemma 2 | Proved |
+| Lemma 6: star dimension, positivity, `s ≤ 1/2`, subset monotonicity, Eqs. (8)–(9), spherical-code estimate | Proved (assembling the lower bound (7) remains) |
 | Lemma 7: supermodularity, least maximizer, both alternatives, invariance | Proved (the computation via [FSG23] is not yet formalized) |
 | Remaining parts of Sections 2–7 | In progress |
 
@@ -87,10 +87,12 @@ and `Quot.sound`.
 | [Statement.lean](SingleExponentialLIP/Statement.lean) | Encodings and the word-RAM statement of Theorem 1 |
 | [Geometry/PointIso.lean](SingleExponentialLIP/Geometry/PointIso.lean) | Transporters of finite sets; Gram-preserving bijections extend to isometries of spans |
 | [Geometry/Centering.lean](SingleExponentialLIP/Geometry/Centering.lean) | Centers `o_F`, centered sets, Lemma 4 |
-| [Geometry/Packing.lean](SingleExponentialLIP/Geometry/Packing.lean) | `|P| ≤ 3^{dim}` for separated points; at most `2D` obtuse unit vectors |
+| [Geometry/Packing.lean](SingleExponentialLIP/Geometry/Packing.lean) | `#P ≤ 3^{dim}` for separated points; at most `2D` obtuse unit vectors |
+| [Geometry/SphericalCodes.lean](SingleExponentialLIP/Geometry/SphericalCodes.lean) | Tensor-power bound and the spherical-code estimate of Lemma 6 (constant 96) |
 | [Lattice/ShortestShell.lean](SingleExponentialLIP/Lattice/ShortestShell.lean) | `λ₁(K)`, `X(K)`, properties (5), Voronoi relevance of shortest vectors |
 | [Shell/Quantile.lean](SingleExponentialLIP/Shell/Quantile.lean) | Windows, quota `B`, quantile `s_h` of Eq. (6), Eqs. (8)–(9) |
 | [Shell/SubspaceDichotomy.lean](SingleExponentialLIP/Shell/SubspaceDichotomy.lean) | Lemma 7: the objective (10), its least maximizer and the dichotomy |
+| [Shell/Threshold.lean](SingleExponentialLIP/Shell/Threshold.lean) | Lemma 6 for configurations (5): star dimension, positivity, recentering, Eqs. (8)–(9) |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

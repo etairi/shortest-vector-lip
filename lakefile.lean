@@ -19,6 +19,7 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.Geometry.PointIso, `SingleExponentialLIP.Geometry.Centering,
     `SingleExponentialLIP.Geometry.Packing, `SingleExponentialLIP.Lattice.ShortestShell,
     `SingleExponentialLIP.Shell.Quantile, `SingleExponentialLIP.Shell.SubspaceDichotomy,
+    `SingleExponentialLIP.Shell.Threshold, `SingleExponentialLIP.Geometry.SphericalCodes,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

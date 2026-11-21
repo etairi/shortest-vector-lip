@@ -2,6 +2,8 @@ import SingleExponentialLIP.Statement
 import SingleExponentialLIP.Lattice.ShortestShell
 import SingleExponentialLIP.Shell.Quantile
 import SingleExponentialLIP.Shell.SubspaceDichotomy
+import SingleExponentialLIP.Shell.Threshold
+import SingleExponentialLIP.Geometry.SphericalCodes
 import Lean.Util.CollectAxioms
 
 /-!
