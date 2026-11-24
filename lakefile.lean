@@ -73,7 +73,8 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.Cost.ExecTree, `SingleExponentialLIP.Algorithm.Step4Co,
     `SingleExponentialLIP.Algorithm.Machine, `SingleExponentialLIP.Algorithm.Step5Co,
     `SingleExponentialLIP.Algorithm.MachineInst, `SingleExponentialLIP.Algorithm.AssemblyTab,
-    `SingleExponentialLIP.Cost.MachineGas,
+    `SingleExponentialLIP.Cost.MachineGas, `SingleExponentialLIP.Cost.LDLHeights,
+    `SingleExponentialLIP.WordRAM.LinAlg.GramRealize,
     `SingleExponentialLIP.Groups.Cosets,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
