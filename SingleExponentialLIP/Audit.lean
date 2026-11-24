@@ -119,6 +119,7 @@ import SingleExponentialLIP.Algorithm.HalvingTools
 import SingleExponentialLIP.Algorithm.BalancedSplitF
 import SingleExponentialLIP.WordRAM.Lattice.HNF
 import SingleExponentialLIP.WordRAM.Lattice.SpanBasis
+import SingleExponentialLIP.Cost.BlockHeights
 import Lean.Util.CollectAxioms
 
 /-!
