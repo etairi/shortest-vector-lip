@@ -100,6 +100,7 @@ import SingleExponentialLIP.Algorithm.CanonTransporter
 import SingleExponentialLIP.WordRAM.OracleContracts
 import SingleExponentialLIP.Algorithm.RecursionF
 import SingleExponentialLIP.Algorithm.Lemma10F
+import SingleExponentialLIP.Algorithm.PointFilterF
 import Lean.Util.CollectAxioms
 
 /-!
