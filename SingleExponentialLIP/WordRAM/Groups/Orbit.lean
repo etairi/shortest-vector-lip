@@ -1568,7 +1568,7 @@ structure Frame (w : ℕ) (x : Data 47) {N : ℕ} (S : List (Equiv.Perm (Fin N))
   refs : ∀ z ∈ acc, SLPRefsLe z.2 z.2.length
 
 /-- A list of distinct points of `Fin N` missing a point has fewer than `N` entries. -/
-theorem length_lt_of_not_mem {acc : List (Fin N × SLP)} (hnd : (acc.map Prod.fst).Nodup)
+theorem length_lt_of_not_mem {N : ℕ} {acc : List (Fin N × SLP)} (hnd : (acc.map Prod.fst).Nodup)
     {p : Fin N} (hp : p ∉ acc.map Prod.fst) : acc.length < N := by
   have h := (List.nodup_cons.2 ⟨hp, hnd⟩).length_le_card
   rw [List.length_cons, List.length_map, Fintype.card_fin] at h
