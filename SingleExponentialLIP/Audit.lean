@@ -155,6 +155,11 @@ import SingleExponentialLIP.WordRAM.Groups.RadicalRemoval3
 import SingleExponentialLIP.WordRAM.Groups.RadicalRemoval4
 import SingleExponentialLIP.WordRAM.Linear.Isotypic
 import SingleExponentialLIP.WordRAM.Machine.Step5Co
+import SingleExponentialLIP.WordRAM.Groups.CanonTransporter2
+import SingleExponentialLIP.WordRAM.Groups.RadicalRemoval5
+import SingleExponentialLIP.WordRAM.Linear.IsotypicSummands2
+import SingleExponentialLIP.WordRAM.Shell.Glue
+import SingleExponentialLIP.WordRAM.Machine.Step5Triples
 import Lean.Util.CollectAxioms
 
 /-!
