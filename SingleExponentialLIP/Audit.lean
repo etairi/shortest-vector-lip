@@ -109,6 +109,7 @@ import SingleExponentialLIP.Algorithm.Machine
 import SingleExponentialLIP.Algorithm.Step5Co
 import SingleExponentialLIP.Algorithm.MachineInst
 import SingleExponentialLIP.Algorithm.AssemblyTab
+import SingleExponentialLIP.Cost.MachineGas
 import Lean.Util.CollectAxioms
 
 /-!
