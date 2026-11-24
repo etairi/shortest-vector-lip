@@ -83,6 +83,7 @@ import SingleExponentialLIP.Algorithm.SocleFiltration
 import SingleExponentialLIP.Algorithm.AnswerF
 import SingleExponentialLIP.Algorithm.RadicalRemoval
 import SingleExponentialLIP.Groups.AlternatingAut
+import SingleExponentialLIP.Algorithm.SocleFactors
 import Lean.Util.CollectAxioms
 
 /-!
