@@ -89,6 +89,8 @@ import SingleExponentialLIP.Algorithm.HermiteUnique
 import SingleExponentialLIP.Algorithm.AssemblyF
 import SingleExponentialLIP.Algorithm.Step5F
 import SingleExponentialLIP.Groups.DegreeBound
+import SingleExponentialLIP.Algorithm.AltFactors
+import SingleExponentialLIP.Groups.DoubleCentralizer
 import Lean.Util.CollectAxioms
 
 /-!
