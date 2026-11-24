@@ -97,6 +97,7 @@ import SingleExponentialLIP.WordRAM.Groups.Perm
 import SingleExponentialLIP.Algorithm.PairStabilizer
 import SingleExponentialLIP.Algorithm.Step4F
 import SingleExponentialLIP.Algorithm.CanonTransporter
+import SingleExponentialLIP.WordRAM.OracleContracts
 import Lean.Util.CollectAxioms
 
 /-!
