@@ -103,6 +103,9 @@ import SingleExponentialLIP.Algorithm.Lemma10F
 import SingleExponentialLIP.Algorithm.PointFilterF
 import SingleExponentialLIP.Groups.Halving
 import SingleExponentialLIP.Algorithm.Coroutine
+import SingleExponentialLIP.Cost.ExecTree
+import SingleExponentialLIP.Algorithm.Step4Co
+import SingleExponentialLIP.Algorithm.Machine
 import Lean.Util.CollectAxioms
 
 /-!
