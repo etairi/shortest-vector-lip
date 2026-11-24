@@ -84,6 +84,8 @@ import SingleExponentialLIP.Algorithm.AnswerF
 import SingleExponentialLIP.Algorithm.RadicalRemoval
 import SingleExponentialLIP.Groups.AlternatingAut
 import SingleExponentialLIP.Algorithm.SocleFactors
+import SingleExponentialLIP.Cost.RelevantBounds
+import SingleExponentialLIP.Algorithm.HermiteUnique
 import Lean.Util.CollectAxioms
 
 /-!

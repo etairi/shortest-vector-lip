@@ -60,7 +60,8 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.Groups.RadicalBase, `SingleExponentialLIP.Algorithm.HNFFromSquare,
     `SingleExponentialLIP.Algorithm.SocleFiltration, `SingleExponentialLIP.Algorithm.AnswerF,
     `SingleExponentialLIP.Algorithm.RadicalRemoval, `SingleExponentialLIP.Groups.AlternatingAut,
-    `SingleExponentialLIP.Algorithm.SocleFactors,
+    `SingleExponentialLIP.Algorithm.SocleFactors, `SingleExponentialLIP.Cost.RelevantBounds,
+    `SingleExponentialLIP.Algorithm.HermiteUnique,
     `SingleExponentialLIP.Groups.Cosets,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
