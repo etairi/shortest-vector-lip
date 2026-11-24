@@ -147,6 +147,14 @@ import SingleExponentialLIP.WordRAM.Groups.TupleTransporter3
 import SingleExponentialLIP.WordRAM.Groups.AltFactors3
 import SingleExponentialLIP.WordRAM.Machine.ShellCo
 import SingleExponentialLIP.WordRAM.Machine.Unwind
+import SingleExponentialLIP.WordRAM.Groups.PairStabilizer
+import SingleExponentialLIP.WordRAM.Groups.CanonTransporter
+import SingleExponentialLIP.WordRAM.Groups.RadicalRemoval
+import SingleExponentialLIP.WordRAM.Groups.RadicalRemoval2
+import SingleExponentialLIP.WordRAM.Groups.RadicalRemoval3
+import SingleExponentialLIP.WordRAM.Groups.RadicalRemoval4
+import SingleExponentialLIP.WordRAM.Linear.Isotypic
+import SingleExponentialLIP.WordRAM.Machine.Step5Co
 import Lean.Util.CollectAxioms
 
 /-!
