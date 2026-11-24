@@ -121,6 +121,8 @@ import SingleExponentialLIP.WordRAM.Lattice.HNF
 import SingleExponentialLIP.WordRAM.Lattice.SpanBasis
 import SingleExponentialLIP.Cost.BlockHeights
 import SingleExponentialLIP.WordRAM.Groups.SocleFactors
+import SingleExponentialLIP.WordRAM.Shell.Dichotomy
+import SingleExponentialLIP.WordRAM.Shell.GramGraph
 import Lean.Util.CollectAxioms
 
 /-!
