@@ -86,6 +86,9 @@ import SingleExponentialLIP.Groups.AlternatingAut
 import SingleExponentialLIP.Algorithm.SocleFactors
 import SingleExponentialLIP.Cost.RelevantBounds
 import SingleExponentialLIP.Algorithm.HermiteUnique
+import SingleExponentialLIP.Algorithm.AssemblyF
+import SingleExponentialLIP.Algorithm.Step5F
+import SingleExponentialLIP.Groups.DegreeBound
 import Lean.Util.CollectAxioms
 
 /-!
