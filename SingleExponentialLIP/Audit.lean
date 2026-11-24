@@ -112,6 +112,7 @@ import SingleExponentialLIP.Algorithm.AssemblyTab
 import SingleExponentialLIP.Cost.MachineGas
 import SingleExponentialLIP.Cost.LDLHeights
 import SingleExponentialLIP.WordRAM.LinAlg.GramRealize
+import SingleExponentialLIP.WordRAM.Shell.ShellData
 import Lean.Util.CollectAxioms
 
 /-!
