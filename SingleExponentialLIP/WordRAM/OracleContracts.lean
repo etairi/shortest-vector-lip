@@ -578,9 +578,12 @@ structure QuotientCentralizerCode (O : Algorithm.QuotientCentralizerOracle) wher
   roles_nodup : [pG, pK, pA, pB, beta, half, frontier, res].Nodup
   /-- The constant of the time bound. -/
   c : ℕ
-  /-- The number of output generators is within the bound. -/
+  /-- The number of output generators is bounded in terms of `G` and `K` only (not of the
+  current arguments `A`, `B`): an implementation can prune its output modulo `K` to at most
+  `log₂ |G/K| ≤ log₂ N!` generators in polynomial time. A bound depending on `|A|` would compound
+  when the outputs are fed back as arguments (as in the socle factorization, `N²` rounds). -/
   run_size : ∀ {N : ℕ} (gG gK gA gB : List (Equiv.Perm (Fin N))),
-    (O.run gG gK gA gB).length ≤ citedPolyBound c (permListsSize [gG, gK, gA, gB])
+    (O.run gG gK gA gB).length ≤ citedPolyBound c (permListsSize [gG, gK])
   /-- The contract. -/
   exec : ∀ {w : ℕ} (x : Data r) {N f : ℕ} {gG gK gA gB : List (Equiv.Perm (Fin N))},
     2 ≤ w → x.regs beta = radix w → x.regs half = w / 2 → x.regs frontier = f →
@@ -590,6 +593,27 @@ structure QuotientCentralizerCode (O : Algorithm.QuotientCentralizerOracle) wher
     CitedRun w code x frontier [pG, pK, pA, pB, beta, half] f
       (citedPolyBound c (permListsSize [gG, gK, gA, gB]))
       fun y => PermListAt w y.mem (y.regs res) (O.run gG gK gA gB) (y.regs frontier)
+
+/-- `citedPolyBound` is monotone in the size. -/
+theorem citedPolyBound_le_of_le (c : ℕ) {s s' : ℕ} (h : s ≤ s') :
+    citedPolyBound c s ≤ citedPolyBound c s' := by
+  unfold citedPolyBound
+  exact Nat.pow_le_pow_left (Nat.mul_le_mul_left c (Nat.succ_le_succ h)) c
+
+/-- The size of a list of generator lists only grows when lists are appended. -/
+theorem permListsSize_le_append {N : ℕ} (L L' : List (List (Equiv.Perm (Fin N)))) :
+    permListsSize L ≤ permListsSize (L ++ L') := by
+  unfold permListsSize
+  simp only [List.map_append, List.sum_append]
+  omega
+
+/-- The output-size bound of [KL90, P6(i)] in terms of all four arguments (a consequence of
+`run_size`). -/
+theorem QuotientCentralizerCode.run_size_four {O : Algorithm.QuotientCentralizerOracle}
+    (C : QuotientCentralizerCode O) {N : ℕ} (gG gK gA gB : List (Equiv.Perm (Fin N))) :
+    (O.run gG gK gA gB).length ≤ citedPolyBound C.c (permListsSize [gG, gK, gA, gB]) :=
+  (C.run_size gG gK gA gB).trans
+    (citedPolyBound_le_of_le C.c (permListsSize_le_append [gG, gK] [gA, gB]))
 
 /-- `QuotientCentralizerCode.exec` for the program run on the registers chosen by an injective
 `g`. -/
