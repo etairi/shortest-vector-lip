@@ -91,6 +91,8 @@ import SingleExponentialLIP.Algorithm.Step5F
 import SingleExponentialLIP.Groups.DegreeBound
 import SingleExponentialLIP.Algorithm.AltFactors
 import SingleExponentialLIP.Groups.DoubleCentralizer
+import SingleExponentialLIP.Groups.SimpleProductOrder
+import SingleExponentialLIP.Cost.ChainHeights
 import Lean.Util.CollectAxioms
 
 /-!
