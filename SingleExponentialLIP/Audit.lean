@@ -94,6 +94,8 @@ import SingleExponentialLIP.Groups.DoubleCentralizer
 import SingleExponentialLIP.Groups.SimpleProductOrder
 import SingleExponentialLIP.Cost.ChainHeights
 import SingleExponentialLIP.WordRAM.Groups.Perm
+import SingleExponentialLIP.Algorithm.PairStabilizer
+import SingleExponentialLIP.Algorithm.Step4F
 import Lean.Util.CollectAxioms
 
 /-!
