@@ -316,7 +316,7 @@ theorem log_le_of_le_two_mul_sq {S z : ℕ} (hz : z ≤ 2 * (S * S)) :
     omega
 
 /-- A sum has at most one more digit than the larger summand. -/
-theorem digitLen_add_le {w : ℕ} (hw : 2 ≤ w) (A B : ℕ) :
+private theorem digitLen_add_le {w : ℕ} (hw : 2 ≤ w) (A B : ℕ) :
     digitLen w (A + B) ≤ max (digitLen w A) (digitLen w B) + 1 := by
   rw [digitLen_le_iff hw]
   have hA := lt_radix_pow_digitLen hw A
