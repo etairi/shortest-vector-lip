@@ -44,11 +44,18 @@ In namespace `TwoAdic`:
   generators, pruned with `matMem`, `pruneStep_permOf3`). `iter` runs `n` steps.
 * `bound Q x y`: the integral bound `B` from Eq. (20) (`entryBound`), and `steps B = Nat.size B + 1`
   the number of steps: `2B < 2^(steps B)`, and for `B ≥ 1` every step `i` has `2ⁱ ≤ 2B`.
+* `intBound Q x y`: the bound of `bound_le_of_int` for the integral matrix `qInt Q = qDen Q • Q`
+  (`qDen` the lcm of the denominators), `max Y (d · (d! · max(M, 1)^d · M · X))` with
+  `M = qMax Q`, `X = vecMax x`, `Y = vecMax y`; it is at least `bound Q x y`
+  (`bound_le_intBound`), so `steps (intBound Q x y)` steps suffice
+  (`two_mul_bound_lt_two_pow_steps`). Every quantity in it is computable with integer
+  arithmetic.
 * `stepCalls`, `iterCalls`: oracle calls, mirroring the recursion.
 
 In namespace `SingleExponentialLIP.Algorithm`:
 
-* `vecTransporter O Q a H x y`: one equation `u x = y` with integer vectors.
+* `vecTransporter O Q a H x y`: one equation `u x = y` with integer vectors, by
+  `steps (intBound Q x y)` lifting steps.
 * `tupleTransporter O Q a H xs ys`: the equations `u xⱼ = yⱼ` for lists of rational vectors,
   clearing a common denominator in each equation (`eqDen`, `clearDen`) and intersecting in order.
 * `vecTransporterCalls`, `tupleTransporterCalls`: their oracle calls.
@@ -847,6 +854,187 @@ theorem vecModEq_steps_iff {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) {g :
   rw [h]
   exact VecModEq.refl y
 
+/-- `entryBound Q k j ≤ ⌊(Q⁻¹)_kk Q_jj⌋`. -/
+theorem entryBound_le (Q : Matrix (Fin d) (Fin d) ℚ) (k j : Fin d) :
+    entryBound Q k j ≤ ⌊Q⁻¹ k k * Q j j⌋.toNat := by
+  rw [entryBound, adjugate_div_det]
+  exact Nat.sqrt_le_self _
+
+/-- **The bound `B` in terms of the input**: `B ≤ max Y (d C X)` whenever `C` bounds every
+`entryBound Q k j`, `X ≥ ‖x‖_∞` and `Y ≥ ‖y‖_∞`. -/
+theorem bound_le {Q : Matrix (Fin d) (Fin d) ℚ} {x y : Fin d → ℤ} {C X Y : ℕ}
+    (hC : ∀ k j, entryBound Q k j ≤ C) (hX : ∀ j, (x j).natAbs ≤ X) (hY : ∀ k, (y k).natAbs ≤ Y) :
+    bound Q x y ≤ max Y (d * (C * X)) := by
+  apply max_le_max
+  · exact Finset.sup_le fun k _ => hY k
+  · refine Finset.sup_le fun k _ => ?_
+    calc ∑ j, entryBound Q k j * (x j).natAbs ≤ ∑ _j : Fin d, C * X :=
+          Finset.sum_le_sum fun j _ => Nat.mul_le_mul (hC k j) (hX j)
+      _ = d * (C * X) := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+
+/-- **Heights in Eq. (20)**: if `D Q = A` for an integer matrix `A` with `|A_ij| ≤ M` (`D > 0`),
+then `entryBound Q k j ≤ d! · max(M, 1)^d · M`. Indeed `(Q⁻¹)_kk Q_jj = adj(A)_kk A_jj / det A`,
+`det A ≥ 1` is a positive integer, and `|adj(A)_kk| ≤ d! max(M, 1)^d` by the Leibniz formula. -/
+theorem entryBound_le_of_int {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) {D : ℕ} (hD : 0 < D)
+    {A : Matrix (Fin d) (Fin d) ℤ} (hA : ∀ i j, (A i j : ℚ) = D * Q i j) {M : ℕ}
+    (hM : ∀ i j, |A i j| ≤ M) (k j : Fin d) :
+    entryBound Q k j ≤ d.factorial * max M 1 ^ d * M := by
+  obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by have := k.pos; omega⟩
+  have hD0 : (D : ℚ) ≠ 0 := by exact_mod_cast hD.ne'
+  have hAQ : ratMat A = (D : ℚ) • Q := by
+    ext i j
+    show ((A i j : ℤ) : ℚ) = _
+    rw [hA, Matrix.smul_apply, smul_eq_mul]
+  have hdet : ((A.det : ℤ) : ℚ) = (D : ℚ) ^ (e + 1) * Q.det := by
+    have h := RingHom.map_det (Int.castRingHom ℚ) A
+    rw [eq_intCast] at h
+    rw [h]
+    show (ratMat A).det = _
+    rw [hAQ, Matrix.det_smul, Fintype.card_fin]
+  have hadj : ((A.adjugate k k : ℤ) : ℚ) = (D : ℚ) ^ e * Q.adjugate k k := by
+    have h := congrFun (congrFun (RingHom.map_adjugate (Int.castRingHom ℚ) A) k) k
+    rw [RingHom.mapMatrix_apply, Matrix.map_apply, eq_intCast] at h
+    rw [h]
+    show (ratMat A).adjugate k k = _
+    rw [hAQ, Matrix.adjugate_smul, Fintype.card_fin, Nat.add_sub_cancel, Matrix.smul_apply,
+      smul_eq_mul]
+  have hdetpos : 0 < Q.det := hQ.det_pos
+  have hdetA : (1 : ℚ) ≤ (A.det : ℚ) := by
+    have h1 : (0 : ℚ) < (A.det : ℚ) := by rw [hdet]; positivity
+    have h2 : (0 : ℤ) < A.det := by exact_mod_cast h1
+    have h3 : (1 : ℤ) ≤ A.det := h2
+    exact_mod_cast h3
+  have hkey : Q⁻¹ k k * Q j j = (A.adjugate k k : ℚ) * (A j j : ℚ) / (A.det : ℚ) := by
+    rw [← adjugate_div_det, hadj, hdet, hA]
+    field_simp
+    ring
+  have hadjle : |A.adjugate k k| ≤ (((e + 1).factorial * max M 1 ^ (e + 1) : ℕ) : ℤ) := by
+    rw [Matrix.adjugate_apply]
+    have h := Matrix.det_le (abv := AbsoluteValue.abs) (A := A.updateRow k (Pi.single k 1))
+      (x := ((max M 1 : ℕ) : ℤ)) (fun i' j' => by
+        rw [AbsoluteValue.abs_apply, Matrix.updateRow_apply]
+        split_ifs
+        · rw [Pi.single_apply]
+          split_ifs
+          · simp
+          · simp
+        · exact (hM i' j').trans (by exact_mod_cast le_max_left M 1))
+    rw [AbsoluteValue.abs_apply, Fintype.card_fin, nsmul_eq_mul] at h
+    exact_mod_cast h
+  have hnum : (A.adjugate k k : ℚ) * (A j j : ℚ) ≤
+      (((e + 1).factorial * max M 1 ^ (e + 1) * M : ℕ) : ℚ) := by
+    have ha : |(A.adjugate k k : ℚ)| ≤ (((e + 1).factorial * max M 1 ^ (e + 1) : ℕ) : ℚ) := by
+      rw [← Int.cast_abs]
+      exact_mod_cast hadjle
+    have hb : |(A j j : ℚ)| ≤ (M : ℚ) := by
+      rw [← Int.cast_abs]
+      exact_mod_cast hM j j
+    calc (A.adjugate k k : ℚ) * (A j j : ℚ) ≤ |(A.adjugate k k : ℚ) * (A j j : ℚ)| :=
+          le_abs_self _
+      _ = |(A.adjugate k k : ℚ)| * |(A j j : ℚ)| := abs_mul _ _
+      _ ≤ (((e + 1).factorial * max M 1 ^ (e + 1) : ℕ) : ℚ) * (M : ℚ) :=
+          mul_le_mul ha hb (abs_nonneg _) (by positivity)
+      _ = (((e + 1).factorial * max M 1 ^ (e + 1) * M : ℕ) : ℚ) := by push_cast; ring
+  have hq : Q⁻¹ k k * Q j j ≤ (((e + 1).factorial * max M 1 ^ (e + 1) * M : ℕ) : ℚ) := by
+    rw [hkey]
+    rcases le_or_gt 0 ((A.adjugate k k : ℚ) * (A j j : ℚ)) with h0 | h0
+    · exact (div_le_self h0 hdetA).trans hnum
+    · exact (div_nonpos_of_nonpos_of_nonneg h0.le (by linarith)).trans (by positivity)
+  rw [entryBound, adjugate_div_det]
+  refine (Nat.sqrt_le_self _).trans ?_
+  rw [Int.toNat_le, Int.floor_le_iff]
+  push_cast at hq ⊢
+  linarith
+
+/-- **`B` is polynomial in the bit size of the input**: if `D Q = A` is integral with
+`|A_ij| ≤ M`, `‖x‖_∞ ≤ X` and `‖y‖_∞ ≤ Y`, then `B ≤ max Y (d · d! max(M, 1)^d M · X)`; with
+`steps B ≤ log₂ B + 2` (`steps_le_log`) the number of lifting steps is
+`O(log Y + d log d + d log max(M, 1) + log X)`. -/
+theorem bound_le_of_int {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) {D : ℕ} (hD : 0 < D)
+    {A : Matrix (Fin d) (Fin d) ℤ} (hA : ∀ i j, (A i j : ℚ) = D * Q i j) {M : ℕ}
+    (hM : ∀ i j, |A i j| ≤ M) {x y : Fin d → ℤ} {X Y : ℕ} (hX : ∀ j, (x j).natAbs ≤ X)
+    (hY : ∀ k, (y k).natAbs ≤ Y) :
+    bound Q x y ≤ max Y (d * (d.factorial * max M 1 ^ d * M * X)) :=
+  bound_le (fun k j => entryBound_le_of_int hQ hD hA hM k j) hX hY
+
+/-! ### An integral step bound -/
+
+/-- The least common multiple of the denominators of the entries of `Q`. -/
+def qDen (Q : Matrix (Fin d) (Fin d) ℚ) : ℕ :=
+  Finset.univ.lcm fun p : Fin d × Fin d => (Q p.1 p.2).den
+
+/-- The integral matrix `qDen Q • Q`: the entry `(i, j)` is `(qDen Q / den) · num`. -/
+def qInt (Q : Matrix (Fin d) (Fin d) ℚ) : Matrix (Fin d) (Fin d) ℤ :=
+  fun i j => ((qDen Q / (Q i j).den : ℕ) : ℤ) * (Q i j).num
+
+/-- The largest magnitude of an entry of `qInt Q`. -/
+def qMax (Q : Matrix (Fin d) (Fin d) ℚ) : ℕ :=
+  Finset.univ.sup fun p : Fin d × Fin d => (qInt Q p.1 p.2).natAbs
+
+/-- The largest magnitude of an entry of an integer vector. -/
+def vecMax (x : Fin d → ℤ) : ℕ :=
+  Finset.univ.sup fun j => (x j).natAbs
+
+/-- **The integral step bound** of `vecTransporter`: `max Y (d · (d! · max(M, 1)^d · M · X))`
+for `M = qMax Q`, `X = vecMax x` and `Y = vecMax y`, the right side of `bound_le_of_int` for the
+integral matrix `qInt Q = qDen Q • Q`. Every quantity is a maximum, a factorial, a power or a
+product of integers. -/
+def intBound (Q : Matrix (Fin d) (Fin d) ℚ) (x y : Fin d → ℤ) : ℕ :=
+  max (vecMax y) (d * (d.factorial * max (qMax Q) 1 ^ d * qMax Q * vecMax x))
+
+/-- The denominators divide `qDen`. -/
+theorem den_dvd_qDen (Q : Matrix (Fin d) (Fin d) ℚ) (i j : Fin d) : (Q i j).den ∣ qDen Q :=
+  Finset.dvd_lcm (f := fun p : Fin d × Fin d => (Q p.1 p.2).den) (Finset.mem_univ (i, j))
+
+/-- `qDen` is positive. -/
+theorem qDen_pos (Q : Matrix (Fin d) (Fin d) ℚ) : 0 < qDen Q := by
+  refine Nat.pos_of_ne_zero fun h => ?_
+  rw [qDen, Finset.lcm_eq_zero_iff] at h
+  obtain ⟨p, -, hp⟩ := h
+  exact (Q p.1 p.2).den_nz hp
+
+/-- `qInt Q = qDen Q • Q`. -/
+theorem qInt_cast (Q : Matrix (Fin d) (Fin d) ℚ) (i j : Fin d) :
+    ((qInt Q i j : ℤ) : ℚ) = qDen Q * Q i j := by
+  have hd : ((Q i j).den : ℚ) ≠ 0 := by exact_mod_cast (Q i j).den_nz
+  calc ((qInt Q i j : ℤ) : ℚ) = ((qDen Q / (Q i j).den : ℕ) : ℚ) * (Q i j).num := by
+        rw [show qInt Q i j = ((qDen Q / (Q i j).den : ℕ) : ℤ) * (Q i j).num from rfl,
+          Int.cast_mul, Int.cast_natCast]
+    _ = qDen Q / (Q i j).den * (Q i j).num := by rw [Nat.cast_div (den_dvd_qDen Q i j) hd]
+    _ = qDen Q * ((Q i j).num / (Q i j).den) := by ring
+    _ = qDen Q * Q i j := by rw [Rat.num_div_den]
+
+/-- The entries of `qInt Q` are bounded by `qMax Q`. -/
+theorem abs_qInt_le (Q : Matrix (Fin d) (Fin d) ℚ) (i j : Fin d) : |qInt Q i j| ≤ (qMax Q : ℤ) := by
+  rw [Int.abs_eq_natAbs]
+  exact_mod_cast (Finset.le_sup (f := fun p : Fin d × Fin d => (qInt Q p.1 p.2).natAbs)
+    (Finset.mem_univ (i, j)))
+
+/-- The entries of `x` are bounded by `vecMax x`. -/
+theorem natAbs_le_vecMax (x : Fin d → ℤ) (j : Fin d) : (x j).natAbs ≤ vecMax x :=
+  Finset.le_sup (f := fun j => (x j).natAbs) (Finset.mem_univ j)
+
+/-- **`B ≤ intBound`**, by `bound_le_of_int` for `qInt Q = qDen Q • Q`. -/
+theorem bound_le_intBound {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) (x y : Fin d → ℤ) :
+    bound Q x y ≤ intBound Q x y :=
+  bound_le_of_int hQ (qDen_pos Q) (qInt_cast Q) (abs_qInt_le Q) (natAbs_le_vecMax x)
+    (natAbs_le_vecMax y)
+
+/-- **`2B < 2^(steps (intBound Q x y))`**: the integral step count suffices. -/
+theorem two_mul_bound_lt_two_pow_steps {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef)
+    (x y : Fin d → ℤ) : 2 * bound Q x y < 2 ^ steps (intBound Q x y) :=
+  lt_of_le_of_lt (Nat.mul_le_mul_left 2 (bound_le_intBound hQ x y)) (two_mul_lt_two_pow_steps _)
+
+/-- For a `Q`-isometry `g`, `[g x]` and `[y]` agree modulo `2^(steps (intBound Q x y))` exactly
+when `g x = y`. -/
+theorem vecModEq_intSteps_iff {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) {g : GL (Fin d) ℤ}
+    (hg : IsQIsometry Q g) (x y : Fin d → ℤ) :
+    VecModEq (2 ^ steps (intBound Q x y)) (g.1 *ᵥ x) y ↔ g.1 *ᵥ x = y := by
+  refine ⟨eq_of_vecModEq (two_mul_bound_lt_two_pow_steps hQ x y)
+    (natAbs_mulVec_le_bound hQ hg x y) (natAbs_le_bound Q x y), fun h => ?_⟩
+  rw [h]
+  exact VecModEq.refl y
+
 end TwoAdic
 
 open TwoAdic
@@ -854,11 +1042,12 @@ open TwoAdic
 /-! ### One vector equation -/
 
 /-- **Lemma 11 for one equation** `u x = y` with integer vectors: `TwoAdic.steps B` lifting steps
-from `(a, H)` at level `0`, with the bound `B = TwoAdic.bound Q x y` from Eq. (20). The result is
-`none` (empty transporter) or a compact coset `(a', H')`. -/
+from `(a, H)` at level `0`, for the integral bound `B = TwoAdic.intBound Q x y`, which is at least
+the bound `TwoAdic.bound Q x y` from Eq. (20) (`TwoAdic.bound_le_intBound`). The result is `none`
+(empty transporter) or a compact coset `(a', H')`. -/
 def vecTransporter (O : MembershipOracle) (Q : Matrix (Fin d) (Fin d) ℚ) (a : GL (Fin d) ℤ)
     (H : List (GL (Fin d) ℤ)) (x y : Fin d → ℤ) : Option (GL (Fin d) ℤ × List (GL (Fin d) ℤ)) :=
-  TwoAdic.iter O x y (TwoAdic.steps (TwoAdic.bound Q x y)) 0 a H
+  TwoAdic.iter O x y (TwoAdic.steps (TwoAdic.intBound Q x y)) 0 a H
 
 /-- The two halves of the correctness of `vecTransporter`, with the stabilizer of the output. -/
 theorem vecTransporter_spec (O : MembershipOracle) {Q : Matrix (Fin d) (Fin d) ℚ}
@@ -871,15 +1060,16 @@ theorem vecTransporter_spec (O : MembershipOracle) {Q : Matrix (Fin d) (Fin d) �
       {u | u ∈ a • (Subgroup.closure {h | h ∈ H} : Set (GL (Fin d) ℤ)) ∧ u.1 *ᵥ x = y} =
         a' • (Subgroup.closure {h | h ∈ H'} : Set (GL (Fin d) ℤ)) ∧
       Subgroup.closure {h | h ∈ H'} =
-        Subgroup.closure {h | h ∈ H} ⊓ modStab (2 ^ steps (bound Q x y)) x := by
-  have hspec := iter_spec O hQ (x := x) (y := y) (a₀ := a) (H₀ := H) (steps (bound Q x y)) 0 a H
-    ha hH (invariant_zero x y a H)
+        Subgroup.closure {h | h ∈ H} ⊓ modStab (2 ^ steps (intBound Q x y)) x := by
+  have hspec := iter_spec O hQ (x := x) (y := y) (a₀ := a) (H₀ := H) (steps (intBound Q x y)) 0 a
+    H ha hH (invariant_zero x y a H)
   rw [Nat.zero_add] at hspec
   have hset : {u | u ∈ a • (Subgroup.closure {h | h ∈ H} : Set (GL (Fin d) ℤ)) ∧
-      VecModEq (2 ^ steps (bound Q x y)) (u.1 *ᵥ x) y} =
+      VecModEq (2 ^ steps (intBound Q x y)) (u.1 *ᵥ x) y} =
       {u | u ∈ a • (Subgroup.closure {h | h ∈ H} : Set (GL (Fin d) ℤ)) ∧ u.1 *ᵥ x = y} := by
     ext u
-    exact and_congr_right fun hu => vecModEq_steps_iff hQ (isQIsometry_of_mem_smul ha hH hu) x y
+    exact and_congr_right fun hu =>
+      vecModEq_intSteps_iff hQ (isQIsometry_of_mem_smul ha hH hu) x y
   refine ⟨fun h ⟨u, hu, hux⟩ => hspec.1 h ⟨u, hu, ?_⟩, fun a' H' h => ?_⟩
   · rw [hux]
     exact VecModEq.refl y
@@ -932,7 +1122,7 @@ theorem closure_of_vecTransporter_eq_some (O : MembershipOracle)
     g ∈ Subgroup.closure {h | h ∈ H'} ↔ g ∈ Subgroup.closure {h | h ∈ H} ∧ g.1 *ᵥ x = x := by
   rw [((vecTransporter_spec O hQ ha hH x y).2 a' H' h).2.2.2, Subgroup.mem_inf, mem_modStab]
   refine and_congr_right fun hg => ⟨fun hx => ?_, fun hx => ?_⟩
-  · exact eq_of_vecModEq (two_mul_lt_two_pow_steps _)
+  · exact eq_of_vecModEq (two_mul_bound_lt_two_pow_steps hQ x y)
       (natAbs_mulVec_le_bound hQ (closure_le_aut hH hg) x y) (natAbs_le_bound_left hQ x y) hx
   · rw [hx]
     exact VecModEq.refl x
@@ -1301,109 +1491,6 @@ theorem two_pow_le_of_lt_steps {B i : ℕ} (hB : 1 ≤ B) (hi : i < steps B) : 2
     rw [← pow_succ', Nat.sub_add_cancel hs]
   omega
 
-/-- `entryBound Q k j ≤ ⌊(Q⁻¹)_kk Q_jj⌋`. -/
-theorem entryBound_le (Q : Matrix (Fin d) (Fin d) ℚ) (k j : Fin d) :
-    entryBound Q k j ≤ ⌊Q⁻¹ k k * Q j j⌋.toNat := by
-  rw [entryBound, adjugate_div_det]
-  exact Nat.sqrt_le_self _
-
-/-- **The bound `B` in terms of the input**: `B ≤ max Y (d C X)` whenever `C` bounds every
-`entryBound Q k j`, `X ≥ ‖x‖_∞` and `Y ≥ ‖y‖_∞`. -/
-theorem bound_le {Q : Matrix (Fin d) (Fin d) ℚ} {x y : Fin d → ℤ} {C X Y : ℕ}
-    (hC : ∀ k j, entryBound Q k j ≤ C) (hX : ∀ j, (x j).natAbs ≤ X) (hY : ∀ k, (y k).natAbs ≤ Y) :
-    bound Q x y ≤ max Y (d * (C * X)) := by
-  apply max_le_max
-  · exact Finset.sup_le fun k _ => hY k
-  · refine Finset.sup_le fun k _ => ?_
-    calc ∑ j, entryBound Q k j * (x j).natAbs ≤ ∑ _j : Fin d, C * X :=
-          Finset.sum_le_sum fun j _ => Nat.mul_le_mul (hC k j) (hX j)
-      _ = d * (C * X) := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-
-/-- **Heights in Eq. (20)**: if `D Q = A` for an integer matrix `A` with `|A_ij| ≤ M` (`D > 0`),
-then `entryBound Q k j ≤ d! · max(M, 1)^d · M`. Indeed `(Q⁻¹)_kk Q_jj = adj(A)_kk A_jj / det A`,
-`det A ≥ 1` is a positive integer, and `|adj(A)_kk| ≤ d! max(M, 1)^d` by the Leibniz formula. -/
-theorem entryBound_le_of_int {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) {D : ℕ} (hD : 0 < D)
-    {A : Matrix (Fin d) (Fin d) ℤ} (hA : ∀ i j, (A i j : ℚ) = D * Q i j) {M : ℕ}
-    (hM : ∀ i j, |A i j| ≤ M) (k j : Fin d) :
-    entryBound Q k j ≤ d.factorial * max M 1 ^ d * M := by
-  obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by have := k.pos; omega⟩
-  have hD0 : (D : ℚ) ≠ 0 := by exact_mod_cast hD.ne'
-  have hAQ : ratMat A = (D : ℚ) • Q := by
-    ext i j
-    show ((A i j : ℤ) : ℚ) = _
-    rw [hA, Matrix.smul_apply, smul_eq_mul]
-  have hdet : ((A.det : ℤ) : ℚ) = (D : ℚ) ^ (e + 1) * Q.det := by
-    have h := RingHom.map_det (Int.castRingHom ℚ) A
-    rw [eq_intCast] at h
-    rw [h]
-    show (ratMat A).det = _
-    rw [hAQ, Matrix.det_smul, Fintype.card_fin]
-  have hadj : ((A.adjugate k k : ℤ) : ℚ) = (D : ℚ) ^ e * Q.adjugate k k := by
-    have h := congrFun (congrFun (RingHom.map_adjugate (Int.castRingHom ℚ) A) k) k
-    rw [RingHom.mapMatrix_apply, Matrix.map_apply, eq_intCast] at h
-    rw [h]
-    show (ratMat A).adjugate k k = _
-    rw [hAQ, Matrix.adjugate_smul, Fintype.card_fin, Nat.add_sub_cancel, Matrix.smul_apply,
-      smul_eq_mul]
-  have hdetpos : 0 < Q.det := hQ.det_pos
-  have hdetA : (1 : ℚ) ≤ (A.det : ℚ) := by
-    have h1 : (0 : ℚ) < (A.det : ℚ) := by rw [hdet]; positivity
-    have h2 : (0 : ℤ) < A.det := by exact_mod_cast h1
-    have h3 : (1 : ℤ) ≤ A.det := h2
-    exact_mod_cast h3
-  have hkey : Q⁻¹ k k * Q j j = (A.adjugate k k : ℚ) * (A j j : ℚ) / (A.det : ℚ) := by
-    rw [← adjugate_div_det, hadj, hdet, hA]
-    field_simp
-    ring
-  have hadjle : |A.adjugate k k| ≤ (((e + 1).factorial * max M 1 ^ (e + 1) : ℕ) : ℤ) := by
-    rw [Matrix.adjugate_apply]
-    have h := Matrix.det_le (abv := AbsoluteValue.abs) (A := A.updateRow k (Pi.single k 1))
-      (x := ((max M 1 : ℕ) : ℤ)) (fun i' j' => by
-        rw [AbsoluteValue.abs_apply, Matrix.updateRow_apply]
-        split_ifs
-        · rw [Pi.single_apply]
-          split_ifs
-          · simp
-          · simp
-        · exact (hM i' j').trans (by exact_mod_cast le_max_left M 1))
-    rw [AbsoluteValue.abs_apply, Fintype.card_fin, nsmul_eq_mul] at h
-    exact_mod_cast h
-  have hnum : (A.adjugate k k : ℚ) * (A j j : ℚ) ≤
-      (((e + 1).factorial * max M 1 ^ (e + 1) * M : ℕ) : ℚ) := by
-    have ha : |(A.adjugate k k : ℚ)| ≤ (((e + 1).factorial * max M 1 ^ (e + 1) : ℕ) : ℚ) := by
-      rw [← Int.cast_abs]
-      exact_mod_cast hadjle
-    have hb : |(A j j : ℚ)| ≤ (M : ℚ) := by
-      rw [← Int.cast_abs]
-      exact_mod_cast hM j j
-    calc (A.adjugate k k : ℚ) * (A j j : ℚ) ≤ |(A.adjugate k k : ℚ) * (A j j : ℚ)| :=
-          le_abs_self _
-      _ = |(A.adjugate k k : ℚ)| * |(A j j : ℚ)| := abs_mul _ _
-      _ ≤ (((e + 1).factorial * max M 1 ^ (e + 1) : ℕ) : ℚ) * (M : ℚ) :=
-          mul_le_mul ha hb (abs_nonneg _) (by positivity)
-      _ = (((e + 1).factorial * max M 1 ^ (e + 1) * M : ℕ) : ℚ) := by push_cast; ring
-  have hq : Q⁻¹ k k * Q j j ≤ (((e + 1).factorial * max M 1 ^ (e + 1) * M : ℕ) : ℚ) := by
-    rw [hkey]
-    rcases le_or_gt 0 ((A.adjugate k k : ℚ) * (A j j : ℚ)) with h0 | h0
-    · exact (div_le_self h0 hdetA).trans hnum
-    · exact (div_nonpos_of_nonpos_of_nonneg h0.le (by linarith)).trans (by positivity)
-  rw [entryBound, adjugate_div_det]
-  refine (Nat.sqrt_le_self _).trans ?_
-  rw [Int.toNat_le, Int.floor_le_iff]
-  push_cast at hq ⊢
-  linarith
-
-/-- **`B` is polynomial in the bit size of the input**: if `D Q = A` is integral with
-`|A_ij| ≤ M`, `‖x‖_∞ ≤ X` and `‖y‖_∞ ≤ Y`, then `B ≤ max Y (d · d! max(M, 1)^d M · X)`; with
-`steps B ≤ log₂ B + 2` (`steps_le_log`) the number of lifting steps is
-`O(log Y + d log d + d log max(M, 1) + log X)`. -/
-theorem bound_le_of_int {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) {D : ℕ} (hD : 0 < D)
-    {A : Matrix (Fin d) (Fin d) ℤ} (hA : ∀ i j, (A i j : ℚ) = D * Q i j) {M : ℕ}
-    (hM : ∀ i j, |A i j| ≤ M) {x y : Fin d → ℤ} {X Y : ℕ} (hX : ∀ j, (x j).natAbs ≤ X)
-    (hY : ∀ k, (y k).natAbs ≤ Y) :
-    bound Q x y ≤ max Y (d * (d.factorial * max M 1 ^ d * M * X)) :=
-  bound_le (fun k j => entryBound_le_of_int hQ hD hA hM k j) hX hY
-
 /-! #### Generators -/
 
 /-- The new generators of a step are `stabGens`. -/
@@ -1581,15 +1668,15 @@ end TwoAdic
 /-- The oracle calls of `vecTransporter`. -/
 def vecTransporterCalls (O : MembershipOracle) (Q : Matrix (Fin d) (Fin d) ℚ) (a : GL (Fin d) ℤ)
     (H : List (GL (Fin d) ℤ)) (x y : Fin d → ℤ) : ℕ :=
-  TwoAdic.iterCalls O x y (TwoAdic.steps (TwoAdic.bound Q x y)) 0 a H
+  TwoAdic.iterCalls O x y (TwoAdic.steps (TwoAdic.intBound Q x y)) 0 a H
 
 /-- **Oracle calls of `vecTransporter`**: at most
-`steps B · (max |H| (log₂ 3^(d²)) + (3^d + 2^d + 1) log₂ 3^(d²))` with
+`steps B · (max |H| (log₂ 3^(d²)) + (3^d + 2^d + 1) log₂ 3^(d²))` for `B = intBound Q x y`, with
 `steps B ≤ log₂ B + 2`. -/
 theorem vecTransporterCalls_le (O : MembershipOracle) {Q : Matrix (Fin d) (Fin d) ℚ}
     (hQ : Q.PosDef) (a : GL (Fin d) ℤ) {H : List (GL (Fin d) ℤ)} (hH : ∀ h ∈ H, IsQIsometry Q h)
     (x y : Fin d → ℤ) :
-    vecTransporterCalls O Q a H x y ≤ steps (bound Q x y) *
+    vecTransporterCalls O Q a H x y ≤ steps (intBound Q x y) *
       (max H.length (Nat.log 2 (3 ^ (d * d))) +
         (3 ^ d + 2 ^ d + 1) * Nat.log 2 (3 ^ (d * d))) :=
   TwoAdic.iterCalls_le O hQ x y _ (le_max_right _ _) _ 0 a H hH
@@ -1601,7 +1688,7 @@ theorem length_of_vecTransporter_eq_some (O : MembershipOracle) {Q : Matrix (Fin
     {a : GL (Fin d) ℤ} {H : List (GL (Fin d) ℤ)} {x y : Fin d → ℤ} {a' : GL (Fin d) ℤ}
     {H' : List (GL (Fin d) ℤ)} (h : vecTransporter O Q a H x y = some (a', H')) :
     H'.length ≤ Nat.log 2 (3 ^ (d * d)) :=
-  TwoAdic.length_of_iter_succ_eq_some O x y (Nat.size (bound Q x y)) 0 a H a' H' h
+  TwoAdic.length_of_iter_succ_eq_some O x y (Nat.size (intBound Q x y)) 0 a H a' H' h
 
 /-- **Generator count of `vecTransporter`**, against the given group: at most `log₂ |⟨H⟩|`. -/
 theorem length_of_vecTransporter_eq_some_le_card (O : MembershipOracle)
@@ -1645,7 +1732,7 @@ theorem length_of_vecTransporter_eq_some_le_card (O : MembershipOracle)
         rw [hp2] at hk
         obtain ⟨z, -, rfl⟩ := List.mem_map.1 (TwoAdic.mem_of_mem_pruneBy O permOf3 hk)
         exact SLP.eval_mem_closure K z.2
-  obtain ⟨j, c, L, hL, hLle, hjs⟩ := key (Nat.size (bound Q x y)) 0 a H a' H' hH h
+  obtain ⟨j, c, L, hL, hLle, hjs⟩ := key (Nat.size (intBound Q x y)) 0 a H a' H' hH h
   refine (TwoAdic.length_of_step_eq_some_le_card hQ hL hjs).trans (Nat.log_mono_right ?_)
   have := finite_of_le_aut hQ (closure_le_aut hH)
   exact Subgroup.card_le_of_le hLle
@@ -1688,15 +1775,15 @@ theorem length_of_tupleTransporter_eq_some (O : MembershipOracle)
         | cons x' xs' => exact ih ys p.1 p.2 a' H' (List.cons_ne_nil _ _) h
 
 /-- **Oracle calls of `tupleTransporter`**: at most
-`(Σⱼ steps Bⱼ) · (max |H| (log₂ 3^(d²)) + (3^d + 2^d + 1) log₂ 3^(d²))`, where `Bⱼ` is the bound
-of the `j`-th equation after clearing denominators. -/
+`(Σⱼ steps Bⱼ) · (max |H| (log₂ 3^(d²)) + (3^d + 2^d + 1) log₂ 3^(d²))`, where `Bⱼ` is the
+integral bound `intBound` of the `j`-th equation after clearing denominators. -/
 theorem tupleTransporterCalls_le (O : MembershipOracle) {Q : Matrix (Fin d) (Fin d) ℚ}
     (hQ : Q.PosDef) (xs : List (Fin d → ℚ)) :
     ∀ (ys : List (Fin d → ℚ)) (a : GL (Fin d) ℤ) (H : List (GL (Fin d) ℤ)), IsQIsometry Q a →
       (∀ h ∈ H, IsQIsometry Q h) →
       tupleTransporterCalls O Q a H xs ys ≤
         ((xs.zip ys).map fun p =>
-            steps (bound Q (clearDen (eqDen p.1 p.2) p.1) (clearDen (eqDen p.1 p.2) p.2))).sum *
+            steps (intBound Q (clearDen (eqDen p.1 p.2) p.1) (clearDen (eqDen p.1 p.2) p.2))).sum *
           (max H.length (Nat.log 2 (3 ^ (d * d))) +
             (3 ^ d + 2 ^ d + 1) * Nat.log 2 (3 ^ (d * d))) := by
   induction xs with
@@ -1710,7 +1797,7 @@ theorem tupleTransporterCalls_le (O : MembershipOracle) {Q : Matrix (Fin d) (Fin
         (clearDen (eqDen x y) y)
       have h2 : (vecTransporter O Q a H (clearDen (eqDen x y) x) (clearDen (eqDen x y) y)).elim 0
           (fun p => tupleTransporterCalls O Q p.1 p.2 xs ys) ≤
-          ((xs.zip ys).map fun p => steps (bound Q (clearDen (eqDen p.1 p.2) p.1)
+          ((xs.zip ys).map fun p => steps (intBound Q (clearDen (eqDen p.1 p.2) p.1)
               (clearDen (eqDen p.1 p.2) p.2))).sum *
             (max H.length (Nat.log 2 (3 ^ (d * d))) +
               (3 ^ d + 2 ^ d + 1) * Nat.log 2 (3 ^ (d * d))) := by

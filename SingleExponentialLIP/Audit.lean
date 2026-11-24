@@ -123,6 +123,18 @@ import SingleExponentialLIP.Cost.BlockHeights
 import SingleExponentialLIP.WordRAM.Groups.SocleFactors
 import SingleExponentialLIP.WordRAM.Shell.Dichotomy
 import SingleExponentialLIP.WordRAM.Shell.GramGraph
+import SingleExponentialLIP.WordRAM.Groups.Cosets
+import SingleExponentialLIP.WordRAM.Groups.CosetRelGL
+import SingleExponentialLIP.WordRAM.Groups.CosetMerge
+import SingleExponentialLIP.WordRAM.Lattice.Sections
+import SingleExponentialLIP.WordRAM.Groups.TupleTransporter
+import SingleExponentialLIP.WordRAM.Groups.Order
+import SingleExponentialLIP.WordRAM.Lattice.ShortestShellSqrt
+import SingleExponentialLIP.WordRAM.Lattice.ShortestShellRealize
+import SingleExponentialLIP.WordRAM.Lattice.ShortestShellRelevant
+import SingleExponentialLIP.WordRAM.Lattice.ShortestShell
+import SingleExponentialLIP.WordRAM.Shell.Branch
+import SingleExponentialLIP.WordRAM.Machine.LatticeCo
 import Lean.Util.CollectAxioms
 
 /-!
