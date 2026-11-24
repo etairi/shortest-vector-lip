@@ -106,6 +106,8 @@ import SingleExponentialLIP.Algorithm.Coroutine
 import SingleExponentialLIP.Cost.ExecTree
 import SingleExponentialLIP.Algorithm.Step4Co
 import SingleExponentialLIP.Algorithm.Machine
+import SingleExponentialLIP.Algorithm.Step5Co
+import SingleExponentialLIP.Algorithm.MachineInst
 import Lean.Util.CollectAxioms
 
 /-!
