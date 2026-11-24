@@ -115,6 +115,8 @@ import SingleExponentialLIP.WordRAM.LinAlg.GramRealize
 import SingleExponentialLIP.WordRAM.Shell.ShellData
 import SingleExponentialLIP.WordRAM.Groups.Orbit
 import SingleExponentialLIP.WordRAM.Machine.Driver
+import SingleExponentialLIP.Algorithm.HalvingTools
+import SingleExponentialLIP.Algorithm.BalancedSplitF
 import Lean.Util.CollectAxioms
 
 /-!
