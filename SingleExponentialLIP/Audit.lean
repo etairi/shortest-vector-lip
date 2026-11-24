@@ -101,6 +101,8 @@ import SingleExponentialLIP.WordRAM.OracleContracts
 import SingleExponentialLIP.Algorithm.RecursionF
 import SingleExponentialLIP.Algorithm.Lemma10F
 import SingleExponentialLIP.Algorithm.PointFilterF
+import SingleExponentialLIP.Groups.Halving
+import SingleExponentialLIP.Algorithm.Coroutine
 import Lean.Util.CollectAxioms
 
 /-!
