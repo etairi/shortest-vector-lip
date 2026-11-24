@@ -117,6 +117,8 @@ import SingleExponentialLIP.WordRAM.Groups.Orbit
 import SingleExponentialLIP.WordRAM.Machine.Driver
 import SingleExponentialLIP.Algorithm.HalvingTools
 import SingleExponentialLIP.Algorithm.BalancedSplitF
+import SingleExponentialLIP.WordRAM.Lattice.HNF
+import SingleExponentialLIP.WordRAM.Lattice.SpanBasis
 import Lean.Util.CollectAxioms
 
 /-!

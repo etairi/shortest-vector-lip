@@ -77,6 +77,7 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.WordRAM.LinAlg.GramRealize, `SingleExponentialLIP.WordRAM.Shell.ShellData,
     `SingleExponentialLIP.WordRAM.Groups.Orbit, `SingleExponentialLIP.WordRAM.Machine.Driver,
     `SingleExponentialLIP.Algorithm.HalvingTools, `SingleExponentialLIP.Algorithm.BalancedSplitF,
+    `SingleExponentialLIP.WordRAM.Lattice.HNF, `SingleExponentialLIP.WordRAM.Lattice.SpanBasis,
     `SingleExponentialLIP.Groups.Cosets,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
