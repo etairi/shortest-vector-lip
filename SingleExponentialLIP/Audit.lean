@@ -82,6 +82,7 @@ import SingleExponentialLIP.Algorithm.HNFFromSquare
 import SingleExponentialLIP.Algorithm.SocleFiltration
 import SingleExponentialLIP.Algorithm.AnswerF
 import SingleExponentialLIP.Algorithm.RadicalRemoval
+import SingleExponentialLIP.Groups.AlternatingAut
 import Lean.Util.CollectAxioms
 
 /-!
