@@ -135,6 +135,11 @@ import SingleExponentialLIP.WordRAM.Lattice.ShortestShellRelevant
 import SingleExponentialLIP.WordRAM.Lattice.ShortestShell
 import SingleExponentialLIP.WordRAM.Shell.Branch
 import SingleExponentialLIP.WordRAM.Machine.LatticeCo
+import SingleExponentialLIP.WordRAM.Groups.AltFactors
+import SingleExponentialLIP.WordRAM.Groups.TupleTransporter2
+import SingleExponentialLIP.WordRAM.Groups.CosetOps
+import SingleExponentialLIP.WordRAM.Groups.AltFactors2
+import SingleExponentialLIP.WordRAM.CostMono
 import Lean.Util.CollectAxioms
 
 /-!
