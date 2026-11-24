@@ -93,6 +93,7 @@ import SingleExponentialLIP.Algorithm.AltFactors
 import SingleExponentialLIP.Groups.DoubleCentralizer
 import SingleExponentialLIP.Groups.SimpleProductOrder
 import SingleExponentialLIP.Cost.ChainHeights
+import SingleExponentialLIP.WordRAM.Groups.Perm
 import Lean.Util.CollectAxioms
 
 /-!
