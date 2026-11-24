@@ -140,6 +140,13 @@ import SingleExponentialLIP.WordRAM.Groups.TupleTransporter2
 import SingleExponentialLIP.WordRAM.Groups.CosetOps
 import SingleExponentialLIP.WordRAM.Groups.AltFactors2
 import SingleExponentialLIP.WordRAM.CostMono
+import SingleExponentialLIP.WordRAM.Shell.BaseCosets
+import SingleExponentialLIP.WordRAM.Groups.SocleFiltration
+import SingleExponentialLIP.Cost.CallSizes
+import SingleExponentialLIP.WordRAM.Groups.TupleTransporter3
+import SingleExponentialLIP.WordRAM.Groups.AltFactors3
+import SingleExponentialLIP.WordRAM.Machine.ShellCo
+import SingleExponentialLIP.WordRAM.Machine.Unwind
 import Lean.Util.CollectAxioms
 
 /-!

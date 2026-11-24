@@ -88,7 +88,10 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.WordRAM.Shell.Branch, `SingleExponentialLIP.WordRAM.Machine.LatticeCo,
     `SingleExponentialLIP.WordRAM.Groups.AltFactors, `SingleExponentialLIP.WordRAM.Groups.TupleTransporter2,
     `SingleExponentialLIP.WordRAM.Groups.CosetOps, `SingleExponentialLIP.WordRAM.Groups.AltFactors2,
-    `SingleExponentialLIP.WordRAM.CostMono, `SingleExponentialLIP.Groups.Cosets,
-    `SingleExponentialLIP.Audit]
+    `SingleExponentialLIP.WordRAM.CostMono, `SingleExponentialLIP.WordRAM.Shell.BaseCosets,
+    `SingleExponentialLIP.WordRAM.Groups.SocleFiltration, `SingleExponentialLIP.Cost.CallSizes,
+    `SingleExponentialLIP.WordRAM.Groups.TupleTransporter3, `SingleExponentialLIP.WordRAM.Groups.AltFactors3,
+    `SingleExponentialLIP.WordRAM.Machine.ShellCo, `SingleExponentialLIP.WordRAM.Machine.Unwind,
+    `SingleExponentialLIP.Groups.Cosets, `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
