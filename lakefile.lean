@@ -67,7 +67,7 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.Groups.SimpleProductOrder, `SingleExponentialLIP.Cost.ChainHeights,
     `SingleExponentialLIP.WordRAM.Groups.Perm, `SingleExponentialLIP.Algorithm.PairStabilizer,
     `SingleExponentialLIP.Algorithm.Step4F, `SingleExponentialLIP.Algorithm.CanonTransporter,
-    `SingleExponentialLIP.WordRAM.OracleContracts,
+    `SingleExponentialLIP.WordRAM.OracleContracts, `SingleExponentialLIP.Algorithm.RecursionF,
     `SingleExponentialLIP.Groups.Cosets,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.

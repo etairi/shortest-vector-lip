@@ -98,6 +98,7 @@ import SingleExponentialLIP.Algorithm.PairStabilizer
 import SingleExponentialLIP.Algorithm.Step4F
 import SingleExponentialLIP.Algorithm.CanonTransporter
 import SingleExponentialLIP.WordRAM.OracleContracts
+import SingleExponentialLIP.Algorithm.RecursionF
 import Lean.Util.CollectAxioms
 
 /-!
