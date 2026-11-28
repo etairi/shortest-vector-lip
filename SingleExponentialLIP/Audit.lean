@@ -173,6 +173,18 @@ import SingleExponentialLIP.WordRAM.Groups.PairStabilizer3
 import SingleExponentialLIP.Cost.DriverCost
 import SingleExponentialLIP.WordRAM.Groups.Lemma10
 import SingleExponentialLIP.WordRAM.Groups.Lemma10Exec
+import SingleExponentialLIP.Cost.AnswerHeights
+import SingleExponentialLIP.WordRAM.Machine.Step5Tuples
+import SingleExponentialLIP.WordRAM.Machine.Step5Tuples2
+import SingleExponentialLIP.WordRAM.Machine.Step5Tuples3
+import SingleExponentialLIP.WordRAM.Machine.Step5Tuples4
+import SingleExponentialLIP.WordRAM.Groups.PointFilter
+import SingleExponentialLIP.WordRAM.Groups.PointFilter2
+import SingleExponentialLIP.WordRAM.Groups.PointFilter3
+import SingleExponentialLIP.WordRAM.Groups.PointFilter4
+import SingleExponentialLIP.WordRAM.Linear.HalvingTools4
+import SingleExponentialLIP.WordRAM.Linear.HalvingTools5
+import SingleExponentialLIP.WordRAM.Linear.HalvingTools6
 
 /-!
 # Kernel audit
