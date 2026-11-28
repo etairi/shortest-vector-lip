@@ -104,6 +104,16 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.WordRAM.Machine.Step5Triples, `SingleExponentialLIP.Groups.Cosets,
     `SingleExponentialLIP.WordRAM.Groups.RemoveRadical,
     `SingleExponentialLIP.WordRAM.Groups.RemoveRadical2,
+    `SingleExponentialLIP.WordRAM.Machine.TopLevel,
+    `SingleExponentialLIP.WordRAM.Machine.TopLevel2,
+    `SingleExponentialLIP.WordRAM.Linear.HalvingTools,
+    `SingleExponentialLIP.WordRAM.Linear.HalvingTools2,
+    `SingleExponentialLIP.WordRAM.Linear.HalvingTools3,
+    `SingleExponentialLIP.WordRAM.Groups.PairStabilizer2,
+    `SingleExponentialLIP.WordRAM.Groups.PairStabilizer3,
+    `SingleExponentialLIP.Cost.DriverCost,
+    `SingleExponentialLIP.WordRAM.Groups.Lemma10,
+    `SingleExponentialLIP.WordRAM.Groups.Lemma10Exec,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

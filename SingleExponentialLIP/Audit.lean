@@ -163,6 +163,16 @@ import SingleExponentialLIP.WordRAM.Machine.Step5Triples
 import Lean.Util.CollectAxioms
 import SingleExponentialLIP.WordRAM.Groups.RemoveRadical
 import SingleExponentialLIP.WordRAM.Groups.RemoveRadical2
+import SingleExponentialLIP.WordRAM.Machine.TopLevel
+import SingleExponentialLIP.WordRAM.Machine.TopLevel2
+import SingleExponentialLIP.WordRAM.Linear.HalvingTools
+import SingleExponentialLIP.WordRAM.Linear.HalvingTools2
+import SingleExponentialLIP.WordRAM.Linear.HalvingTools3
+import SingleExponentialLIP.WordRAM.Groups.PairStabilizer2
+import SingleExponentialLIP.WordRAM.Groups.PairStabilizer3
+import SingleExponentialLIP.Cost.DriverCost
+import SingleExponentialLIP.WordRAM.Groups.Lemma10
+import SingleExponentialLIP.WordRAM.Groups.Lemma10Exec
 
 /-!
 # Kernel audit
