@@ -364,6 +364,15 @@ import SingleExponentialLIP.Cost.AsmPhaseTimesLeaf2
 import SingleExponentialLIP.Cost.AsmPhaseTimesNode
 import SingleExponentialLIP.Cost.AsmPhaseTimesFrame
 import SingleExponentialLIP.Cost.AsmPhaseTimes
+import SingleExponentialLIP.Cost.Lemma16TimePolyB
+import SingleExponentialLIP.Cost.Lemma16Time
+import SingleExponentialLIP.Cost.Lemma16Time2
+import SingleExponentialLIP.Cost.Lemma16Time3
+import SingleExponentialLIP.Cost.Lemma16TimePolyB2
+import SingleExponentialLIP.Cost.Lemma16TimeStepF
+import SingleExponentialLIP.Cost.Lemma16TimeStep
+import SingleExponentialLIP.Cost.Lemma16TimeStep2
+import SingleExponentialLIP.Main
 
 /-!
 # Kernel audit

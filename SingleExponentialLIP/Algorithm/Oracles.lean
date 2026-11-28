@@ -101,9 +101,12 @@ structure VoronoiOracle where
   mem_iff : ∀ {r m : ℕ} (B : Matrix (Fin r) (Fin m) ℤ), LinearIndependent ℤ B →
     ∀ v, v ∈ run B ↔ IsRelevantInt B v
 
-/-- **Constructive membership** in permutation groups ([KL90, Secs. 3–4, 9]; the classical
-Schreier–Sims method): for generators `S` of a permutation group on `Fin N` and a permutation
-`g`, a straight-line program over `S` evaluating to `g` when `g ∈ ⟨S⟩`, and `none` otherwise. -/
+/-- **Constructive membership** in permutation groups (the Schreier–Sims method: C. C. Sims,
+*Computational methods in the study of permutation groups*, 1970; polynomial time by M. Furst,
+J. Hopcroft and E. Luks, *Polynomial-time algorithms for permutation groups*, FOCS 1980; [KL90]
+cites it for its problem P1 as "[Si]; see [FHL]"): for generators `S` of a permutation group on
+`Fin N` and a permutation `g`, a straight-line program over `S` evaluating to `g` when
+`g ∈ ⟨S⟩`, and `none` otherwise. -/
 structure MembershipOracle where
   /-- A straight-line program for `g`, or `none`. -/
   run : ∀ {N : ℕ}, List (Equiv.Perm (Fin N)) → Equiv.Perm (Fin N) → Option SLP
@@ -174,7 +177,10 @@ structure ShrunkSubspaceOracle where
   c : ℕ
   /-- [FSG23, Thm. 3.14]: "The entries of `π_{R*}` are rational numbers with common denominator at
   most `M₁ = e^{O(n⁵ log(Mn))}`", for integer entries of absolute value at most `M` (stated with the
-  weaker `(n + m + 1)` in place of `n`). -/
+  weaker `(n + m + 1)` in place of `n`). Thm. 3.14 is stated for square matrices; the `m × n` case
+  follows by padding with zeros to size `max m n`: padded domain coordinates are killed by every
+  `Aᵢ`, so they lie in the smallest shrunk subspace, which becomes `U* ⊕ ⟨new coordinates⟩`, and
+  the projector becomes `diag(P*, I)` with the same denominators. -/
   den : ∀ {p m n : ℕ} (A : Fin p → Matrix (Fin m) (Fin n) ℤ) (M : ℕ), (∀ g i j, |A g i j| ≤ M) →
     ∃ D : ℕ, 0 < D ∧ D ≤ 2 ^ (c * (n + m + 1) ^ 5 * (Nat.log 2 ((M + 1) * (n + m + 1)) + 1)) ∧
       ∀ i j, (run A i j).den ∣ D

@@ -54,9 +54,14 @@ abelianization of `σ(U)`.
 namespace SingleExponentialLIP
 
 /-- **[KP89, Corollary, p. 284]** (Kovács–Praeger, *Finite permutation groups with large abelian
-quotients*, Pacific J. Math. 136 (1989)): the largest abelian quotient of a permutation group of
-degree `n` has order at most `3^{n/3}`, stated in cubed form. A cited result, used as a
-hypothesis. -/
+quotients*, Pacific J. Math. 136 (1989)):
+
+> COROLLARY. If `G` is a permutation group of degree `n` and if `|G/G′|` denotes the order of its
+> largest abelian quotient, then either `|G/G′| = 1` or `|G/G′|` has a prime divisor `p` such that
+> `|G/G′| ≤ p^{n/p}`. Consequently, `|G/G′| ≤ 3^{n/3}`.
+
+The second sentence, stated in cubed form: `|G/G′|³ ≤ 3ⁿ`. The bound is attained at `n = 3k` by
+`C₃^k`. A cited result, used as a hypothesis. -/
 def KovacsPraeger : Prop :=
   ∀ (n : ℕ) (G : Subgroup (Equiv.Perm (Fin n))), Nat.card (Group.Abelianization G) ^ 3 ≤ 3 ^ n
 

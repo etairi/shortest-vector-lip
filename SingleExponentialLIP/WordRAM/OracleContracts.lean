@@ -895,8 +895,11 @@ theorem CanonLabelingCode.exec_rename {O : Algorithm.CanonLabelingOracle}
 /-- **[Bab16, Cor. 1.1.4]** on the word RAM: a program computing `GraphIsoOracle.run` on two
 vertex-colored graphs within `2^{c (log₂ (n + 2))^c}` instructions, `n = Γ.n + Δ.n` ("The GI
 problem for vertex-colored graphs can be solved in time, polynomial in `n` (the number of
-vertices) and quasipolynomial in the largest color multiplicity"). Colors are single words, and
-the answer is a flag. -/
+vertices) and quasipolynomial in the largest color multiplicity"). Colors are natural numbers,
+one per cell; they need not fit a word, since the program only compares them (cslib-frontier's
+loads, stores and comparisons do not check word fit). The answer is a flag. The timing analysis
+of the 2016 version contained an error (found by H. Helfgott in January 2017) that Babai repaired
+in his January 2017 revision; the contract relies on the revised version. -/
 structure GraphIsoCode (O : Algorithm.GraphIsoOracle) where
   /-- The number of registers. -/
   r : ℕ

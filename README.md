@@ -1,58 +1,49 @@
 # Lean Certificate for Single-Exponential Lattice Isomorphism
 
-This repository is a Lean 4 formalization, in progress, of the manuscript
+This repository is a Lean 4 formalization of the manuscript
 *Lattice Isomorphism in Single-Exponential Time via the Geometry of Shortest Vectors*.
 The target is the paper's Theorem 1 together with its running time, stated on the word RAM of
 [cslib-frontier](https://github.com/cslib-community/cslib-frontier).
 
 ## Status
 
-The headline statement is fixed and is **not yet proved**. Modules join the default build only
-when they compile with no `sorry` and no axioms beyond Lean's standard foundations.
+The headline statement is **proved, relative to the cited results of the paper**:
 
-| Component | Status |
+```lean
+theorem compactLatticeIsomorphismTheorem_of_citedResults (h : CitedResults) :
+    CompactLatticeIsomorphismTheorem
+```
+
+([`Main.lean`](SingleExponentialLIP/Main.lean); its axioms are `propext`, `Classical.choice` and
+`Quot.sound`). [`CitedResults`](SingleExponentialLIP/Final.lean) bundles exactly the results the
+paper cites rather than proves, each stated as close to its source as possible:
+
+- six structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
+  reducible linear groups), [GK00] (finite nonabelian simple groups are 2-generated), [Rob24]
+  (abelian normal subgroups of index at most `60^{n-1}` in finite linear groups without large
+  alternating composition factors), [KP89] (abelian quotients of permutation groups of degree `n`
+  have order at most `3^{n/3}`), and [Col07] Theorem A and Corollary 3 (Jordan's theorem). [GK00],
+  [Rob24] and [Col07] depend on the classification of finite simple groups, as do [Bab16], [KL90]
+  and [LST26] below;
+- for each of twelve cited algorithms, an executable oracle with its specification together with a
+  word-RAM code meeting a contract with the cited running time: [MV13] (Voronoi cells), [KB79]
+  (Hermite normal form), [FSG23] (shrunk subspaces), [Bab16] (graph isomorphism), constructive
+  membership in permutation groups, [SW19] (canonical labeling), [LLL82] (factoring over ℚ), four
+  quotient-group algorithms of [KL90] (P16, P15, P11, P6) and [LST26].
+
+`compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
+(`nonempty_citedResults_iff`). Everything else is proved:
+
+| Layer | Content |
 | --- | --- |
-| Problem objects `Iso(G, G')`, `Aut(G)` (Eq. (1)) and the coset identity | Proved |
-| Word-RAM statement of Theorem 1 (`CompactLatticeIsomorphismTheorem`) | Stated |
-| Point-set transporters and the extension of Gram-preserving bijections (§2, §3.3 Step 1) | Proved |
-| Lemma 4 (centering) | Proved |
-| Shortest shells: `λ₁`, symmetry, separation, `#X ≤ 3^r`, first step of Lemma 2 | Proved |
-| Lemma 6 (correlation quantile), including the bound (7) with `c = 1/64`, `D₀ = 2^192` | Proved |
-| Lemma 7: supermodularity, least maximizer, both alternatives, invariance | Proved (the computation via [FSG23] is not yet formalized) |
-| Lemma 3 (lifting through a shortest span) and the rank identity of Proposition 1 | Proved |
-| Lemmas 10 and 12: `k ≤ 2φ(k)²`, `k ≤ 4^{φ(k)}`, finite unit groups of number fields | Proved |
-| Lemma 8 (faithful reductions modulo 3 and 2, Eq. (20)); finiteness of `GL_d(ℤ) ∩ O(Q)` | Proved |
-| Lemma 13 (scalar commutator characters), for nonzero central algebras | Proved |
-| Lemma 17 (merging cosets) and the generator-count bound `2^k ≤ #G` | Proved |
-| Projections of lattices away from lattice subspaces are lattices | Proved |
-| Step 3 of `Shell_D`, Eq. (13): two lattice calls at an intrinsic cut | Proved |
-| Step 5 of `Shell_D`, Eqs. (16), (17), (19): spanning stars; invariance of the threshold, neighbors and pivots; level decomposition | Proved |
-| Lemma 19, summation of the level-edge charges over windows (`≤ 5000 D`) | Proved |
-| Step 4 of `Shell_D` and Corollary 2: label maps, fibers carried to fibers, `D(I) = Iso(X, X')` | Proved |
-| Step 1 of `Shell_D` and `R_D`: Gram-graph transporter, rejections, centering | Proved |
-| Lemma 18, invariant (30): `A(I) ⊆ D(I) ⊆ Iso(X, X')` through any balanced split | Proved (the split of Lemma 16 and the call count (32) are not yet formalized) |
-| Rational structure of lattices: ℚ- and ℝ-independence agree; clearing denominators | Proved |
-| Theorem 2, reduction to points: relevant vectors generate `K`; `uK = K'` iff `uV(K) = V(K')` | Proved (relevance is defined by Voronoi's coset criterion) |
-| Lemma 5 (gluing): compatible piece isometries glue uniquely, and only compatible ones do | Proved (the computation is not yet formalized) |
-| Step 2 of `Shell_D`: Lemma 7 over ℚ on the stars; the cut is intrinsic; ℚ- and ℝ-ranks agree | Proved |
-| Theorem 3, counting: valid call trees of rank `n` have at most `2^{2^198 n}` leaves and `2^{2^199 n}` nodes | Proved |
-| Depth of the potential call tree: fuel `6 rank + 2` suffices, after which the tree no longer changes | Proved |
-| The potential call tree of Algorithm 1.1 (all five steps of `Shell_D`) is valid, so it has at most `2^{2^199 n}` nodes, for lattices in a rational form | Proved (the per-node bit cost and the matching of the potential tree to an executable algorithm are not yet formalized) |
-| Lemma 18, call count `N(w, M) ≤ 2^{3(a+2)w} M²` and Eq. (31) | Proved for abstract trees |
-| Step 5 greedy pivots: distinct, `k ≤ ⌈dm/R⌉`, and `k ⌊log₂ A⌋ ≤ 16 d` (Eq. (34)) | Proved |
-| Rational forms: rational projections and centers, discreteness of integer spans, ℚ- and ℝ-ranks | Proved |
-| Bridge from rational Gram matrices to real lattices: `isoMatrices G G' ≃ latticeTransporter K K'`, `aut G ≃* Aut(K)` | Proved |
-| Lemma 12, first part: abelian sections `≤ 2w² · 3^{m/3}` | Proved, assuming [KP89] (a stated hypothesis) |
-| Word-RAM multi-word arithmetic: compare, copy, add, subtract, multiply, shifts, bit tests, division with remainder, binary gcd; signed integers with Euclidean division; bit-string input and output | Proved (exact instruction bounds, at every word size `w ≥ 2`) |
-| Exact rational coordinates: realization in Euclidean space and orthogonal projections computed by cslib-frontier's verified Bareiss solver | Proved |
-| Executable algorithm (Level F), proved against the mathematics for every oracle meeting its specification: Lemma 1 (spans, kernels, sections, projections), the Gram realization of Theorem 2's proof, Lemma 2 (relevant vectors, shortest shells), the projection chain and the lattice level of Algorithm 1.1 (Proposition 1, Lemma 3, Theorem 2), Step 1 (Gram-graph transporter), Step 2 (thresholds, Lemma 7 via shrunk subspaces, branch selection matching the potential call tree), Step 3 (Eq. (13)), Lemma 4 (`R_D`), Lemma 5 (gluing), Lemma 11 (2-adic lifting), Lemma 15 (isotypic summands), compact cosets and Lemma 17 | Proved |
-| Permutation-group layer (orbits, Schreier generators, pruning, pointwise stabilizers, orders) and integral matrix groups on `M/3M` (Lemma 8, computational side) | Proved, on a constructive-membership oracle |
-| Lemma 12, second part (central simple algebras: base change, Skolem–Noether for matrix algebras, Jordan's theorem) | Proved, assuming [Col07] |
-| Lemma 9, existence of a base tuple with trivial stabilizer | Proved, assuming [HM16] |
-| Lemma 1 height bounds (`m^{O(1)}(H+1)` with explicit constants) and LDL entries as ratios of minors | Proved |
-| Cited results stated as explicit hypotheses with verbatim source quotes: [KB79] (square Hermite normal form; the row-style form is derived), [MV13], [KL90] (P6, P11, P15, P16 and constructive membership), [LST26], [SW19], [Bab16], [FSG23], [LLL82], [HM16], [GK00], [Col07], [Rob24], [KP89] | Stated |
-| Word-RAM realization: multi-word integers and rationals, Bareiss elimination, the rational solver, vectors, matrices, orthogonal projections, input parsing and answer printing | Proved (exact instruction bounds) |
-| Remaining: Corollary 1, Lemmas 10, 14, 16, 18 and Steps 4–5 at Level F; the mutual recursion and Proposition 2 at Level F; Level W for the group layer and the recursion; Lemma 20 and Theorem 3's cost assembly; the final theorem | In progress |
+| Mathematics of the paper (§§2–6) | Lemmas 1–20, Theorems 2 and 3, Corollaries 1 and 2, Propositions 1 and 2, in a real inner product space and over ℚ |
+| Executable algorithm (Level F) | Algorithm 1.1 and `Shell_D` as computable functions, with Theorem 1's output specification (`isCompactIso_lipF`) and an explicit-stack machine computing them |
+| Word RAM (Level W) | One fixed program over cslib-frontier's standard basis: multi-word arithmetic, linear algebra, permutation and matrix groups, the transitions of every step, Lemma 18's assembly and Lemma 16 with their own stacks, the driver, input parsing and answer printing, each refining Level F exactly |
+| Cost | The executed recursion has at most `2^{2^199 n}` calls (Theorem 3), heights `2^{O(n)} (b + 1)` (Lemma 20), every executed transition costs `2^{O(n)} poly(b)`, hence the instruction bound `2^{c n} (b + 1)^c` at every word size `w ≥ k (n + ⌊log₂ b⌋ + 1)` |
+
+No flaw in the paper's mathematics was found. Lemma 16's height claim for its output basis (its
+last sentence) is not part of the balanced-split interface and is proved separately
+(`CitedResults.bsBounded_BS`).
 
 ## Requirements
 
@@ -168,6 +159,8 @@ and `Quot.sound`.
 | [Cited/Structural.lean](SingleExponentialLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([HM16], [GK00], [Col07], [Rob24]) |
 | [Cost/Heights.lean](SingleExponentialLIP/Cost/Heights.lean) | Heights and Lemma 1's bounds |
 | [WordRAM/LinAlg/](SingleExponentialLIP/WordRAM/LinAlg/) `Bareiss`, `RatSolve`, `RatVec`, `Proj`; [WordRAM/Bignum/Rat.lean](SingleExponentialLIP/WordRAM/Bignum/Rat.lean); [WordRAM/IO.lean](SingleExponentialLIP/WordRAM/IO.lean) | Word-RAM rationals, linear algebra and input/output |
+| [Final.lean](SingleExponentialLIP/Final.lean), [FinalCompose.lean](SingleExponentialLIP/FinalCompose.lean), [FinalCompose2.lean](SingleExponentialLIP/FinalCompose2.lean) | `CitedResults`, the guarded oracles, the reduction of Theorem 1 to the remaining codes and their costs |
+| [Main.lean](SingleExponentialLIP/Main.lean) | **Theorem 1 on the word RAM from the cited results** |
 | [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
 
 ## Dependencies and Licensing

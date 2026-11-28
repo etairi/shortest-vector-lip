@@ -305,6 +305,15 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.Cost.AsmPhaseTimesNode,
     `SingleExponentialLIP.Cost.AsmPhaseTimesFrame,
     `SingleExponentialLIP.Cost.AsmPhaseTimes,
+    `SingleExponentialLIP.Cost.Lemma16TimePolyB,
+    `SingleExponentialLIP.Cost.Lemma16Time,
+    `SingleExponentialLIP.Cost.Lemma16Time2,
+    `SingleExponentialLIP.Cost.Lemma16Time3,
+    `SingleExponentialLIP.Cost.Lemma16TimePolyB2,
+    `SingleExponentialLIP.Cost.Lemma16TimeStepF,
+    `SingleExponentialLIP.Cost.Lemma16TimeStep,
+    `SingleExponentialLIP.Cost.Lemma16TimeStep2,
+    `SingleExponentialLIP.Main,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
