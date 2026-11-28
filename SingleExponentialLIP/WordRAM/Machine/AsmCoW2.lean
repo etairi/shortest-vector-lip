@@ -264,6 +264,15 @@ theorem SecondCode.roles_ne (C : SecondCode HO) :
     List.nodup_nil, and_true] at h
   tauto
 
+/-- The target dimension `pn'` of the second call is distinct from its other register roles. -/
+theorem SecondCode.roles_ne_pn' (C : SecondCode HO) :
+    C.pg ≠ C.pn' ∧ C.pfr ≠ C.pn' ∧ C.pt ≠ C.pn' ∧ C.pd ≠ C.pn' ∧ C.ptb ≠ C.pn' ∧
+    C.pn ≠ C.pn' ∧ C.pn' ≠ C.beta ∧ C.pn' ≠ C.half ∧ C.pn' ≠ C.frontier ∧ C.pn' ≠ C.res := by
+  have h := C.roles_nodup
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+    List.nodup_nil, and_true] at h
+  tauto
+
 /-- The register roles of the merge are distinct. -/
 theorem MergeCode.roles_ne (C : MergeCode MO) :
     C.ps ≠ C.pc ∧ C.ps ≠ C.pn ∧ C.ps ≠ C.beta ∧ C.ps ≠ C.half ∧ C.ps ≠ C.frontier ∧
@@ -717,7 +726,7 @@ theorem first1_exec {w : ℕ} (hw : 2 ≤ w) (x : Data (zone Φ + 48)) {f i j : 
     fun j hj e₁ e₂ => by wram_simp; exact hfr₁ j hj⟩
 
 /-- **The second call** of the relabeled node at `pT` with its pair data at `ppd` on the rows at
-`ptb` (`ntb` of them; `SecondCode`), result in `ao`. -/
+`ptb` (`ntb` of them) and the target dimension in `nn2` (`SecondCode`), result in `ao`. -/
 def second1 : Code .standard (zone Φ + 48) :=
   .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.pg) pg1)) <|
   .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.pfr) pfr)) <|
@@ -725,6 +734,7 @@ def second1 : Code .standard (zone Φ + 48) :=
   .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.pd) ppd)) <|
   .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.ptb) ptb)) <|
   .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.pn) ntb)) <|
+  .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.pn') nn2)) <|
   .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.beta) beta)) <|
   .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.half) half)) <|
   .seq (.op (.copy (bk Φ (hSecond Φ) Φ.second.frontier) frontier)) <|
@@ -741,7 +751,7 @@ theorem second1_exec {w : ℕ} (hw : 2 ≤ w) (x : Data (zone Φ + 48)) {f : ℕ
     (hpg : MatAt w x.mem (x.regs pg1) G f) (hfr : FrameAt HO w x.mem (x.regs pfr) fr f)
     (hT : Step4CoW.AsmTabAt w x.mem (x.regs pT) T' f)
     (hpd : PairDataAt G w x.mem (x.regs ppd) fr T' f) (htb : TblAt w x.mem (x.regs ptb) tbl f)
-    (hn : x.regs ntb = tbl.length)
+    (hn : x.regs ntb = tbl.length) (hnn : x.regs nn2 = n')
     (hfit : Fits w (f + Φ.second.time w G fr T' tbl.reverse + 20)) :
     ∃ y, ExecWithin w (second1 Φ) x y (Φ.second.time w G fr T' tbl.reverse + 20) ∧
       Step4CoW.AsmTabAt w y.mem (y.regs ao) (asmCoSecondReq G fr T' tbl.reverse)
@@ -753,6 +763,7 @@ theorem second1_exec {w : ℕ} (hw : 2 ≤ w) (x : Data (zone Φ + 48)) {f : ℕ
   obtain ⟨n₁, n₂, n₃, n₄, n₅, n₆, n₇, n₈, n₉, n₁₀, n₁₁, n₁₂, n₁₃, n₁₄, n₁₅, n₁₆, n₁₇, n₁₈, n₁₉,
     n₂₀, n₂₁, n₂₂, n₂₃, n₂₄, n₂₅, n₂₆, n₂₇, n₂₈, n₂₉, n₃₀, n₃₁, n₃₂, n₃₃, n₃₄, n₃₅, n₃₆, n₃₇, n₃₈,
     n₃₉, n₄₀, n₄₁, n₄₂, n₄₃, n₄₄, n₄₅⟩ := hR
+  obtain ⟨p₁, p₂, p₃, p₄, p₅, p₆, p₇, p₈, p₉, -⟩ := Φ.second.roles_ne_pn'
   have o₁ : ∀ i, bk Φ (hSecond Φ) i ≠ pg1 := fun i => bk_ne Φ _ i (by simp)
   have o₂ : ∀ i, bk Φ (hSecond Φ) i ≠ pfr := fun i => bk_ne Φ _ i (by simp)
   have o₃ : ∀ i, bk Φ (hSecond Φ) i ≠ pT := fun i => bk_ne Φ _ i (by simp)
@@ -763,6 +774,7 @@ theorem second1_exec {w : ℕ} (hw : 2 ≤ w) (x : Data (zone Φ + 48)) {f : ℕ
   have o₈ : ∀ i, bk Φ (hSecond Φ) i ≠ half := fun i => bk_ne Φ _ i (by simp)
   have o₉ : ∀ i, bk Φ (hSecond Φ) i ≠ frontier := fun i => bk_ne Φ _ i (by simp)
   have o₁₀ : ∀ i, bk Φ (hSecond Φ) i ≠ ao := fun i => bk_ne Φ _ i (by simp)
+  have o₁₁ : ∀ i, bk Φ (hSecond Φ) i ≠ nn2 := fun i => bk_ne Φ _ i (by simp)
   have hinj := bk_injective Φ (hSecond Φ)
   obtain ⟨P1, hP1⟩ : ∃ p, x.regs pg1 = p := ⟨_, rfl⟩
   obtain ⟨P2, hP2⟩ : ∃ p, x.regs pfr = p := ⟨_, rfl⟩
@@ -775,7 +787,7 @@ theorem second1_exec {w : ℕ} (hw : 2 ≤ w) (x : Data (zone Φ + 48)) {f : ℕ
   rw [hP4] at hpd
   rw [hP5] at htb
   unfold second1
-  wram_exec [hP1, hP2, hP3, hP4, hP5, hn, hbeta, hhalf, hf]
+  wram_exec [hP1, hP2, hP3, hP4, hP5, hn, hnn, hbeta, hhalf, hf]
   refine WP.name fun x₁ hx₁ => ?_
   have em₁ : x₁.mem = x.mem := by subst hx₁; rfl
   have a₁ : x₁.regs (bk Φ (hSecond Φ) Φ.second.pg) = P1 := by subst hx₁; wram_simp
@@ -784,6 +796,7 @@ theorem second1_exec {w : ℕ} (hw : 2 ≤ w) (x : Data (zone Φ + 48)) {f : ℕ
   have a₄ : x₁.regs (bk Φ (hSecond Φ) Φ.second.pd) = P4 := by subst hx₁; wram_simp
   have a₈ : x₁.regs (bk Φ (hSecond Φ) Φ.second.ptb) = P5 := by subst hx₁; wram_simp
   have a₉ : x₁.regs (bk Φ (hSecond Φ) Φ.second.pn) = tbl.length := by subst hx₁; wram_simp
+  have a₁₀ : x₁.regs (bk Φ (hSecond Φ) Φ.second.pn') = n' := by subst hx₁; wram_simp
   have a₅ : x₁.regs (bk Φ (hSecond Φ) Φ.second.beta) = radix w := by subst hx₁; wram_simp
   have a₆ : x₁.regs (bk Φ (hSecond Φ) Φ.second.half) = w / 2 := by subst hx₁; wram_simp
   have a₇ : x₁.regs (bk Φ (hSecond Φ) Φ.second.frontier) = f := by subst hx₁; wram_simp
@@ -795,6 +808,7 @@ theorem second1_exec {w : ℕ} (hw : 2 ≤ w) (x : Data (zone Φ + 48)) {f : ℕ
     have m₄ := bk_ne Φ (hSecond Φ) Φ.second.pd hq
     have m₈ := bk_ne Φ (hSecond Φ) Φ.second.ptb hq
     have m₉ := bk_ne Φ (hSecond Φ) Φ.second.pn hq
+    have m₁₀ := bk_ne Φ (hSecond Φ) Φ.second.pn' hq
     have m₅ := bk_ne Φ (hSecond Φ) Φ.second.beta hq
     have m₆ := bk_ne Φ (hSecond Φ) Φ.second.half hq
     have m₇ := bk_ne Φ (hSecond Φ) Φ.second.frontier hq
@@ -811,7 +825,7 @@ theorem second1_exec {w : ℕ} (hw : 2 ≤ w) (x : Data (zone Φ + 48)) {f : ℕ
         rw [a₄, em₁]; exact hpd)
     (by show TblAt w x₁.mem (x₁.regs (bk Φ (hSecond Φ) Φ.second.ptb)) tbl f
         rw [a₈, em₁]; exact htb)
-    a₉ (hfit.of_le (by omega))).rename (bk_injective Φ (hSecond Φ)))
+    a₉ a₁₀ (hfit.of_le (by omega))).rename (bk_injective Φ (hSecond Φ)))
     with y₁ ⟨hO₁, hF0₁, hF1₁, hmem₁, -, hout₁⟩
   obtain ⟨PO, hPO⟩ : ∃ p, y₁.regs (bk Φ (hSecond Φ) Φ.second.res) = p := ⟨_, rfl⟩
   obtain ⟨F₁, hF₁r⟩ : ∃ F, y₁.regs (bk Φ (hSecond Φ) Φ.second.frontier) = F := ⟨_, rfl⟩

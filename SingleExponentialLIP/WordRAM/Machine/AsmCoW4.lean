@@ -255,7 +255,7 @@ theorem finStep_exec {G : Matrix (Fin n) (Fin n) ℚ} {G' : Matrix (Fin n') (Fin
   unfold finStep
   wram_exec
   wram_call (second1_exec Φ hw x hx.ctx.hG hx.ctx.hbeta hx.ctx.hhalf hF hpg hfr hT hpd htb
-    hx.hntb (hfit.of_le (by omega))) with y₁ ⟨hO₁, hlo₁, hhi₁, hm₁, hk₁⟩
+    hx.hntb hx.ctx.hnn2 (hfit.of_le (by omega))) with y₁ ⟨hO₁, hlo₁, hhi₁, hm₁, hk₁⟩
   obtain ⟨F₁, hF₁⟩ : ∃ F, y₁.regs frontier = F := ⟨_, rfl⟩
   rw [hF₁] at hO₁ hlo₁ hhi₁
   obtain ⟨PJ, hPJ⟩ : ∃ p, y₁.regs ao = p := ⟨_, rfl⟩

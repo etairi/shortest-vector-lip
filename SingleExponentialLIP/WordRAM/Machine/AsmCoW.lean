@@ -583,9 +583,12 @@ structure FirstCode (HO : HermiteOracle) where
 
 /-- **The second call** on the completed table: from pointers to `G` (`MatAt`, positive definite),
 to a frame `fr` (`FrameAt HO`), to a relabeled node `T'` (`AsmTabAt`) and its pair data
-(`PairDataAt`), to the rows `tbl` (most recent first, `TblAt`) and their number, the program writes
-the second call `asmCoSecondReq G fr T' tbl.reverse` (`AsmTabAt`, address in `res`) within
-`time w G fr T' tbl.reverse` instructions (total; arbitrary time; `beta`, `half` preserved). -/
+(`PairDataAt`), to the rows `tbl` (most recent first, `TblAt`), their number and the target
+dimension `n'`, the program writes the second call `asmCoSecondReq G fr T' tbl.reverse`
+(`AsmTabAt`, address in `res`) within `time w G fr T' tbl.reverse` instructions (total; arbitrary
+time; `beta`, `half` preserved). The input `pn'` is needed: the target pieces of the second call
+are lists of vectors of dimension `n'`, whose `VecListAt` stores `n'` even when they are empty,
+while the other inputs need not mention `n'` (for `T'.P' = .src []`, `T'.C = .src []` and no rows). -/
 structure SecondCode (HO : HermiteOracle) where
   /-- The number of registers. -/
   r : ℕ
@@ -603,6 +606,8 @@ structure SecondCode (HO : HermiteOracle) where
   ptb : Fin r
   /-- Input: the number of rows. -/
   pn : Fin r
+  /-- Input: the target dimension `n'`. -/
+  pn' : Fin r
   /-- Holds `radix w` (preserved). -/
   beta : Fin r
   /-- Holds `w / 2` (preserved). -/
@@ -612,7 +617,7 @@ structure SecondCode (HO : HermiteOracle) where
   /-- Output: a pointer to the second call (`AsmTabAt`). -/
   res : Fin r
   /-- The register roles are distinct. -/
-  roles_nodup : [pg, pfr, pt, pd, ptb, pn, beta, half, frontier, res].Nodup
+  roles_nodup : [pg, pfr, pt, pd, ptb, pn, pn', beta, half, frontier, res].Nodup
   /-- The instruction bound (at the table in order). -/
   time : ℕ → {n n' : ℕ} → Matrix (Fin n) (Fin n) ℚ → AsmCoFrame n n' → AsmTab n n' →
     AsmCoTable n n' → ℕ
@@ -622,7 +627,7 @@ structure SecondCode (HO : HermiteOracle) where
     x.regs beta = radix w → x.regs half = w / 2 → x.regs frontier = f → G.PosDef →
     MatAt w x.mem (x.regs pg) G f → FrameAt HO w x.mem (x.regs pfr) fr f →
     Step4CoW.AsmTabAt w x.mem (x.regs pt) T' f → PairDataAt G w x.mem (x.regs pd) fr T' f →
-    TblAt w x.mem (x.regs ptb) tbl f → x.regs pn = tbl.length →
+    TblAt w x.mem (x.regs ptb) tbl f → x.regs pn = tbl.length → x.regs pn' = n' →
     Fits w (f + time w G fr T' tbl.reverse) →
     CitedRun w code x frontier [beta, half] f (time w G fr T' tbl.reverse) fun y =>
       Step4CoW.AsmTabAt w y.mem (y.regs res) (asmCoSecondReq G fr T' tbl.reverse)
