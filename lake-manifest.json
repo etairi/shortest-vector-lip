@@ -111,6 +111,6 @@
    "inputRev": "v4.36.0-rc2",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "«single-exponential-lip-certificate»",
+ "name": "«shortest-vector-lip-certificate»",
  "lakeDir": ".lake",
  "fixedToolchain": false}

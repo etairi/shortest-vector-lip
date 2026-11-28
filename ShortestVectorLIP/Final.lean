@@ -1,0 +1,661 @@
+import ShortestVectorLIP.Algorithm.BalancedSplitF
+import ShortestVectorLIP.WordRAM.Machine.TopLevel3
+import ShortestVectorLIP.WordRAM.Machine.Step5Tuples4
+import ShortestVectorLIP.WordRAM.Groups.PointFilter3
+import ShortestVectorLIP.WordRAM.Groups.PointFilter4
+import ShortestVectorLIP.WordRAM.Groups.PointFilter5
+import ShortestVectorLIP.Cost.LatticeStepBounds
+
+/-!
+# The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
+
+This module pins down the statement of the end-to-end theorem of the formalization of *Lattice
+Isomorphism in Single-Exponential Time via the Geometry of Shortest Vectors*: Theorem 1 on the word
+RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
+
+* **the cited results** (`CitedResults`): the six structural results on finite groups of
+  `Cited/Structural.lean` and `Groups/AbelianSections.lean` that the proofs use, and, for each of
+  the twelve cited algorithms, a Level-F oracle (function and specification) together with a
+  word-RAM code meeting its contract (`WordRAM/OracleContracts.lean`, `WordRAM/Groups/Orbit.lean`);
+* **the word-RAM pieces not yet built** (`RemainingCodes`): the codes of Step 4 (one per instance,
+  with the same code part on all instances), the code parts and per-instance contracts of the three
+  routines of Step 5's tuple phase (`Step5TuplesW.TupSpec`), and the cost bound (`CostBound`: two
+  constants `c`, `k` with `lipTime ≤ 2^{c n} (b + 1)^c` and `lipAlloc` fitting a word at every
+  width `w ≥ k (n + ⌊log₂ b⌋ + 1)`, **on the instances with `n = n'`** only: the top-level program
+  with the rank test of `WordRAM/Machine/TopLevel3.lean` rejects `n ≠ n'` within `O(b)`
+  instructions, where `TopLevel2`'s bound `lipTime` is exponential in `n'`).
+
+## The guarded balanced split (Level F)
+
+Lemma 16 (`BalancedSplit`) is used in guarded form, as Corollary 1 is (`guardedPF`,
+`WordRAM/Groups/PointFilter.lean`): its word-RAM code can only refine `balancedSplitF` exactly on
+valid data, and validity cannot be carried by the answers of the recursion (the note of
+`WordRAM/Machine/TopLevel2.lean`).
+
+* `posDefTest Q`: `Q` is symmetric and the pivots of the symmetric elimination `ldl Q`
+  (`Algorithm/GramRealize.lean`) are positive; decidable, and **equivalent to `Q.PosDef`**
+  (`posDefTest_iff`). The converse of `ldl_pos` is the Sylvester-type argument: a symmetric matrix
+  with nonzero pivots is `Uᵀ D U` (`ldl_factor_of_symm`, the proof of `ldl_factor` without positive
+  definiteness), `U` is unit upper triangular, hence invertible (`mulVec_injective_ldl_fst`), and
+  `Uᵀ D U` is positive definite for positive `D` (`Matrix.PosDef.conjTranspose_mul_mul_same`).
+* `bsGuard Q S`: `2 ≤ w`, `posDefTest Q`, and every element of `S` is a `Q`-isometry; decidable.
+* **`guardedBS BS`**: `run Q S = BS.run Q S` under the guard and `([], [], [])` otherwise, with
+  `c = BS.c`; its specification is `BS.spec`, since the hypotheses of `BalancedSplit.spec` imply the
+  guard (`bsGuard_of_posDef`). Under the guard, `Q` is positive definite and `S` consists of
+  isometries (`posDef_of_bsGuard`, `isQIsometry_of_bsGuard`), so a word-RAM code of `guardedBS`
+  has a total contract.
+* `guardedPF_validOut`: the guarded point filter keeps `PointFilter.ValidOut`
+  (`Cost/LatticeStepBounds.lean`), as it keeps `PointFilter.Pruned` (`guardedPF_pruned`).
+
+## The cited results and the instantiation
+
+* `CitedResults` (fields documented with their citations); `nonempty_citedResults_iff`: an
+  element exists exactly when the six structural results hold and, for each cited algorithm, some
+  oracle has a code (`∃ O, Nonempty (…Code O)`).
+* Derived from `h : CitedResults`: the point filter `h.PF = guardedPF (pointFilterOf …)` (Corollary
+  1, Level F; pruned and with valid outputs, `h.PF_pruned`, `h.PF_validOut`, as the cost analysis
+  needs) with its total word-RAM code `h.P = PointFilterClosed.pointFilterCodeFixed …` (from the
+  Lemma 10 codes `h.lemma10Codes`); a Jordan constant `h.jordanConst` of [Col07]
+  (`exists_jordanSectionBound`, chosen by `Classical.choose`: this is the only noncomputable
+  ingredient, and it enters only the index constant `c` of the balanced split, never a program);
+  the balanced split `h.BS = guardedBS (balancedSplitOf …)` (Lemma 16; `h.bsOf C hC` for any Jordan
+  constant); the codes of the gluing `h.glueCodes` (Lemma 5).
+* `Step4Code h a`, `StepCodes h` (the codes of Steps 4 and 5, assembled per instance by
+  `StepCodes.subCodes` through `Step5TuplesW.subCodes`), `CostBound`, and `RemainingCodes h`.
+
+## Main results
+
+* `posDefTest_iff`, `guardedBS`, `guardedBS_run_of_guard`, `guardedBS_run_of_not_guard`,
+  `guardedPF_validOut`.
+* `CitedResults.isCompactIso_lipF`: Theorem 1's output specification for the guarded oracles;
+  `CitedResults.PF_pruned`, `CitedResults.PF_validOut`.
+* `StepCodes.codeData_subCodes_T4`, `StepCodes.codeData_subCodes_T5`: the code parts of the codes
+  of Steps 4 and 5 are the same on every instance; `StepCodes.lipCode_resumeTime_inl_le`: the
+  lattice resume transitions of the final code at the uniform bounds of `Cost/LatticeStepBounds`
+  (where `h.PF_validOut` and `h.PF_pruned` are used).
+* **`RemainingCodes.program_spec`**: the one fixed program `R.program`
+  (`TopLevelW.refTopProgram2 h.CV h.CH h.CS h.CG h.P R.codes.D4 R.codes.D5`, with the rank test,
+  built from the cited codes and the code parts of Steps 4 and 5 only) meets Theorem 1's
+  specification with the constants `max (R.c + 1) 8` and `max R.k 8`.
+* **`compactLatticeIsomorphismTheorem_of_cited`**: `CitedResults → RemainingCodes h →
+  CompactLatticeIsomorphismTheorem`, by `TopLevelW.compactLatticeIsomorphismTheorem_of_codes2`
+  with `PF := h.PF`, `P := h.P`, `BS := h.BS`; and `compactLatticeIsomorphismTheorem_of_nonempty`
+  (the same with `Nonempty CitedResults` and remaining codes for every choice of the cited data).
+
+No existing file is changed.
+-/
+
+namespace ShortestVectorLIP
+
+/-! ### The guarded balanced split (Level F) -/
+
+namespace Algorithm
+
+open Matrix
+
+section PosDefTest
+
+variable {r : ℕ}
+
+/-- The Schur complement of a symmetric matrix is symmetric. -/
+theorem schurStep_symm_of_symm {Q : Matrix (Fin (r + 1)) (Fin (r + 1)) ℚ}
+    (hs : ∀ i j, Q j i = Q i j) (i j : Fin r) : schurStep Q j i = schurStep Q i j := by
+  simp only [schurStep, of_apply]
+  rw [hs i.succ j.succ]
+  ring
+
+/-- **`LDLᵀ` factorization of a symmetric matrix with nonzero pivots**: `Q = Uᵀ D U` for
+`(U, D) = ldl Q` (the proof of `ldl_factor`, which uses positive definiteness only through
+symmetry and nonzero pivots). -/
+theorem ldl_factor_of_symm {Q : Matrix (Fin r) (Fin r) ℚ} (hs : ∀ i j, Q j i = Q i j)
+    (hp : ∀ i, (ldl Q).2 i ≠ 0) : Q = (ldl Q).1ᵀ * diagonal (ldl Q).2 * (ldl Q).1 := by
+  induction r with
+  | zero => ext i; exact i.elim0
+  | succ r ih =>
+    have ha : Q 0 0 ≠ 0 := by
+      have h0 := hp 0
+      rwa [ldl_snd_zero] at h0
+    have hS : ∀ i j, schurStep Q i j =
+        ∑ k, (ldl (schurStep Q)).1 k i * (ldl (schurStep Q)).2 k * (ldl (schurStep Q)).1 k j :=
+      fun i j => by
+        rw [← transpose_mul_diagonal_mul_apply]
+        refine congrFun (congrFun (ih (schurStep_symm_of_symm hs) fun k => ?_) i) j
+        have hk := hp k.succ
+        rwa [ldl_snd_succ] at hk
+    ext i j
+    rw [transpose_mul_diagonal_mul_apply, Fin.sum_univ_succ]
+    cases i using Fin.cases with
+    | zero =>
+      cases j using Fin.cases with
+      | zero => simp
+      | succ j => simp; field_simp
+    | succ i =>
+      cases j using Fin.cases with
+      | zero => simp [ha, hs 0 i.succ]
+      | succ j =>
+        simp only [ldl_fst_zero_succ, ldl_snd_zero, ldl_fst_succ_succ, ldl_snd_succ]
+        rw [← hS i j]
+        simp only [schurStep, of_apply]
+        field_simp
+        ring
+
+/-- The factor `U` of `ldl Q` is invertible (unit upper triangular, so `det U = 1`). -/
+theorem mulVec_injective_ldl_fst (Q : Matrix (Fin r) (Fin r) ℚ) :
+    Function.Injective (ldl Q).1.mulVec := by
+  have hT : (ldl Q).1.IsUpperTriangular := by
+    intro i j hij
+    exact ldl_fst_eq_zero_of_lt Q hij
+  rw [Matrix.mulVec_injective_iff_isUnit, Matrix.isUnit_iff_isUnit_det,
+    Matrix.det_of_isUpperTriangular hT]
+  simp [ldl_fst_diag]
+
+/-- **A symmetric matrix whose elimination pivots are positive is positive definite**
+(Sylvester-type converse of `ldl_pos`): `Q = Uᵀ D U` with `U` invertible and `D` positive. -/
+theorem posDef_of_symm_of_ldl_pos {Q : Matrix (Fin r) (Fin r) ℚ} (hs : ∀ i j, Q j i = Q i j)
+    (hp : ∀ i, 0 < (ldl Q).2 i) : Q.PosDef := by
+  have hF := ldl_factor_of_symm hs fun i => (hp i).ne'
+  have h := (Matrix.PosDef.diagonal hp).conjTranspose_mul_mul_same (mulVec_injective_ldl_fst Q)
+  rw [Matrix.conjTranspose_eq_transpose_of_trivial] at h
+  rw [hF]
+  exact h
+
+/-- **A computable positive-definiteness test**: `Q` is symmetric (`Qᵀ = Q`) and the pivots of the
+symmetric elimination `ldl Q` (`Algorithm/GramRealize.lean`) are positive. It is equivalent to
+`Q.PosDef` (`posDefTest_iff`). -/
+def posDefTest (Q : Matrix (Fin r) (Fin r) ℚ) : Prop :=
+  Q.IsSymm ∧ ∀ i, 0 < (ldl Q).2 i
+
+/-- The test is decidable (an equality of rational matrices and comparisons of rationals). -/
+instance (Q : Matrix (Fin r) (Fin r) ℚ) : Decidable (posDefTest Q) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+/-- **The test decides positive definiteness**: a rational matrix passes `posDefTest` exactly when
+it is positive definite (`posDef_symm`, `ldl_pos`; conversely `posDef_of_symm_of_ldl_pos`). -/
+theorem posDefTest_iff (Q : Matrix (Fin r) (Fin r) ℚ) : posDefTest Q ↔ Q.PosDef :=
+  ⟨fun h => posDef_of_symm_of_ldl_pos h.1.apply h.2,
+    fun hQ => ⟨Matrix.IsSymm.ext (posDef_symm hQ), ldl_pos hQ⟩⟩
+
+end PosDefTest
+
+section Guarded
+
+variable {w : ℕ}
+
+/-- **The guard of the balanced split**: `2 ≤ w`, `Q` passes the positive-definiteness test, and
+every element of `S` is a `Q`-isometry (an equality of rational matrices). -/
+def bsGuard (Q : Matrix (Fin w) (Fin w) ℚ) (S : List (GL (Fin w) ℤ)) : Prop :=
+  2 ≤ w ∧ posDefTest Q ∧ ∀ g ∈ S, IsQIsometry Q g
+
+/-- The guard is decidable. -/
+instance (Q : Matrix (Fin w) (Fin w) ℚ) (S : List (GL (Fin w) ℤ)) : Decidable (bsGuard Q S) :=
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
+
+/-- The hypotheses of `BalancedSplit.spec` imply the guard. -/
+theorem bsGuard_of_posDef {Q : Matrix (Fin w) (Fin w) ℚ} {S : List (GL (Fin w) ℤ)}
+    (hQ : Q.PosDef) (hS : ∀ g ∈ S, IsQIsometry Q g) (hw : 2 ≤ w) : bsGuard Q S :=
+  ⟨hw, (posDefTest_iff Q).2 hQ, hS⟩
+
+/-- **The guard is exactly the hypotheses of `BalancedSplit.spec`.** -/
+theorem bsGuard_iff (Q : Matrix (Fin w) (Fin w) ℚ) (S : List (GL (Fin w) ℤ)) :
+    bsGuard Q S ↔ 2 ≤ w ∧ Q.PosDef ∧ ∀ g ∈ S, IsQIsometry Q g := by
+  rw [bsGuard, posDefTest_iff]
+
+/-- Under the guard, `Q` is positive definite. -/
+theorem posDef_of_bsGuard {Q : Matrix (Fin w) (Fin w) ℚ} {S : List (GL (Fin w) ℤ)}
+    (h : bsGuard Q S) : Q.PosDef :=
+  (posDefTest_iff Q).1 h.2.1
+
+/-- Under the guard, every element of `S` is a `Q`-isometry. -/
+theorem isQIsometry_of_bsGuard {Q : Matrix (Fin w) (Fin w) ℚ} {S : List (GL (Fin w) ℤ)}
+    (h : bsGuard Q S) : ∀ g ∈ S, IsQIsometry Q g :=
+  h.2.2
+
+/-- **The guarded balanced split** (Lemma 16 under a run-time guard): `BS.run Q S` when the guard
+`bsGuard Q S` holds (`2 ≤ w`, `Q` positive definite by `posDefTest`, isometric `S`), and the
+trivial output `([], [], [])` otherwise, with the constant `c = BS.c`. Its specification is that
+of `BS`: the hypotheses of `BalancedSplit.spec` imply the guard (`bsGuard_of_posDef`). -/
+def guardedBS (BS : BalancedSplit) : BalancedSplit where
+  c := BS.c
+  run Q S := if bsGuard Q S then BS.run Q S else ([], [], [])
+  spec Q S hQ hS hw := by
+    rw [ite_eq_left (bsGuard_of_posDef hQ hS hw)]
+    exact BS.spec Q S hQ hS hw
+
+/-- The guarded balanced split runs `BS` under the guard. -/
+theorem guardedBS_run_of_guard (BS : BalancedSplit) {Q : Matrix (Fin w) (Fin w) ℚ}
+    {S : List (GL (Fin w) ℤ)} (h : bsGuard Q S) : (guardedBS BS).run Q S = BS.run Q S :=
+  ite_eq_left h
+
+/-- The guarded balanced split returns `([], [], [])` when the guard fails. -/
+theorem guardedBS_run_of_not_guard (BS : BalancedSplit) {Q : Matrix (Fin w) (Fin w) ℚ}
+    {S : List (GL (Fin w) ℤ)} (h : ¬ bsGuard Q S) : (guardedBS BS).run Q S = ([], [], []) :=
+  ite_eq_right h
+
+/-- The index constant of the guarded balanced split is that of `BS`. -/
+theorem guardedBS_c (BS : BalancedSplit) : (guardedBS BS).c = BS.c :=
+  rfl
+
+end Guarded
+
+/-- **The guarded point filter has valid outputs when the point filter does**
+(`PointFilter.ValidOut` of `Cost/LatticeStepBounds.lean`): it returns either `PF.run` or
+`none`. -/
+theorem guardedPF_validOut {PF : PointFilter} (h : PF.ValidOut) : (guardedPF PF).ValidOut := by
+  intro n n' G G' C X Y r gs hC hQ hrun
+  by_cases hg : pfGuard G C
+  · rw [guardedPF_run_of_guard PF hg] at hrun
+    exact h G G' C X Y r gs hC hQ hrun
+  · rw [guardedPF_run_of_not_guard PF hg] at hrun
+    exact absurd hrun (by simp)
+
+end Algorithm
+
+/-! ### The cited results -/
+
+open Algorithm WordRAM
+
+/-- **The cited results**, exactly the hypotheses of the final theorem: the structural results on
+finite groups used by the proofs (`Cited/Structural.lean`, `Groups/AbelianSections.lean`), and,
+for each algorithm the paper cites, a Level-F oracle (`Algorithm/Oracles.lean`,
+`Algorithm/CitedOracles.lean`: a function with its specification) together with a word-RAM code
+computing that function within the cited bound (`WordRAM/OracleContracts.lean`; constructive
+membership in `WordRAM/Groups/Orbit.lean`). An element exists exactly when every cited statement
+holds (`nonempty_citedResults_iff`). The structural results [HM16], [GK00], [Rob24] enter through
+Lemma 10 (Corollary 1 and Lemma 16), [KP89] and [Col07] through Lemma 12 (Lemma 16 only). -/
+structure CitedResults where
+  /-- **[HM16, Theorem 1.1]** (Halasi–Maróti, `HalasiMaroti`): a `p`-solvable completely reducible
+  linear group over `𝔽_p` has a strong base of size at most `3` (at most `2` for `p ≥ 5`). Used in
+  Lemma 9, hence in Lemma 10. -/
+  halasiMaroti : HalasiMaroti
+  /-- **[GK00, Theorem 8.1]** (Guralnick–Kantor, `GuralnickKantor`, for groups in `Type`): every
+  finite nonabelian simple group is generated by two elements. Used in Lemma 10. -/
+  guralnickKantor : GuralnickKantor.{0}
+  /-- **[Rob24, Theorem 1.2 and Corollary 1.7]** (Robinson, `RobinsonBound`): a finite subgroup of
+  `GL(n, ℂ)` with no alternating composition factor of degree greater than `151` has an abelian
+  normal subgroup of index at most `60^{n-1}`. Used in Lemma 10. -/
+  robinson : RobinsonBound
+  /-- **[KP89, Corollary, p. 284]** (Kovács–Praeger, `KovacsPraeger`): the largest abelian quotient
+  of a permutation group of degree `n` has order at most `3^{n/3}` (cubed form). Used in Lemma 12,
+  hence in Lemmas 14 and 16. -/
+  kovacsPraeger : KovacsPraeger
+  /-- **[Col07, Theorem A]** (Collins, `CollinsTheoremA`): Jordan's theorem with index at most
+  `(n + 1)!` for `n ≥ 71`. Used in Lemma 12 (`exists_jordanSectionBound`). -/
+  collinsA : CollinsTheoremA
+  /-- **[Col07, Corollary 3]** (`CollinsCorollary3`): Jordan's theorem with some bound `f(n)` for
+  every `n ≥ 1`. Used with Theorem A in Lemma 12. -/
+  collins3 : CollinsCorollary3
+  /-- **[MV13, Sec. 2 and Thm. 4.10 of the full version]** (`VoronoiOracle`): the Voronoi-relevant
+  vectors of a lattice given by an integer basis. Used in Lemma 2 and Theorem 2. -/
+  VO : VoronoiOracle
+  /-- Its word-RAM code (`VoronoiCode`, time `2^{c k} (c (s + 1))^c` for rank `k` and size `s`). -/
+  CV : VoronoiCode VO
+  /-- **[KB79, Thms. 1–2]** (Kannan–Bachem, `SquareHNFOracle`): the Hermite normal form of a
+  nonsingular square integer matrix. Used in Lemma 1, through `LatticeCoW.hermiteOf`. -/
+  O : SquareHNFOracle
+  /-- Its word-RAM code (`SquareHNFCode`, time `(c (s + 1))^c`). -/
+  CH : SquareHNFCode O
+  /-- **[FSG23, Thms. 3.14–3.15]** (RoundSubspaces, `ShrunkSubspaceOracle`): the smallest shrunk
+  subspace of a space of integer matrices, by its rational orthogonal projector. Used in Lemma 7. -/
+  SO : ShrunkSubspaceOracle
+  /-- Its word-RAM code (`ShrunkSubspaceCode`, time `(c (s + 1))^c`). -/
+  CS : ShrunkSubspaceCode SO
+  /-- **[Bab16]** (Babai, `GraphIsoOracle`): isomorphism of vertex-colored simple graphs. Used in
+  Step 1 of `Shell_D` (the base case). -/
+  GO : GraphIsoOracle
+  /-- Its word-RAM code (`GraphIsoCode`, [Bab16, Cor. 1.1.4], time `2^{c (log₂ (n + 2))^c}`). -/
+  CG : GraphIsoCode GO
+  /-- **[KL90, Secs. 3–4, 9]** (the Schreier–Sims method, `MembershipOracle`): constructive
+  membership in permutation groups. Used in Lemmas 5, 8–11 and 14–18 and Corollary 1 (orbits,
+  stabilizers, pruning of generators). -/
+  MO : MembershipOracle
+  /-- Its word-RAM code (`MembershipCode`, time `(c (s + 1))^c`). -/
+  MC : MembershipCode MO
+  /-- **[SW19, Thm. 17 of the full version]** (Schweitzer–Wiebking, `CanonLabelingOracle`):
+  canonical labeling cosets of hereditarily finite objects. Used in Corollary 1. -/
+  CL : CanonLabelingOracle
+  /-- Its word-RAM code (`CanonLabelingCode`, time `2^{c N} (c (s + 1))^c`). -/
+  CLC : CanonLabelingCode CL
+  /-- **[LLL82]** (Lenstra–Lenstra–Lovász, `FactorOracle`): the irreducible factors of an integer
+  polynomial. Used in Lemma 15, hence in Lemma 16. -/
+  FO : FactorOracle
+  /-- Its word-RAM code (`FactorCode`, time `(c (s + 1))^c`). It is not used by the reduction
+  `compactLatticeIsomorphismTheorem_of_cited`: it is needed by the word-RAM code of Lemma 16,
+  inside the remaining codes of Step 4. -/
+  CF : FactorCode FO
+  /-- **[KL90, P16(i)]** (`QuotientSolvableRadicalOracle`): the solvable radical of a quotient of
+  permutation groups. Used in Lemma 9. -/
+  P16 : QuotientSolvableRadicalOracle
+  /-- Its word-RAM code (`QuotientSolvableRadicalCode`, time `(c (s + 1))^c`). -/
+  CP : QuotientSolvableRadicalCode P16
+  /-- **[KL90, P15(i)]** (`QuotientSocleOracle`): the socle of a quotient. Used in Lemma 10. -/
+  O15 : QuotientSocleOracle
+  /-- Its word-RAM code (`QuotientSocleCode`, time `(c (s + 1))^c`). -/
+  C15 : QuotientSocleCode O15
+  /-- **[KL90, P11(iii)]** (`QuotientChiefSeriesOracle`): a chief series of a quotient. Used in
+  Lemma 10. -/
+  O11 : QuotientChiefSeriesOracle
+  /-- Its word-RAM code (`QuotientChiefSeriesCode`, time `(c (s + 1))^c`). -/
+  C11 : QuotientChiefSeriesCode O11
+  /-- **[KL90, P6(i)]** (`QuotientCentralizerOracle`): centralizers in a quotient. Used in
+  Lemma 10. -/
+  O6 : QuotientCentralizerOracle
+  /-- Its word-RAM code (`QuotientCentralizerCode`, time `(c (s + 1))^c`). -/
+  C6 : QuotientCentralizerCode O6
+  /-- **[LST26, Thm. 2.11]** (`SimpleQuotientRepOracle`): a minimal-degree permutation
+  representation of a nonabelian simple quotient. Used in Lemma 10. -/
+  OL : SimpleQuotientRepOracle
+  /-- Its word-RAM code (`SimpleQuotientRepCode`, time `(c (s + 1))^c`). -/
+  CQ : SimpleQuotientRepCode OL
+
+/-- **The cited results exist exactly when every cited statement holds**: the six structural
+results, and for each cited algorithm an oracle together with a word-RAM code meeting its
+contract. -/
+theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
+    (HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ KovacsPraeger ∧ CollinsTheoremA ∧
+      CollinsCorollary3) ∧
+    (∃ O : VoronoiOracle, Nonempty (VoronoiCode O)) ∧
+    (∃ O : SquareHNFOracle, Nonempty (SquareHNFCode O)) ∧
+    (∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O)) ∧
+    (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) ∧
+    (∃ O : MembershipOracle, Nonempty (MembershipCode O)) ∧
+    (∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O)) ∧
+    (∃ O : FactorOracle, Nonempty (FactorCode O)) ∧
+    (∃ O : QuotientSolvableRadicalOracle, Nonempty (QuotientSolvableRadicalCode O)) ∧
+    (∃ O : QuotientSocleOracle, Nonempty (QuotientSocleCode O)) ∧
+    (∃ O : QuotientChiefSeriesOracle, Nonempty (QuotientChiefSeriesCode O)) ∧
+    (∃ O : QuotientCentralizerOracle, Nonempty (QuotientCentralizerCode O)) ∧
+    (∃ O : SimpleQuotientRepOracle, Nonempty (SimpleQuotientRepCode O)) := by
+  constructor
+  · rintro ⟨h⟩
+    exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.kovacsPraeger, h.collinsA,
+      h.collins3⟩, ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.O, ⟨h.CH⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
+      ⟨h.MO, ⟨h.MC⟩⟩, ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.FO, ⟨h.CF⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
+      ⟨h.O11, ⟨h.C11⟩⟩, ⟨h.O6, ⟨h.C6⟩⟩, ⟨h.OL, ⟨h.CQ⟩⟩⟩
+  · rintro ⟨⟨h1, h2, h3, h4, h5, h6⟩, ⟨VO, ⟨CV⟩⟩, ⟨O, ⟨CH⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
+      ⟨MO, ⟨MC⟩⟩, ⟨CL, ⟨CLC⟩⟩, ⟨FO, ⟨CF⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
+      ⟨O6, ⟨C6⟩⟩, ⟨OL, ⟨CQ⟩⟩⟩
+    exact ⟨⟨h1, h2, h3, h4, h5, h6, VO, CV, O, CH, SO, CS, GO, CG, MO, MC, CL, CLC, FO, CF, P16,
+      CP, O15, C15, O11, C11, O6, C6, OL, CQ⟩⟩
+
+namespace CitedResults
+
+variable (h : CitedResults)
+
+/-- **The point filter of the final theorem** (Corollary 1, Level F): `pointFilterOf` (Lemma 10
+from [HM16], [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of [SW19])
+under the guard `pfGuard` (`guardedPF`). -/
+def PF : PointFilter :=
+  guardedPF (pointFilterOf h.halasiMaroti h.guralnickKantor h.robinson h.CL h.MO h.P16 h.O15
+    h.O11 h.O6 h.OL)
+
+/-- The codes of Lemma 10 on the word RAM (`Lemma10W.Codes`): constructive membership, [KL90]
+P16(i), P15(i), P11(iii), P6(i) and [LST26]. -/
+def lemma10Codes : Lemma10W.Codes h.MO h.P16 h.O15 h.O11 h.O6 h.OL :=
+  ⟨h.MC, h.CP, h.C15, h.C11, h.C6, h.CQ⟩
+
+/-- **Corollary 1 on the word RAM** (total contract `ShellCoW.PointFilterCode` for `h.PF`):
+`PointFilterClosed.pointFilterCodeFixed` from the membership code, the canonical labeling code and
+the codes of Lemma 10. It is the program of `PointFilterW.pointFilterCodeOfCodes`
+(`pointFilterCodeFixed_code`, `rfl`) with the repaired time bound of
+`WordRAM/Groups/PointFilter5.lean` (Lemma 10's bound at the bit lengths of the Gram matrix, and the
+point filter charged only when the guard holds); the first bound is not single-exponential
+(`Cost/PointFilterClosed.lean`). -/
+def P : ShellCoW.PointFilterCode h.PF :=
+  WordRAM.PointFilterClosed.pointFilterCodeFixed h.halasiMaroti h.guralnickKantor h.robinson h.MC
+    h.CLC h.lemma10Codes
+
+/-- The point filter of the final theorem is pruned (`PointFilter.Pruned`, used by the answer
+heights of `Cost/AnswerHeights.lean` and the lattice-step bounds of
+`Cost/LatticeStepBounds.lean`). -/
+theorem PF_pruned : h.PF.Pruned :=
+  pruned_guardedPF_pointFilterOf h.halasiMaroti h.guralnickKantor h.robinson h.CL h.MO h.P16 h.O15
+    h.O11 h.O6 h.OL
+
+/-- The point filter of the final theorem has valid outputs on valid cosets
+(`PointFilter.ValidOut`, used by the lattice-step bounds of `Cost/LatticeStepBounds.lean`):
+`guardedPF_validOut` and `validOut_pointFilterOf`. -/
+theorem PF_validOut : h.PF.ValidOut :=
+  guardedPF_validOut (validOut_pointFilterOf h.halasiMaroti h.guralnickKantor h.robinson h.CL h.MO
+    h.P16 h.O15 h.O11 h.O6 h.OL)
+
+/-- **The balanced split for a Jordan constant** `C` (Lemma 16, Level F): `balancedSplitOf` (from
+[KP89], [Col07] through `C`, the hypotheses of Lemma 10 and the oracles, including [LLL82]) under
+the guard `bsGuard` (`guardedBS`). Its `run` does not depend on `C` (`bsOf_run`). -/
+def bsOf (C : ℕ) (hC : JordanSectionBound.{0} C) : BalancedSplit :=
+  guardedBS (balancedSplitOf h.kovacsPraeger C hC h.halasiMaroti h.guralnickKantor h.robinson h.MO
+    h.P16 h.O15 h.O11 h.O6 h.OL h.FO)
+
+/-- The `run` of `h.bsOf C hC` is the guarded `balancedSplitF`, for every Jordan constant. -/
+theorem bsOf_run (C : ℕ) (hC : JordanSectionBound.{0} C) {w : ℕ} (Q : Matrix (Fin w) (Fin w) ℚ)
+    (S : List (GL (Fin w) ℤ)) :
+    (h.bsOf C hC).run Q S = if bsGuard Q S then
+      BalancedSplitF.balancedSplitF h.MO h.P16 h.O15 h.O11 h.O6 h.OL h.FO Q S else ([], [], []) :=
+  rfl
+
+/-- **A Jordan constant** from [Col07, Theorem A and Corollary 3] (`exists_jordanSectionBound`),
+chosen by `Classical.choose`. It enters only the index constant `c` of the balanced split
+`h.BS`, never a function or a program. -/
+noncomputable def jordanConst : ℕ :=
+  Classical.choose (exists_jordanSectionBound.{0} h.collinsA h.collins3)
+
+/-- The chosen constant is a Jordan constant. -/
+theorem jordanConst_spec : JordanSectionBound.{0} h.jordanConst :=
+  Classical.choose_spec (exists_jordanSectionBound.{0} h.collinsA h.collins3)
+
+/-- **The balanced split of the final theorem** (Lemma 16, guarded): `h.bsOf` at the Jordan
+constant `h.jordanConst`. -/
+noncomputable def BS : BalancedSplit :=
+  h.bsOf h.jordanConst h.jordanConst_spec
+
+/-- The `run` of `h.BS` is the guarded `balancedSplitF` (computable; independent of the choice of
+the Jordan constant). -/
+theorem BS_run {w : ℕ} (Q : Matrix (Fin w) (Fin w) ℚ) (S : List (GL (Fin w) ℤ)) :
+    h.BS.run Q S = if bsGuard Q S then
+      BalancedSplitF.balancedSplitF h.MO h.P16 h.O15 h.O11 h.O6 h.OL h.FO Q S else ([], [], []) :=
+  rfl
+
+/-- **Theorem 1's output specification for the oracles of the final theorem** (`isCompactIso_lipF`
+with the guarded point filter `h.PF` and the guarded balanced split `h.BS`). -/
+theorem isCompactIso_lipF {n n' : ℕ} {G : Matrix (Fin n) (Fin n) ℚ}
+    {G' : Matrix (Fin n') (Fin n') ℚ} (hG : G.PosDef) (hG' : G'.PosDef) :
+    (lipF h.PF h.BS h.MO (LatticeCoW.hermiteOf h.O) h.VO h.GO h.SO G G').IsCompactIso G G' :=
+  Algorithm.isCompactIso_lipF _ _ _ _ _ _ _ hG hG'
+
+/-- **The codes of the gluing** (Lemma 5; `GlueW.GlueCodes`): the point filter `h.P`, the
+membership code and the normal form code. -/
+def glueCodes : GlueW.GlueCodes h.PF h.MO h.O :=
+  ⟨h.P, h.MC, h.CH⟩
+
+/-- The code part of Step 5's tuple phase (`Step5TuplesW.TupData`) with the gluing codes
+`h.glueCodes` and the code parts `X`, `M`, `C` of its three routines. -/
+def tupData (X : Step5TuplesW.CtxData) (M : Step5TuplesW.MTabData) (C : Step5TuplesW.CosetData) :
+    Step5TuplesW.TupData h.PF h.MO h.O :=
+  ⟨h.glueCodes, X, M, C⟩
+
+end CitedResults
+
+/-! ### The remaining word-RAM pieces -/
+
+/-- **A word-RAM code of Step 4 on the instance `a`**: a transition code of the coroutine
+`step4Co h.BS h.PF h.MO (hermiteOf h.O) a.G a.G'` (Step 4 with Lemma 18 and Corollary 2, using the
+guarded balanced split and point filter) for the shared representations `LatticeCoW.coRep`, whose
+argument representation accepts the argument records written by the shell step (`arg4`, the
+field of `ShellCoW.SubCodes`). -/
+structure Step4Code (h : CitedResults) (a : Instance) where
+  /-- The transition code. -/
+  T4 : TransitionCode (LatticeCoW.coRep a.G a.G')
+    (step4Co h.BS h.PF h.MO (LatticeCoW.hermiteOf h.O) a.G a.G')
+  /-- The argument records of Step 4 written by the shell step are arguments of `T4`. -/
+  arg4 : ∀ {w : ℕ} {m : ℕ → ℕ} {p f d : ℕ} {X : List (Vec a.n)} {ρ : ℚ} {X' : List (Vec a.n')}
+    {ρ' : ℚ} {W : List (Vec a.n)} {W' : List (Vec a.n')},
+    branchF h.SO (LatticeCoW.hermiteOf h.O) d a.G a.G' X X' ρ ρ' = .cut4 W W' →
+    ShellCoW.Step4ArgAt w m p (d, X, X', W, W') f → T4.ArgAt.At w m p (d, X, X', W, W') f
+
+/-- **The codes of Steps 4 and 5 still to be built**, with instance-independent code parts:
+
+* Step 4: a code `step4 a` on every instance `a`, all with the same code part `D4`
+  (`TopLevelW.codeData`: register count, programs and roles);
+* Step 5: the code parts `tupX`, `tupM`, `tupC` of the three routines of the tuple phase (the data
+  of a frame, the table of the cosets `M_{z,z'}`, the coset `C_w`), which with the gluing codes
+  `h.glueCodes` form the code part `h.tupData tupX tupM tupC`, and their contracts
+  `Step5TuplesW.TupSpec` on every instance. The rest of Step 5 (frame, greedy pivots, level
+  comparisons, the tuple loop) is built (`Step5TuplesW.subCodes`). -/
+structure StepCodes (h : CitedResults) where
+  /-- The code part of the codes of Step 4, the same on every instance. -/
+  D4 : TopLevelW.CodeData
+  /-- The code of Step 4 on each instance. -/
+  step4 : ∀ a : Instance, Step4Code h a
+  /-- Instance independence of Step 4: every `step4 a` has the code part `D4`. -/
+  step4_codeData : ∀ a : Instance, TopLevelW.codeData (step4 a).T4 = D4
+  /-- The code part of the routine computing the data of a frame (`CtxSpec`). -/
+  tupX : Step5TuplesW.CtxData
+  /-- The code part of the routine computing the table of the cosets `M_{z,z'}` (`MTabSpec`). -/
+  tupM : Step5TuplesW.MTabData
+  /-- The code part of the routine computing the coset `C_w` (`CosetSpec`). -/
+  tupC : Step5TuplesW.CosetData
+  /-- The contracts of the three routines on each instance. -/
+  tupSpec : ∀ a : Instance,
+    Step5TuplesW.TupSpec h.PF h.MO h.O a.G a.G' (h.tupData tupX tupM tupC)
+
+namespace StepCodes
+
+variable {h : CitedResults} (K : StepCodes h)
+
+/-- **The codes of Steps 4 and 5 on the instance `a`** (`ShellCoW.SubCodes`): `step4 a` and the
+Step 5 transitions of `Step5TuplesW.subCodes` with the tuple contracts `tupSpec a`. -/
+noncomputable def subCodes (a : Instance) :
+    ShellCoW.SubCodes (LatticeCoW.coRep a.G a.G') h.O h.SO a.G a.G'
+      (step4Co h.BS h.PF h.MO (LatticeCoW.hermiteOf h.O) a.G a.G')
+      (step5Co h.PF h.MO (LatticeCoW.hermiteOf h.O) a.G a.G') :=
+  Step5TuplesW.subCodes (K.step4 a).T4 (K.step4 a).arg4 (Step5CoW.compat_coRep a.G a.G')
+    (K.tupSpec a)
+
+/-- **The code part of the Step 5 codes**: that of the Step 5 transitions at the reference
+instance with the tuple code part `Step5TuplesW.tupleDataOf (h.tupData tupX tupM tupC)`. -/
+def D5 : TopLevelW.CodeData :=
+  TopLevelW.codeData (Step5TriplesW.transitionCode TopLevelW.refRep_compat5
+    (TopLevelW.refTuple h.PF h.MO (LatticeCoW.hermiteOf h.O)
+      (Step5TuplesW.tupleDataOf (h.tupData K.tupX K.tupM K.tupC))))
+
+/-- The Step 4 code on every instance has the code part `D4`. -/
+theorem codeData_subCodes_T4 (a : Instance) : TopLevelW.codeData (K.subCodes a).T4 = K.D4 :=
+  K.step4_codeData a
+
+/-- **Instance independence of Step 5**: the Step 5 code on every instance has the code part `D5`
+(`Step5TuplesW.codeData_transitionCode`). -/
+theorem codeData_subCodes_T5 (a : Instance) : TopLevelW.codeData (K.subCodes a).T5 = K.D5 :=
+  Step5TuplesW.codeData_transitionCode (Step5CoW.compat_coRep a.G a.G') (K.tupSpec a)
+
+/-- **The lattice resume transitions of the final code** (Theorem 3 for the lattice step:
+`WordRAM.LatticeStepBounds.lipCode_resumeTime_inl_le` for the guarded point filter `h.PF`, whose
+outputs are valid and pruned, `h.PF_validOut` and `h.PF_pruned`): for positive definite `G`, `G'`
+with entries of height at most `b₀ ≥ 2` and a point filter cost bound `PB` on the arguments of the
+backward pass (`PointFilterTimeLe`), every executed resume transition of a suspended lattice step
+of `lipCode … (K.subCodes a)` costs at most `latticeStepBound … + 40` instructions. A step of
+the cost bound `CostBound`. -/
+theorem lipCode_resumeTime_inl_le (a : Instance) (hG : a.G.PosDef) (hG' : a.G'.PosDef) {b₀ : ℕ}
+    (h2 : 2 ≤ b₀) (hGH : ∀ i j, ht (a.G i j) ≤ b₀) (hGH' : ∀ i j, ht (a.G' i j) ≤ b₀) (w : ℕ)
+    {ρ PB : ℕ} (hnρ : a.n ≤ ρ)
+    (hPB : WordRAM.LatticeStepBounds.PointFilterTimeLe h.P w a.G a.G' h.SO.c b₀ ρ PB)
+    {r'' : Req a.n a.n'} {s : LatticeCoState a.n a.n'} {ans : Ans a.n a.n'}
+    (hex : LipExecResume h.PF h.BS h.MO (LatticeCoW.hermiteOf h.O) h.VO h.GO h.SO a.G a.G' r''
+      (Sum.inl s) ans) :
+    (TopLevelW.lipCode h.BS h.MO h.CV h.CH h.CS h.CG h.P (K.subCodes a)).resumeTime w
+        (Sum.inl s) ans ≤
+      WordRAM.LatticeStepBounds.latticeStepBound h.CV.c h.CH.c a.n a.n' ρ
+        (latticeStepHt h.SO.c a.n a.n' b₀) PB + 40 :=
+  WordRAM.LatticeStepBounds.lipCode_resumeTime_inl_le h.BS h.MO h.CV h.CH h.CS h.CG h.P
+    (K.subCodes a) h.PF_validOut h.PF_pruned hG hG' h2 hGH hGH' w hnρ hPB hex
+
+end StepCodes
+
+/-- **The cost bound** (the hypothesis `hbd` of
+`TopLevelW.compactLatticeIsomorphismTheorem_of_codes2`) for the codes `K` and constants `c`, `k`:
+on every instance **with `n = n'`** and positive definite Gram matrices, at every width
+`w ≥ k (n + ⌊log₂ b⌋ + 1)` (`logWidth k (2ⁿ b)`), `2 ≤ w`, the cells of the top-level program fit
+a word (`lipAlloc`), and its instruction bound `lipTime` is at most `2^{c n} (b + 1)^c`. Instances
+with `n ≠ n'` need no hypothesis: the program with the rank test (`TopLevelW.refTopProgram2`)
+rejects them within `O(b)` instructions. The proof of the bound uses the properties of the guarded
+point filter `h.PF_validOut`, `h.PF_pruned` (as in `StepCodes.lipCode_resumeTime_inl_le`). -/
+def CostBound (h : CitedResults) (K : StepCodes h) (c k : ℕ) : Prop :=
+  ∀ a : Instance, a.n = a.n' → a.G.PosDef → a.G'.PosDef → ∀ w : ℕ,
+    Cslib.WordRAM.logWidth k (2 ^ a.n * a.bits) ≤ w →
+      2 ≤ w ∧
+        Cslib.WordRAM.Fits w
+          (TopLevelW.lipAlloc h.BS h.MO h.CV h.CH h.CS h.CG h.P a (K.subCodes a) w) ∧
+        TopLevelW.lipTime h.BS h.MO h.CV h.CH h.CS h.CG h.P a (K.subCodes a) w ≤
+          2 ^ (c * a.n) * (a.bits + 1) ^ c
+
+/-- **What remains to prove Theorem 1 on the word RAM, given the cited results**: the codes of
+Steps 4 and 5 with instance-independent code parts (`StepCodes`), and constants `c`, `k` with the
+cost bound `CostBound` on the instances with `n = n'` (heights of Lemma 20, the node bound, the
+cited bounds). -/
+structure RemainingCodes (h : CitedResults) where
+  /-- The codes of Steps 4 and 5. -/
+  codes : StepCodes h
+  /-- The exponent of the time bound `2^{c n} (b + 1)^c`. -/
+  c : ℕ
+  /-- The width constant: words of at least `k (n + ⌊log₂ b⌋ + 1)` bits. -/
+  k : ℕ
+  /-- The cost bound. -/
+  bound : CostBound h codes c k
+
+namespace RemainingCodes
+
+variable {h : CitedResults} (R : RemainingCodes h)
+
+/-- **The one fixed program of Theorem 1** (`TopLevelW.refTopProgram2`, with the rank test): the
+top-level program of the reference transition code, built from the cited codes `h.CV`, `h.CH`,
+`h.CS`, `h.CG`, the point filter code `h.P` and the code parts `D4`, `D5` of Steps 4 and 5 only (no
+instance data, no Jordan constant). -/
+def program : Cslib.WordRAM.Program .standard
+    (14 + (TopLevelW.refMachineCode h.CV h.CH h.CS h.CG h.P R.codes.D4 R.codes.D5).r + 277) :=
+  TopLevelW.refTopProgram2 h.CV h.CH h.CS h.CG h.P R.codes.D4 R.codes.D5
+
+/-- **Theorem 1 for the program `R.program`**, with the time exponent `max (R.c + 1) 8` and the
+width constant `max R.k 8`: on every instance with positive definite Gram matrices, at every width
+`w ≥ max R.k 8 · (n + ⌊log₂ b⌋ + 1)`, the program started on the input `bitWords (encInstance a)`
+returns the encoding of a correct answer (`Answer.IsCompactIso`) within
+`2^{c' n} (b + 1)^{c'}` instructions, `c' = max (R.c + 1) 8` (`TopLevelW.refTopProgram2_spec`). -/
+theorem program_spec : ∀ a : Instance, a.G.PosDef → a.G'.PosDef → ∀ w : ℕ,
+    Cslib.WordRAM.logWidth (max R.k 8) (2 ^ a.n * a.bits) ≤ w →
+      ∃ (ans : Answer a.n a.n') (steps : ℕ),
+        Cslib.WordRAM.ExecutesList w R.program
+            (Cslib.WordRAM.State.init (bitWords (encInstance a)))
+            (bitWords (encAnswer a.n a.n' ans)) steps ∧
+          steps ≤ 2 ^ (max (R.c + 1) 8 * a.n) * (a.bits + 1) ^ max (R.c + 1) 8 ∧
+          ans.IsCompactIso a.G a.G' :=
+  TopLevelW.refTopProgram2_spec h.PF h.BS h.MO h.O h.VO h.GO h.SO h.CV h.CH h.CS h.CG h.P
+    R.codes.D4 R.codes.D5 R.codes.subCodes R.codes.codeData_subCodes_T4
+    R.codes.codeData_subCodes_T5 R.c R.k R.bound
+
+end RemainingCodes
+
+/-! ### The final theorem -/
+
+/-- **Theorem 1 on the word RAM from the cited results and the remaining codes.** Given the cited
+results `h` (the structural results [HM16], [GK00], [Rob24], [KP89], [Col07], and the oracles of
+[MV13], [KB79], [FSG23], [Bab16], [KL90], [SW19], [LLL82], [LST26] with their word-RAM codes) and
+the remaining pieces `R` (the codes of Steps 4 and 5 with instance-independent code parts, and the
+cost bound on the instances with `n = n'`), `CompactLatticeIsomorphismTheorem` holds, with the one
+program `R.program` (`RemainingCodes.program_spec`). Proof:
+`TopLevelW.compactLatticeIsomorphismTheorem_of_codes2` (the top-level program with the rank test)
+with the guarded point filter `h.PF = guardedPF (pointFilterOf …)`, its code
+`h.P = PointFilterClosed.pointFilterCodeFixed …`, and the guarded balanced split
+`h.BS = guardedBS (balancedSplitOf …)`. -/
+theorem compactLatticeIsomorphismTheorem_of_cited (h : CitedResults) (R : RemainingCodes h) :
+    CompactLatticeIsomorphismTheorem :=
+  TopLevelW.compactLatticeIsomorphismTheorem_of_codes2 h.PF h.BS h.MO h.O h.VO h.GO h.SO h.CV h.CH
+    h.CS h.CG h.P R.codes.D4 R.codes.D5 R.codes.subCodes R.codes.codeData_subCodes_T4
+    R.codes.codeData_subCodes_T5 R.c R.k R.bound
+
+/-- **Theorem 1 on the word RAM, propositional form**: if the cited results hold
+(`nonempty_citedResults_iff`) and, for every choice of the cited oracles and codes, the remaining
+codes exist, then `CompactLatticeIsomorphismTheorem` holds. -/
+theorem compactLatticeIsomorphismTheorem_of_nonempty (hC : Nonempty CitedResults)
+    (hR : ∀ h : CitedResults, Nonempty (RemainingCodes h)) : CompactLatticeIsomorphismTheorem := by
+  obtain ⟨h⟩ := hC
+  obtain ⟨R⟩ := hR h
+  exact compactLatticeIsomorphismTheorem_of_cited h R
+
+end ShortestVectorLIP

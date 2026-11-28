@@ -14,8 +14,8 @@ theorem compactLatticeIsomorphismTheorem_of_citedResults (h : CitedResults) :
     CompactLatticeIsomorphismTheorem
 ```
 
-([`Main.lean`](SingleExponentialLIP/Main.lean); its axioms are `propext`, `Classical.choice` and
-`Quot.sound`). [`CitedResults`](SingleExponentialLIP/Final.lean) bundles exactly the results the
+([`Main.lean`](ShortestVectorLIP/Main.lean); its axioms are `propext`, `Classical.choice` and
+`Quot.sound`). [`CitedResults`](ShortestVectorLIP/Final.lean) bundles exactly the results the
 paper cites rather than proves, each stated as close to its source as possible:
 
 - six structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
@@ -62,8 +62,9 @@ lake exe cache get
 lake build
 ```
 
-The default target checks every proof module, followed by
-[`Audit.lean`](SingleExponentialLIP/Audit.lean). Mathlib's cache supplies precompiled Mathlib;
+The default target checks every proof module, the root module
+[`ShortestVectorLIP.lean`](ShortestVectorLIP.lean), which imports all of them, and
+[`Audit.lean`](ShortestVectorLIP/Audit.lean). Mathlib's cache supplies precompiled Mathlib;
 the needed cslib and cslib-frontier modules are compiled locally.
 
 ## Docker Support
@@ -80,8 +81,8 @@ The named volume `lake-cache` keeps dependencies and build products between runs
 
 ## The headline statement
 
-[`Statement.lean`](SingleExponentialLIP/Statement.lean) defines
-`SingleExponentialLIP.CompactLatticeIsomorphismTheorem`. It asserts one fixed word-RAM program
+[`Statement.lean`](ShortestVectorLIP/Statement.lean) defines
+`ShortestVectorLIP.CompactLatticeIsomorphismTheorem`. It asserts one fixed word-RAM program
 over the standard basis, with constants `c` and `k > 0`, that does the following for every pair
 of positive definite rational Gram matrices. At every word size `w ≥ k (n + ⌊log₂ b⌋ + 1)` it
 halts within `2^{c n} (b + 1)^c` instructions. Its output is `none` exactly when
@@ -99,69 +100,70 @@ The conventions are explicit in the module:
 
 ## Kernel Audit
 
-[`Audit.lean`](SingleExponentialLIP/Audit.lean) recursively checks every declaration in the
-`SingleExponentialLIP` namespace and rejects any axiom other than `propext`, `Classical.choice`
+[`Audit.lean`](ShortestVectorLIP/Audit.lean) recursively checks every declaration in the
+`ShortestVectorLIP` namespace and rejects any axiom other than `propext`, `Classical.choice`
 and `Quot.sound`.
 
 ## Module Organization
 
 | Module | Contents |
 | --- | --- |
-| [Foundations.lean](SingleExponentialLIP/Foundations.lean) | `Iso(G, G')`, `Aut(G)`, isometry sets as cosets, rank test |
-| [Statement.lean](SingleExponentialLIP/Statement.lean) | Encodings and the word-RAM statement of Theorem 1 |
-| [Geometry/PointIso.lean](SingleExponentialLIP/Geometry/PointIso.lean) | Transporters of finite sets; Gram-preserving bijections extend to isometries of spans |
-| [Geometry/Centering.lean](SingleExponentialLIP/Geometry/Centering.lean) | Centers `o_F`, centered sets, Lemma 4 |
-| [Geometry/Packing.lean](SingleExponentialLIP/Geometry/Packing.lean) | `#P ≤ 3^{dim}` for separated points; at most `2D` obtuse unit vectors |
-| [Geometry/SphericalCodes.lean](SingleExponentialLIP/Geometry/SphericalCodes.lean) | Tensor-power bound and the spherical-code estimate of Lemma 6 (constant 96) |
-| [Lattice/ShortestShell.lean](SingleExponentialLIP/Lattice/ShortestShell.lean) | `λ₁(K)`, `X(K)`, properties (5), Voronoi relevance of shortest vectors |
-| [Shell/Quantile.lean](SingleExponentialLIP/Shell/Quantile.lean) | Windows, quota `B`, quantile `s_h` of Eq. (6), Eqs. (8)–(9) |
-| [Shell/SubspaceDichotomy.lean](SingleExponentialLIP/Shell/SubspaceDichotomy.lean) | Lemma 7: the objective (10), its least maximizer and the dichotomy |
-| [Shell/Threshold.lean](SingleExponentialLIP/Shell/Threshold.lean) | Lemma 6 for configurations (5): star dimension, positivity, recentering, Eqs. (8)–(9) |
-| [Geometry/SubspaceIso.lean](SingleExponentialLIP/Geometry/SubspaceIso.lean) | Isometries between subspaces: composition, inverse, restriction, orthogonal sums |
-| [Lattice/Restriction.lean](SingleExponentialLIP/Lattice/Restriction.lean) | Lattice and point transporters; Lemma 3; rank identity of Proposition 1 |
-| [Groups/CyclotomicBounds.lean](SingleExponentialLIP/Groups/CyclotomicBounds.lean) | Totient bounds and finite unit groups of number fields (Lemmas 10, 12) |
-| [Groups/IntegralGroups.lean](SingleExponentialLIP/Groups/IntegralGroups.lean) | Lemma 8: Minkowski-type faithfulness, entry bound (20), finiteness of isometry groups |
-| [Groups/ScalarCommutators.lean](SingleExponentialLIP/Groups/ScalarCommutators.lean) | Lemma 13 and its necessary nontriviality hypothesis |
-| [Shell/ThresholdBound.lean](SingleExponentialLIP/Shell/ThresholdBound.lean) | Lemma 6, Eq. (7), and the reciprocal bound `1/s ≤ M_h` |
-| [Groups/Cosets.lean](SingleExponentialLIP/Groups/Cosets.lean) | Lemma 17 and subgroup-chain length bounds |
-| [Lattice/Projection.lean](SingleExponentialLIP/Lattice/Projection.lean) | Local finiteness of projected lattices |
-| [Shell/Cut.lean](SingleExponentialLIP/Shell/Cut.lean) | Step 3 of `Shell_D`, Eq. (13) |
-| [Shell/Stars.lean](SingleExponentialLIP/Shell/Stars.lean) | Step 5 of `Shell_D`, Eq. (19), and the level decomposition |
-| [Cost/WindowCharges.lean](SingleExponentialLIP/Cost/WindowCharges.lean) | Lemma 19: the window-charge sum |
-| [Shell/Fibers.lean](SingleExponentialLIP/Shell/Fibers.lean) | Step 4 of `Shell_D`: labels, fibers, Corollary 2's inclusion |
-| [Shell/Base.lean](SingleExponentialLIP/Shell/Base.lean) | Step 1 of `Shell_D` and the centered recursion `R_D` |
-| [Shell/Assembly.lean](SingleExponentialLIP/Shell/Assembly.lean) | §5.2: `A_g(I)`, `A(I)` (Eq. (28)), Lemma 18's invariant (30), Corollary 2 |
-| [Lattice/RationalStructure.lean](SingleExponentialLIP/Lattice/RationalStructure.lean) | Discreteness, independent generators, ℚ- versus ℝ-dimension |
-| [Lattice/Relevant.lean](SingleExponentialLIP/Lattice/Relevant.lean) | Voronoi-relevant vectors and Theorem 2's reduction to points |
-| [Geometry/Gluing.lean](SingleExponentialLIP/Geometry/Gluing.lean) | Lemma 5: extension of Gram-preserving families and gluing of piece isometries |
-| [Shell/Branch.lean](SingleExponentialLIP/Shell/Branch.lean) | Step 2 of `Shell_D`: eligible pivots, rational stars, the intrinsic cut |
-| [Cost/CallTree.lean](SingleExponentialLIP/Cost/CallTree.lean) | Theorem 3: the potential argument bounding leaves and nodes of valid call trees |
-| [Cost/AssemblyCount.lean](SingleExponentialLIP/Cost/AssemblyCount.lean) | Lemma 18: Eq. (31) and the call count `2^{cw} M²` |
-| [Cost/PivotCount.lean](SingleExponentialLIP/Cost/PivotCount.lean) | Eq. (34): `k ⌊log₂ A⌋ ≤ 16 d` |
-| [Shell/Children.lean](SingleExponentialLIP/Shell/Children.lean) | Centered fibers and levels have smaller dimension (Proposition 2) |
-| [Shell/Greedy.lean](SingleExponentialLIP/Shell/Greedy.lean) | Step 5: the greedy chain of star spans, its stopping index and distinct pivots |
-| [Lattice/RationalForm.lean](SingleExponentialLIP/Lattice/RationalForm.lean) | Rational forms: projections, centers, discreteness, ranks |
-| [Cost/PotentialTree.lean](SingleExponentialLIP/Cost/PotentialTree.lean) | The potential call tree of Algorithm 1.1 and `Shell_D` |
-| [Cost/PotentialTreeFacts.lean](SingleExponentialLIP/Cost/PotentialTreeFacts.lean), [Cost/PotentialTreeValid.lean](SingleExponentialLIP/Cost/PotentialTreeValid.lean) | Validity of the potential call tree and its `2^{2^199 n}` node bound |
-| [Lattice/GramRealization.lean](SingleExponentialLIP/Lattice/GramRealization.lean) | Realizing rational Gram matrices in Euclidean space; the bridge to lattice transporters |
-| [Groups/AbelianSections.lean](SingleExponentialLIP/Groups/AbelianSections.lean) | Lemma 12, first part, with the Kovács–Praeger bound as a hypothesis |
-| [WordRAM/Bignum/Basic.lean](SingleExponentialLIP/WordRAM/Bignum/Basic.lean) | Canonical multi-word blocks (`Nat.digits` in base `2^{⌊w/2⌋}`), frame lemmas, conventions |
-| [WordRAM/Numbers.lean](SingleExponentialLIP/WordRAM/Numbers.lean) | Memory representation of integers, rationals, vectors and matrices |
-| [WordRAM/Bignum/](SingleExponentialLIP/WordRAM/Bignum/) `Compare`, `Add`, `Sub`, `Shift`, `Mul`, `DivMod`, `Gcd`, `Int`, `IntDiv` | Word-RAM routines with `ExecWithin` contracts and explicit instruction bounds |
-| [WordRAM/Bignum/Bits.lean](SingleExponentialLIP/WordRAM/Bignum/Bits.lean) | Reading and writing the binary encodings of numbers (input parsing, output printing) |
-| [Cost/PotentialTreeFuel.lean](SingleExponentialLIP/Cost/PotentialTreeFuel.lean) | Fuel sufficiency (depth `O(n)`) of the potential call tree |
-| [Algorithm/Ambient.lean](SingleExponentialLIP/Algorithm/Ambient.lean) | Rational coordinates, their realization, and exact orthogonal projections |
-| [Algorithm/](SingleExponentialLIP/Algorithm/) `Oracles`, `CitedOracles`, `Interfaces` | Cited algorithms as oracle structures (function and specification); interfaces for Corollary 1 and Lemma 16 |
-| [Algorithm/](SingleExponentialLIP/Algorithm/) `Lattices`, `Hermite`, `HNFFromSquare`, `GramRealize`, `ShortestShellF`, `ShellChainF`, `LatticeFilter`, `LatticeStepF` | Lattice side of the executable algorithm (Lemmas 1–3, Theorem 2, Algorithm 1.1's lattice level) |
-| [Algorithm/](SingleExponentialLIP/Algorithm/) `ShellData`, `Dichotomy`, `BranchF`, `GramGraph`, `BaseCosets`, `Step3F`, `GlueF` | Finite side (`Shell_D` Steps 1–3, Lemmas 4, 5, 7) |
-| [Algorithm/](SingleExponentialLIP/Algorithm/) `SLP`, `PermGroups`, `MatrixGroups`, `Cosets`, `TupleTransporter`, `Isotypic` | Group layer (straight-line programs, permutation groups, Lemma 8, compact cosets, Lemmas 11, 15, 17) |
-| [Groups/CentralSimpleIndex.lean](SingleExponentialLIP/Groups/CentralSimpleIndex.lean), [Groups/RadicalBase.lean](SingleExponentialLIP/Groups/RadicalBase.lean) | Lemma 12 (second part) and Lemma 9's existence argument |
-| [Cited/Structural.lean](SingleExponentialLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([HM16], [GK00], [Col07], [Rob24]) |
-| [Cost/Heights.lean](SingleExponentialLIP/Cost/Heights.lean) | Heights and Lemma 1's bounds |
-| [WordRAM/LinAlg/](SingleExponentialLIP/WordRAM/LinAlg/) `Bareiss`, `RatSolve`, `RatVec`, `Proj`; [WordRAM/Bignum/Rat.lean](SingleExponentialLIP/WordRAM/Bignum/Rat.lean); [WordRAM/IO.lean](SingleExponentialLIP/WordRAM/IO.lean) | Word-RAM rationals, linear algebra and input/output |
-| [Final.lean](SingleExponentialLIP/Final.lean), [FinalCompose.lean](SingleExponentialLIP/FinalCompose.lean), [FinalCompose2.lean](SingleExponentialLIP/FinalCompose2.lean) | `CitedResults`, the guarded oracles, the reduction of Theorem 1 to the remaining codes and their costs |
-| [Main.lean](SingleExponentialLIP/Main.lean) | **Theorem 1 on the word RAM from the cited results** |
-| [Audit.lean](SingleExponentialLIP/Audit.lean) | Recursive axiom audit |
+| [Foundations.lean](ShortestVectorLIP/Foundations.lean) | `Iso(G, G')`, `Aut(G)`, isometry sets as cosets, rank test |
+| [Statement.lean](ShortestVectorLIP/Statement.lean) | Encodings and the word-RAM statement of Theorem 1 |
+| [Geometry/PointIso.lean](ShortestVectorLIP/Geometry/PointIso.lean) | Transporters of finite sets; Gram-preserving bijections extend to isometries of spans |
+| [Geometry/Centering.lean](ShortestVectorLIP/Geometry/Centering.lean) | Centers `o_F`, centered sets, Lemma 4 |
+| [Geometry/Packing.lean](ShortestVectorLIP/Geometry/Packing.lean) | `#P ≤ 3^{dim}` for separated points; at most `2D` obtuse unit vectors |
+| [Geometry/SphericalCodes.lean](ShortestVectorLIP/Geometry/SphericalCodes.lean) | Tensor-power bound and the spherical-code estimate of Lemma 6 (constant 96) |
+| [Lattice/ShortestShell.lean](ShortestVectorLIP/Lattice/ShortestShell.lean) | `λ₁(K)`, `X(K)`, properties (5), Voronoi relevance of shortest vectors |
+| [Shell/Quantile.lean](ShortestVectorLIP/Shell/Quantile.lean) | Windows, quota `B`, quantile `s_h` of Eq. (6), Eqs. (8)–(9) |
+| [Shell/SubspaceDichotomy.lean](ShortestVectorLIP/Shell/SubspaceDichotomy.lean) | Lemma 7: the objective (10), its least maximizer and the dichotomy |
+| [Shell/Threshold.lean](ShortestVectorLIP/Shell/Threshold.lean) | Lemma 6 for configurations (5): star dimension, positivity, recentering, Eqs. (8)–(9) |
+| [Geometry/SubspaceIso.lean](ShortestVectorLIP/Geometry/SubspaceIso.lean) | Isometries between subspaces: composition, inverse, restriction, orthogonal sums |
+| [Lattice/Restriction.lean](ShortestVectorLIP/Lattice/Restriction.lean) | Lattice and point transporters; Lemma 3; rank identity of Proposition 1 |
+| [Groups/CyclotomicBounds.lean](ShortestVectorLIP/Groups/CyclotomicBounds.lean) | Totient bounds and finite unit groups of number fields (Lemmas 10, 12) |
+| [Groups/IntegralGroups.lean](ShortestVectorLIP/Groups/IntegralGroups.lean) | Lemma 8: Minkowski-type faithfulness, entry bound (20), finiteness of isometry groups |
+| [Groups/ScalarCommutators.lean](ShortestVectorLIP/Groups/ScalarCommutators.lean) | Lemma 13 and its necessary nontriviality hypothesis |
+| [Shell/ThresholdBound.lean](ShortestVectorLIP/Shell/ThresholdBound.lean) | Lemma 6, Eq. (7), and the reciprocal bound `1/s ≤ M_h` |
+| [Groups/Cosets.lean](ShortestVectorLIP/Groups/Cosets.lean) | Lemma 17 and subgroup-chain length bounds |
+| [Lattice/Projection.lean](ShortestVectorLIP/Lattice/Projection.lean) | Local finiteness of projected lattices |
+| [Shell/Cut.lean](ShortestVectorLIP/Shell/Cut.lean) | Step 3 of `Shell_D`, Eq. (13) |
+| [Shell/Stars.lean](ShortestVectorLIP/Shell/Stars.lean) | Step 5 of `Shell_D`, Eq. (19), and the level decomposition |
+| [Cost/WindowCharges.lean](ShortestVectorLIP/Cost/WindowCharges.lean) | Lemma 19: the window-charge sum |
+| [Shell/Fibers.lean](ShortestVectorLIP/Shell/Fibers.lean) | Step 4 of `Shell_D`: labels, fibers, Corollary 2's inclusion |
+| [Shell/Base.lean](ShortestVectorLIP/Shell/Base.lean) | Step 1 of `Shell_D` and the centered recursion `R_D` |
+| [Shell/Assembly.lean](ShortestVectorLIP/Shell/Assembly.lean) | §5.2: `A_g(I)`, `A(I)` (Eq. (28)), Lemma 18's invariant (30), Corollary 2 |
+| [Lattice/RationalStructure.lean](ShortestVectorLIP/Lattice/RationalStructure.lean) | Discreteness, independent generators, ℚ- versus ℝ-dimension |
+| [Lattice/Relevant.lean](ShortestVectorLIP/Lattice/Relevant.lean) | Voronoi-relevant vectors and Theorem 2's reduction to points |
+| [Geometry/Gluing.lean](ShortestVectorLIP/Geometry/Gluing.lean) | Lemma 5: extension of Gram-preserving families and gluing of piece isometries |
+| [Shell/Branch.lean](ShortestVectorLIP/Shell/Branch.lean) | Step 2 of `Shell_D`: eligible pivots, rational stars, the intrinsic cut |
+| [Cost/CallTree.lean](ShortestVectorLIP/Cost/CallTree.lean) | Theorem 3: the potential argument bounding leaves and nodes of valid call trees |
+| [Cost/AssemblyCount.lean](ShortestVectorLIP/Cost/AssemblyCount.lean) | Lemma 18: Eq. (31) and the call count `2^{cw} M²` |
+| [Cost/PivotCount.lean](ShortestVectorLIP/Cost/PivotCount.lean) | Eq. (34): `k ⌊log₂ A⌋ ≤ 16 d` |
+| [Shell/Children.lean](ShortestVectorLIP/Shell/Children.lean) | Centered fibers and levels have smaller dimension (Proposition 2) |
+| [Shell/Greedy.lean](ShortestVectorLIP/Shell/Greedy.lean) | Step 5: the greedy chain of star spans, its stopping index and distinct pivots |
+| [Lattice/RationalForm.lean](ShortestVectorLIP/Lattice/RationalForm.lean) | Rational forms: projections, centers, discreteness, ranks |
+| [Cost/PotentialTree.lean](ShortestVectorLIP/Cost/PotentialTree.lean) | The potential call tree of Algorithm 1.1 and `Shell_D` |
+| [Cost/PotentialTreeFacts.lean](ShortestVectorLIP/Cost/PotentialTreeFacts.lean), [Cost/PotentialTreeValid.lean](ShortestVectorLIP/Cost/PotentialTreeValid.lean) | Validity of the potential call tree and its `2^{2^199 n}` node bound |
+| [Lattice/GramRealization.lean](ShortestVectorLIP/Lattice/GramRealization.lean) | Realizing rational Gram matrices in Euclidean space; the bridge to lattice transporters |
+| [Groups/AbelianSections.lean](ShortestVectorLIP/Groups/AbelianSections.lean) | Lemma 12, first part, with the Kovács–Praeger bound as a hypothesis |
+| [WordRAM/Bignum/Basic.lean](ShortestVectorLIP/WordRAM/Bignum/Basic.lean) | Canonical multi-word blocks (`Nat.digits` in base `2^{⌊w/2⌋}`), frame lemmas, conventions |
+| [WordRAM/Numbers.lean](ShortestVectorLIP/WordRAM/Numbers.lean) | Memory representation of integers, rationals, vectors and matrices |
+| [WordRAM/Bignum/](ShortestVectorLIP/WordRAM/Bignum/) `Compare`, `Add`, `Sub`, `Shift`, `Mul`, `DivMod`, `Gcd`, `Int`, `IntDiv` | Word-RAM routines with `ExecWithin` contracts and explicit instruction bounds |
+| [WordRAM/Bignum/Bits.lean](ShortestVectorLIP/WordRAM/Bignum/Bits.lean) | Reading and writing the binary encodings of numbers (input parsing, output printing) |
+| [Cost/PotentialTreeFuel.lean](ShortestVectorLIP/Cost/PotentialTreeFuel.lean) | Fuel sufficiency (depth `O(n)`) of the potential call tree |
+| [Algorithm/Ambient.lean](ShortestVectorLIP/Algorithm/Ambient.lean) | Rational coordinates, their realization, and exact orthogonal projections |
+| [Algorithm/](ShortestVectorLIP/Algorithm/) `Oracles`, `CitedOracles`, `Interfaces` | Cited algorithms as oracle structures (function and specification); interfaces for Corollary 1 and Lemma 16 |
+| [Algorithm/](ShortestVectorLIP/Algorithm/) `Lattices`, `Hermite`, `HNFFromSquare`, `GramRealize`, `ShortestShellF`, `ShellChainF`, `LatticeFilter`, `LatticeStepF` | Lattice side of the executable algorithm (Lemmas 1–3, Theorem 2, Algorithm 1.1's lattice level) |
+| [Algorithm/](ShortestVectorLIP/Algorithm/) `ShellData`, `Dichotomy`, `BranchF`, `GramGraph`, `BaseCosets`, `Step3F`, `GlueF` | Finite side (`Shell_D` Steps 1–3, Lemmas 4, 5, 7) |
+| [Algorithm/](ShortestVectorLIP/Algorithm/) `SLP`, `PermGroups`, `MatrixGroups`, `Cosets`, `TupleTransporter`, `Isotypic` | Group layer (straight-line programs, permutation groups, Lemma 8, compact cosets, Lemmas 11, 15, 17) |
+| [Groups/CentralSimpleIndex.lean](ShortestVectorLIP/Groups/CentralSimpleIndex.lean), [Groups/RadicalBase.lean](ShortestVectorLIP/Groups/RadicalBase.lean) | Lemma 12 (second part) and Lemma 9's existence argument |
+| [Cited/Structural.lean](ShortestVectorLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([HM16], [GK00], [Col07], [Rob24]) |
+| [Cost/Heights.lean](ShortestVectorLIP/Cost/Heights.lean) | Heights and Lemma 1's bounds |
+| [WordRAM/LinAlg/](ShortestVectorLIP/WordRAM/LinAlg/) `Bareiss`, `RatSolve`, `RatVec`, `Proj`; [WordRAM/Bignum/Rat.lean](ShortestVectorLIP/WordRAM/Bignum/Rat.lean); [WordRAM/IO.lean](ShortestVectorLIP/WordRAM/IO.lean) | Word-RAM rationals, linear algebra and input/output |
+| [Final.lean](ShortestVectorLIP/Final.lean), [FinalCompose.lean](ShortestVectorLIP/FinalCompose.lean), [FinalCompose2.lean](ShortestVectorLIP/FinalCompose2.lean) | `CitedResults`, the guarded oracles, the reduction of Theorem 1 to the remaining codes and their costs |
+| [Main.lean](ShortestVectorLIP/Main.lean) | **Theorem 1 on the word RAM from the cited results** |
+| [ShortestVectorLIP.lean](ShortestVectorLIP.lean) | Root module: imports every module of the library |
+| [Audit.lean](ShortestVectorLIP/Audit.lean) | Recursive axiom audit (imports the root module) |
 
 ## Dependencies and Licensing
 

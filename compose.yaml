@@ -2,11 +2,11 @@ services:
   certificate:
     build:
       context: .
-    image: single-exponential-lip:local
+    image: shortest-vector-lip:local
     init: true
     volumes:
       - lake-cache:/workspace/.lake
 
 volumes:
   lake-cache:
-    name: single-exponential-lip_lake-cache-436-rc2
+    name: shortest-vector-lip_lake-cache-436-rc2
