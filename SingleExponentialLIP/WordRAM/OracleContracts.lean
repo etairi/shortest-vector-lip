@@ -48,13 +48,13 @@ output otherwise defines `O.run` everywhere.
 
 ## Representations
 
-Existing: `IntAt`, `MatAt` (`Numbers.lean`), `IntTableAt` (`LinAlg/Bareiss.lean`), `PermAt`,
-`PermListAt` (`Groups/Perm.lean`). New, each with a frame lemma `mono_mem`:
+Existing: `IntAt`, `MatAt` (`Numbers.lean`), `IntTableAt` and `IntMatTableAt` (an integer
+matrix as an `IntTableAt` table, shared with the I/O conventions of `WordRAM/IO.lean`;
+`LinAlg/Bareiss.lean`), `PermAt`, `PermListAt` (`Groups/Perm.lean`). New, each with a frame lemma
+`mono_mem`:
 
-* `IntMatTableAt`: an integer matrix as an `IntTableAt` table (the same predicate as
-  `IntMatrixAt` of `WordRAM/IO.lean`, which this module may not import); `IntVecListAt`: a list
-  of integer vectors as the table of its rows; `IntMatFamilyAt`: a header `p, m, n` and pointers
-  to `p` tables;
+* `IntVecListAt`: a list of integer vectors as the table of its rows (an `IntMatTableAt`);
+  `IntMatFamilyAt`: a header `p, m, n` and pointers to `p` tables;
 * `IntListAt`, `IntListListAt`: integer lists (coefficients, lowest degree first) and lists of
   them; `PermListListAt`: lists of lists of permutations; `DegPermListAt`: a degree `d` and a list
   of permutations of `Fin d`;
@@ -149,13 +149,6 @@ end
 
 /-! ### Representations -/
 
-/-- An integer matrix `M` at `p`: an integer table (`IntTableAt`) with the dimensions and the
-entries of `M`, all cells below `f`. This is the predicate `IntMatrixAt` of `WordRAM/IO.lean`. -/
-def IntMatTableAt (w : ℕ) (m : ℕ → ℕ) (p : ℕ) {k l : ℕ} (M : Matrix (Fin k) (Fin l) ℤ)
-    (f : ℕ) : Prop :=
-  ∃ T : Cslib.LinearAlgebra.IntTable, IntTableAt w m p T f ∧ T.numRows = k ∧ T.numCols = l ∧
-    ∀ (i : Fin k) (j : Fin l), T.entry i j = M i j
-
 /-- A list `V` of integer vectors of length `k` at `p`: the integer table (`IntMatTableAt`) whose
 rows are the vectors of `V`, in order. The table records `k` even for the empty list. -/
 def IntVecListAt (w : ℕ) (m : ℕ → ℕ) (p : ℕ) {k : ℕ} (V : List (Fin k → ℤ)) (f : ℕ) : Prop :=
@@ -230,18 +223,6 @@ inductive HFObjAt (w : ℕ) (m : ℕ → ℕ) {N : ℕ} : ℕ → Algorithm.HFOb
 section Frame
 
 variable {w : ℕ} {m m' : ℕ → ℕ} {f : ℕ}
-
-/-- **Frame.** An integer matrix below `f` stays valid when memory below `f` is unchanged. -/
-theorem IntMatTableAt.mono_mem {p k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ}
-    (h : IntMatTableAt w m p M f) (hm : ∀ a < f, m' a = m a) : IntMatTableAt w m' p M f := by
-  obtain ⟨T, hT, hk, hl, hM⟩ := h
-  exact ⟨T, hT.mono_mem hm, hk, hl, hM⟩
-
-/-- Raising the bound keeps an integer matrix valid. -/
-theorem IntMatTableAt.mono {p k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ} {f' : ℕ}
-    (h : IntMatTableAt w m p M f) (hf : f ≤ f') : IntMatTableAt w m p M f' := by
-  obtain ⟨T, hT, hk, hl, hM⟩ := h
-  exact ⟨T, hT.mono hf, hk, hl, hM⟩
 
 /-- **Frame.** A list of integer vectors below `f` stays valid when memory below `f` is
 unchanged. -/

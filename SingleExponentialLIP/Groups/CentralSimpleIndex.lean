@@ -124,7 +124,10 @@ All are in namespace `SingleExponentialLIP`.
 
 * [Voi21] J. Voight, *Quaternion Algebras*, Graduate Texts in Mathematics 288, Springer, 2021:
   Proposition 7.5.3 (p. 105), Main Theorem 7.7.1 (p. 108), Corollary 7.7.4 and Example 7.7.5
-  (p. 109).
+  (p. 109). Edition note: these page numbers are 1–2 higher than in the author's PDF v1.0.7u
+  (Proposition 7.5.3 on p. 104, Main Theorem 7.7.1 and Corollary 7.7.4 on p. 107, Example 7.7.5
+  on p. 108), presumably because they follow the 2021 Springer edition; the statement numbers
+  agree.
 * [Col07] M. J. Collins, *On Jordan's theorem for complex linear groups*, J. Group Theory 10
   (2007), 411–423.
 * [KP89] L. G. Kovács and C. E. Praeger, *Finite permutation groups with large abelian

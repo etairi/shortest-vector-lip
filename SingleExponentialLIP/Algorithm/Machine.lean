@@ -251,8 +251,8 @@ differ; otherwise issue the shell request `Shell_D(X, X')` on the shells with th
 minima and suspend. -/
 def latticeCoAdvance (D : ℕ) (acc : List (CosetF n n' × List (Vec n) × List (Vec n'))) :
     ℕ → List (Vec n) → List (Vec n') → Yield (LatticeCoState n n') n n'
-  | 0, _, _ => .done (latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n')))
-  | _ + 1, [], [] => .done (latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n')))
+  | 0, _, _ => .done (latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n')))
+  | _ + 1, [], [] => .done (latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n')))
   | _ + 1, [], _ :: _ => .done none
   | _ + 1, _ :: _, [] => .done none
   | k + 1, x :: xs, y :: ys =>

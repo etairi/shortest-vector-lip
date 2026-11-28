@@ -10,7 +10,7 @@ zero-rank coset `T_t = {id₀}`, it lifts the answer through the finished levels
 **Theorem 2** (Filtering by a lattice) applied to the orthogonal product of the shell coset `Cᵢ`
 and the answer of the deeper levels, with the relevant vectors of **Lemma 2** ([MV13]). At Level F
 these are `relevantOf`, `latticeFilterF`, `liftF` (`Algorithm/LatticeFilter.lean`) and
-`latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n'))` (`Algorithm/Machine.lean`). This
+`latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n'))` (`Algorithm/Machine.lean`). This
 file implements them on the word RAM (Level W), refining them exactly (the same outputs, for all
 inputs meeting the representation predicates), and packages the result as the parameter
 `LatticeCoW.UnwindCode R PF VO G G'` of the lattice-step transitions of
@@ -32,7 +32,7 @@ All run on the registers `Fin (zone K + 40)`; the called programs share the bank
   `sideH M L`); `sing1`/`singAt`: the singleton records `singletonRecords X`; `prod1`: the
   orthogonal product `C₁.prod C₂`; `pf1`: the point filter `PF.run G G' C X Y`; `with1`:
   `C.withRep r gs`.
-* `noneRec`, `someRec`, `zeroRec`: the answers `none`, `some C` and `some (zeroRankCosetF n n')`
+* `noneRec`, `someRec`, `zeroRec`: the answers `none`, `some C` and `some (zeroCosetF n n')`
   (`OptCosetAt`; the zero-rank coset from the dimensions `n`, `n'` read from `G`, `G'`).
 * `filt` (**Theorem 2**, `latticeFilterF`): the relevant vectors of both lattices, their singleton
   records, the point filter, and on success the coset with the filtered data.
@@ -52,7 +52,7 @@ All run on the registers `Fin (zone K + 40)`; the called programs share the bank
   `LatticeCoW.coRep G G'`; `latticeTransitionCode`, `coRepLatticeTransitionCode`: the lattice-step
   transitions `LatticeCoW.transitionCode` with this backward pass.
 * The bounds, each bounding both the instructions and the cells allocated, at the actual
-  arguments: `time K G G' w acc = loopTime K G G' w acc (some (zeroRankCosetF n n')) + 50`, where
+  arguments: `time K G G' w acc = loopTime K G G' w acc (some (zeroCosetF n n')) + 50`, where
   `loopTime` charges each level `e = (C₁, B, B')` its `levelCost` at the answer `r` reached before
   it: `10` on `none`, and on `some C` the product `ShellCoW.prodCost C₁ C` plus
   `filtCost (C₁.prod C) B B'` plus `20`, with `filtCost C B B' = relCost G B + relCost G' B' +
@@ -288,7 +288,7 @@ def loopTime (K : Codes PF VO) (G : Matrix (Fin n) (Fin n) ℚ) (G' : Matrix (Fi
 `acc`: the loop from the zero-rank answer, plus `50` for the setup and the zero-rank coset. -/
 def time (K : Codes PF VO) (G : Matrix (Fin n) (Fin n) ℚ) (G' : Matrix (Fin n') (Fin n') ℚ)
     (w : ℕ) (acc : List (CosetF n n' × List (Vec n) × List (Vec n'))) : ℕ :=
-  loopTime K G G' w acc (some (zeroRankCosetF n n')) + 50
+  loopTime K G G' w acc (some (zeroCosetF n n')) + 50
 
 end Costs
 
@@ -792,8 +792,8 @@ theorem someRec_exec {w z : ℕ} (x : Data (z + 40)) {F : ℕ} {C : CosetF n n'}
   wram_simp
   exact (hC.mono_mem hm).mono (by omega)
 
-/-- **The zero-rank coset** `zeroRankCosetF n n'` (rank `0`, no generators) as the answer
-`some (zeroRankCosetF n n')`, from the dimensions in `dn1`, `dn2`: at the frontier `F`, the coset
+/-- **The zero-rank coset** `zeroCosetF n n'` (rank `0`, no generators) as the answer
+`some (zeroCosetF n n')`, from the dimensions in `dn1`, `dn2`: at the frontier `F`, the coset
 `[0, F + 4, F + 6, F + 8]`, its two empty vector lists `[0, n]`, `[0, n']`, its empty generator
 list `[0]`, and the answer `[1, F]` at `F + 9`, whose address goes to `cur`; the frontier moves to
 `F + 11`. -/
@@ -810,9 +810,9 @@ def ZeroCells (m : ℕ → ℕ) (F n n' : ℕ) : Prop :=
     m (F + 5) = n ∧ m (F + 6) = 0 ∧ m (F + 7) = n' ∧ m (F + 8) = 0 ∧ m (F + 9) = 1 ∧
     m (F + 10) = F
 
-/-- The cells written by `zeroRec` hold the answer `some (zeroRankCosetF n n')` at `F + 9`. -/
+/-- The cells written by `zeroRec` hold the answer `some (zeroCosetF n n')` at `F + 9`. -/
 theorem optCosetAt_zeroCells {w : ℕ} {m : ℕ → ℕ} {F : ℕ} (h : ZeroCells m F n n') :
-    OptCosetAt w m (F + 9) (some (zeroRankCosetF n n')) (F + 11) := by
+    OptCosetAt w m (F + 9) (some (zeroCosetF n n')) (F + 11) := by
   obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10⟩ := h
   refine ⟨by omega, c9, ?_⟩
   rw [c10]
@@ -1273,7 +1273,7 @@ theorem loop_exec (K : Codes PF VO) {w : ℕ} (hw : 2 ≤ w) {G : Matrix (Fin n)
     rw [latticeCoUnwind_cons]
     exact hres
 
-/-- **The backward pass** (`latticeCoUnwind … (some (zeroRankCosetF n n'))`): the constants, the
+/-- **The backward pass** (`latticeCoUnwind … (some (zeroCosetF n n'))`): the constants, the
 addresses of `G`, `G'` (from the environment) and the dimensions `n`, `n'`, the zero-rank answer
 (`zeroRec`), the loop over the finished levels from `pa`, and the address of the answer in
 `res`. -/
@@ -1287,7 +1287,7 @@ contract `LatticeCoW.UnwindCode.exec`: for shared representations `R` meeting `S
 (the environment holds positive definite `G`, `G'`; optional cosets are answers), the finished
 levels `acc` at `pa` (`AccAt`) below the frontier `f`, the radix in `beta`, `w / 2` in `half`, and
 `f + time K G G' w acc` fitting a word, `program K` leaves the answer
-`latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n'))` at `res`, within
+`latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n'))` at `res`, within
 `time K G G' w acc` instructions; the frontier stays in `[f, f + time]`, memory below `f` is
 unchanged, and `env`, `beta`, `half` are preserved. -/
 theorem program_exec {R : CoRep n n'} {G : Matrix (Fin n) (Fin n) ℚ}
@@ -1298,9 +1298,9 @@ theorem program_exec {R : CoRep n n'} {G : Matrix (Fin n) (Fin n) ℚ}
     (hacc : LatticeCoW.AccAt w x.mem (x.regs pa) acc f) (hfit : Fits w (f + time K G G' w acc)) :
     CitedRun w (program K) x frontier [env, beta, half] f (time K G G' w acc)
       fun y => R.AnsAt.At w y.mem (y.regs res)
-        (latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n'))) (y.regs frontier) := by
+        (latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n'))) (y.regs frontier) := by
   obtain ⟨hpe, hMG, hMG', hG, hG'⟩ := hR.env henv
-  have hT : time K G G' w acc = loopTime K G G' w acc (some (zeroRankCosetF n n')) + 50 := rfl
+  have hT : time K G G' w acc = loopTime K G G' w acc (some (zeroCosetF n n')) + 50 := rfl
   have hfits : ∀ v, v ≤ f + time K G G' w acc → Fits w v := fun v hv => hfit.of_le hv
   obtain ⟨PE, hPE⟩ : ∃ p, x.regs env = p := ⟨_, rfl⟩
   rw [hPE] at hpe hMG hMG'
@@ -1328,7 +1328,7 @@ theorem program_exec {R : CoRep n n'} {G : Matrix (Fin n) (Fin n) ℚ}
   wram_call (zeroRec_exec x₁ a₈ a₀ a₁ a₂ (hfits _ (by rw [hT]; omega)))
     with y₁ ⟨hcur₁, hF₁, hcells, hm₁, hfr₁⟩
   rw [a₆, a₇] at hcells
-  have hz : OptCosetAt w y₁.mem (y₁.regs cur) (some (zeroRankCosetF n n')) (y₁.regs frontier) := by
+  have hz : OptCosetAt w y₁.mem (y₁.regs cur) (some (zeroCosetF n n')) (y₁.regs frontier) := by
     rw [hcur₁, hF₁]; exact optCosetAt_zeroCells hcells
   have k₁ : ∀ j : Fin (zone K + 40), zone K ≤ (j : ℕ) → (j : ℕ) < zone K + 24 →
       y₁.regs j = x₁.regs j := fun j h₀ h₁ =>
@@ -1343,7 +1343,7 @@ theorem program_exec {R : CoRep n n'} {G : Matrix (Fin n) (Fin n) ℚ}
     intro j hj; subst hx₂; wram_simp
   have b₁ : x₂.regs pp = x.regs pa := by
     subst hx₂; wram_simp; rw [k₁ pa (by simp) (by simp), e₁ pa (by simp) (by simp)]
-  wram_call (loop_exec K hw hG hG' acc x₂ (f := f + 11) (some (zeroRankCosetF n n'))
+  wram_call (loop_exec K hw hG hG' acc x₂ (f := f + 11) (some (zeroCosetF n n'))
     (by rw [e₂ beta (by simp), k₁ beta (by simp) (by simp), e₁ beta (by simp) (by simp)]
         exact hbeta)
     (by rw [e₂ half (by simp), k₁ half (by simp) (by simp), e₁ half (by simp) (by simp)]
@@ -1508,8 +1508,8 @@ theorem time_eq_sum (K : Codes PF VO) (w : ℕ)
     (acc : List (CosetF n n' × List (Vec n) × List (Vec n'))) :
     time K G G' w acc =
       (List.zipWith (levelCost K G G' w) acc
-        (answers PF VO G G' acc (some (zeroRankCosetF n n')))).sum + 2 * acc.length + 52 := by
-  have h := loopTime_eq_sum (G := G) (G' := G') K w acc (some (zeroRankCosetF n n'))
+        (answers PF VO G G' acc (some (zeroCosetF n n')))).sum + 2 * acc.length + 52 := by
+  have h := loopTime_eq_sum (G := G) (G' := G') K w acc (some (zeroCosetF n n'))
   unfold time
   omega
 

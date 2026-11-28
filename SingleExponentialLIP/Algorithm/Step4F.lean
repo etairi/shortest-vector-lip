@@ -53,7 +53,12 @@ rational forms `Q`, `Q'`; duplicate-free `X`, `X'`; `Xr`, `X'r` the realized con
   `step4LookupF_step4TableF` (the table returns `R_D(F_y, F'_{y'})`), `step4_rebase` (rebasing a
   coset realizing `Iso(X, X')` to `spanBasis H X` succeeds), and `step4InstF_piecesOK` with
   `step4FwdF_step4BwdF_of_labelCoset` (the pieces are nonempty and pairwise disjoint, the
-  hypothesis of the call count `asmTree_size_le`).
+  hypothesis of the call count `asmTree_size_le`); `step4BwdF_mem_of_labelCoset` (`γ⁻¹ Y' ⊆ Y`).
+* **At a nonempty label coset** (the core of the correctness proof):
+  `step4InstF_spec_of_labelCoset` (the instance has valid label data and realizes the instance of
+  Corollary 2, with no hypothesis on the small sides) and `step4WithF_assemblyF_spec` (Lemma 18 on
+  it returns `none` exactly when `Iso(X, X') = ∅`, and otherwise a valid coset realizing
+  `Iso(X, X')`).
 * **Correctness** (`step4WithF_spec`, `step4F_spec_of_intrinsic`, `step4F_spec_of_realCut`,
   `step4F_spec_of_branchF_eq_cut4`): with `L` correct on the label lattices and `S` correct at the
   executed fiber comparisons, Step 4 returns `none` exactly when `Iso(X, X') = ∅`, and otherwise a
@@ -655,6 +660,48 @@ theorem step4FwdF_step4BwdF_of_labelCoset (F : PointFilter) (H : HermiteOracle)
   rw [← hCR.2.1]
   exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy')))
 
+omit [DecidableEq E] in
+/-- On a label coset computed by `step4LabelCosetF` (with the lattice call correct on the label
+lattices), `γ⁻¹ y' ∈ Y` for every target label `y' ∈ Y'`: the representative `γ` carries the
+realized `Y` onto the realized `Y'`. -/
+theorem step4BwdF_mem_of_labelCoset (F : PointFilter) (H : HermiteOracle)
+    {L : List (Vec n) → List (Vec n') → Option (CosetF n n')}
+    (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ)) (hb' : ∀ i j, ⟪b' i, b' j⟫ = (G' i j : ℝ))
+    (hbli : LinearIndependent ℝ b) (hbli' : LinearIndependent ℝ b') {Y : List (Vec n)}
+    {Y' : List (Vec n')} (hL : LatticeCallSpec G G' b b' L (spanBasis H Y) (spanBasis H Y'))
+    {C : CosetF n n'} (hC : step4LabelCosetF F H L G G' Y Y' = some C) :
+    ∀ y' ∈ Y', step4BwdF C y' ∈ Y := by
+  classical
+  obtain ⟨hCv, hCR⟩ := (computesTransporter_step4LabelCosetF F H hb hb' hbli hbli' hL).2 C hC
+  have hV := hCR.1
+  have hV' := hCR.2.1
+  obtain ⟨a, ha⟩ := CosetF.exists_isoOf hb hb' hCv
+    (CosetF.isQIsometry_of_mem_group hCv (one_mem C.group))
+  have hγ : ∀ i, (a.congr hV.symm hV'.symm) (realize b (C.src i)) = realize b' (C.rep i) :=
+    fun i => by rw [SubIso.congr_apply, ha, CosetF.image_one]
+  have hsrc : ∀ i, realize b (C.src i) ∈ span ℝ (((Y.map (realize b)).toFinset : Finset E) :
+      Set E) := fun i => by rw [hV]; exact subset_span ⟨i, rfl⟩
+  -- the realization of the representative lies in `Iso(Y, Y')`
+  have hγT : (a.congr hV.symm hV'.symm) '' ((Y.map (realize b)).toFinset : Set E) =
+      ((Y'.map (realize b')).toFinset : Set E) :=
+    (hCR.2.2 (a.congr hV.symm hV'.symm)).2 ⟨1, one_mem _, fun i => by rw [hγ i, CosetF.image_one]⟩
+  intro y' hy'
+  have hy'r : realize b' y' ∈ ((Y'.map (realize b')).toFinset : Set E) :=
+    Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy'))
+  have hy'Q : y' ∈ span ℚ (Set.range C.rep) := by
+    refine mem_span_rat_of_realize_mem hbli' ?_
+    show realize b' y' ∈ span ℝ (Set.range fun i => realize b' (C.rep i))
+    rw [← hV']
+    exact subset_span hy'r
+  have hbwd := realize_step4BwdF hγ hsrc hy'Q
+  rw [← hγT] at hy'r
+  obtain ⟨z, hzY, hzγ⟩ := hy'r
+  rw [← hzγ, (a.congr hV.symm hV'.symm).symm_apply_apply (subset_span hzY)] at hbwd
+  obtain ⟨y, hy, hyz⟩ := List.mem_map.1 (List.mem_toFinset.1 (Finset.mem_coe.1 hzY))
+  rw [← hyz] at hbwd
+  rw [realize_injective hbli hbwd]
+  exact hy
+
 /-- **Lemma 18 for a coset, the witnesses** (Corollary 2). Let `C` realize `Iso(Y, Y')` on
 `⟨Y⟩ → ⟨Y'⟩` and let `γ` realize its representative. The label witnesses `γ⁻¹ Iso(Y, Y')` of
 Corollary 2 (`fiberWitnesses`) act on `⟨Y⟩` as the realized label group of the instance
@@ -736,6 +783,144 @@ theorem step4_rebase (H : HermiteOracle) (hb : ∀ i j, ⟪b i, b j⟫ = (G i j 
     (fun u hu => by rw [← hDT] at hu; exact hu)
   exact ⟨C, hC, hCv, hCb, CosetF.realizes_iff.2 ⟨hCs.symm, hCr.symm, by rw [hCreal]; exact hDT⟩⟩
 
+/-- **The instance of Lemma 18 at a nonempty label coset** (Corollary 2; the core of
+`step4WithF_spec`, without the hypotheses on the small sides). Let `b`, `b'` be independent
+families with Gram matrices `G`, `G'` in rational forms `Q`, `Q'`, and `X`, `X'` duplicate-free.
+If the lattice call is correct on the label lattices `ℤY`, `ℤY'` (`Y = π_E X`, `Y' = π_{E'} X'`)
+and the finite solver is correct at the executed fiber comparisons, then for a nonempty label coset
+`C_Y` the instance `step4InstF` has valid label data, and there is a realization `γ` of the
+representative of `C_Y` for which the instance realizes `fiberInstance E E' X X' γ` of Corollary 2
+and the label witnesses `γ⁻¹ Iso(Y, Y')` act on the labels as the realized label group of the
+instance (`step4InstF_labelsOK`, `step4InstF_matches`, `step4_assembled_fiberWitnesses_subset`). -/
+theorem step4InstF_spec_of_labelCoset (F : PointFilter) (H : HermiteOracle)
+    {S L : List (Vec n) → List (Vec n') → Option (CosetF n n')}
+    (hQ : IsRationalForm Q) (hQ' : IsRationalForm Q') (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ))
+    (hb' : ∀ i j, ⟪b' i, b' j⟫ = (G' i j : ℝ)) (hbQ : ∀ i, b i ∈ Q) (hbQ' : ∀ i, b' i ∈ Q')
+    (hbli : LinearIndependent ℝ b) (hbli' : LinearIndependent ℝ b') {X : List (Vec n)}
+    {X' : List (Vec n')} (hX : X.Nodup) (hX' : X'.Nodup) {Eb : List (Vec n)}
+    {Eb' : List (Vec n')}
+    (hL : LatticeCallSpec G G' b b' L (spanBasis H (labelsF G Eb X))
+      (spanBasis H (labelsF G' Eb' X')))
+    (hS : ∀ p ∈ step4CallsWithF F H L G G' X X' Eb Eb',
+      ComputesTransporter b b' G G'
+        ((step4SolverArgsWithF G G' X X' Eb Eb' p).1.map (realize b)).toFinset
+        ((step4SolverArgsWithF G G' X X' Eb Eb' p).2.map (realize b')).toFinset
+        (S (step4SolverArgsWithF G G' X X' Eb Eb' p).1
+          (step4SolverArgsWithF G G' X X' Eb Eb' p).2))
+    {C : CosetF n n'}
+    (hC : step4LabelCosetF F H L G G' (labelsF G Eb X) (labelsF G' Eb' X') = some C) :
+    (step4InstF S G G' X X' Eb Eb' C).LabelsOK G ∧
+      ∃ γ : SubIso (span ℝ (labels (span ℝ (realize b '' {x | x ∈ Eb}))
+          (X.map (realize b)).toFinset : Set E))
+        (span ℝ (labels (span ℝ (realize b' '' {x | x ∈ Eb'}))
+          (X'.map (realize b')).toFinset : Set E)),
+        (step4InstF S G G' X X' Eb Eb' C).Matches b b' G G'
+          (fiberInstance (span ℝ (realize b '' {x | x ∈ Eb}))
+            (span ℝ (realize b' '' {x | x ∈ Eb'})) (X.map (realize b)).toFinset
+            (X'.map (realize b')).toFinset γ) ∧
+        ∀ J : IndexedPoints E,
+          J.assembled (fiberWitnesses (span ℝ (realize b '' {x | x ∈ Eb}))
+              (span ℝ (realize b' '' {x | x ∈ Eb'})) (X.map (realize b)).toFinset
+              (X'.map (realize b')).toFinset γ) ⊆
+            J.assembled ((step4InstF S G G' X X' Eb Eb' C).labelCoset.realizedGroup b) := by
+  have hπ := realize_projF_eq_starProjection hQ hb hbQ Eb
+  have hπ' := realize_projF_eq_starProjection hQ' hb' hbQ' Eb'
+  have hYr := toFinset_map_labelsF hπ X
+  have hY'r := toFinset_map_labelsF hπ' X'
+  have hlab := computesTransporter_step4LabelCosetF F H hb hb' hbli hbli' hL
+  rw [hYr, hY'r] at hlab
+  obtain ⟨hCv, hCR⟩ := hlab.2 C hC
+  have hV := hCR.1
+  have hV' := hCR.2.1
+  obtain ⟨a, ha⟩ := CosetF.exists_isoOf hb hb' hCv
+    (CosetF.isQIsometry_of_mem_group hCv (one_mem C.group))
+  have hγ : ∀ i, (a.congr hV.symm hV'.symm) (realize b (C.src i)) = realize b' (C.rep i) :=
+    fun i => by rw [SubIso.congr_apply, ha, CosetF.image_one]
+  have hsrc : ∀ i, realize b (C.src i) ∈ span ℝ
+      (labels (span ℝ (realize b '' {x | x ∈ Eb})) (X.map (realize b)).toFinset : Set E) :=
+    fun i => by rw [hV]; exact subset_span ⟨i, rfl⟩
+  have hrep : ∀ i, realize b' (C.rep i) ∈ span ℝ
+      (labels (span ℝ (realize b' '' {x | x ∈ Eb'})) (X'.map (realize b')).toFinset : Set E) :=
+    fun i => by rw [hV']; exact subset_span ⟨i, rfl⟩
+  have hY' : ∀ y' ∈ labelsF G' Eb' X', y' ∈ span ℚ (Set.range C.rep) := by
+    intro y' hy'
+    refine mem_span_rat_of_realize_mem hbli' ?_
+    show realize b' y' ∈ span ℝ (Set.range fun i => realize b' (C.rep i))
+    rw [← hV', ← hY'r]
+    exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy')))
+  have hYsrc : ∀ y ∈ labelsF G Eb X, realize b y ∈ C.srcSpan b := by
+    intro y hy
+    show realize b y ∈ span ℝ (Set.range fun i => realize b (C.src i))
+    rw [← hV, ← hYr]
+    exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy)))
+  have hfib : ∀ y ∈ labelsF G Eb X, ∀ y' ∈ labelsF G' Eb' X',
+      ComputesTransporter b b' G G' ((fiberF G Eb X y).map (realize b)).toFinset
+        ((fiberF G' Eb' X' y').map (realize b')).toFinset
+        (rD S G G' (fiberF G Eb X y) (fiberF G' Eb' X' y')) := by
+    intro y hy y' hy'
+    refine computesTransporter_rD hQ hQ' hb hb' hbQ hbQ' hbli hbli'
+      (F := fiberF G Eb X y) (F' := fiberF G' Eb' X' y') (hX.filter _) (hX'.filter _)
+      fun hlen hform => ?_
+    have hp : (y, y') ∈ step4CallsWithF F H L G G' X X' Eb Eb' := by
+      rw [step4CallsWithF, ite_eq_left (by rw [hC]; rfl)]
+      refine List.mem_filter.2 ⟨List.mem_flatMap.2 ⟨y, hy, List.mem_map.2 ⟨y', hy', rfl⟩⟩, ?_⟩
+      simp only [Bool.and_eq_true, decide_eq_true_eq]
+      exact ⟨hlen, hform⟩
+    have h := hS _ hp
+    simp only [step4SolverArgsWithF] at h
+    exact h
+  exact ⟨step4InstF_labelsOK hbli S hCv hYsrc, a.congr hV.symm hV'.symm,
+    step4InstF_matches hbli hbli' S hπ hπ' _ hγ hsrc hrep hY' hfib,
+    fun J => step4_assembled_fiberWitnesses_subset hb S hCv hCR _ hγ J⟩
+
+/-- **Lemma 18 at a nonempty label coset** (Corollary 2 with Lemma 18; the core of
+`step4WithF_spec`). Under the hypotheses of `step4WithF_spec`, for a nonempty label coset `C_Y`,
+Lemma 18 (`assemblyF` with fuel `dim ⟨Y⟩`) on the instance `step4InstF` returns `none` exactly
+when `Iso(X, X') = ∅`, and otherwise a valid coset realizing `Iso(X, X')` on `⟨X⟩ → ⟨X'⟩`, by the
+sandwich `Iso(X, X') ⊆ A(I) ⊆ D(I) ⊆ Iso(X, X')` (`step4InstF_spec_of_labelCoset`,
+`pointTransporter_subset_assembled_fiberInstance`, `assemblyF_correct`). -/
+theorem step4WithF_assemblyF_spec (Bs : BalancedSplit) (F : PointFilter) (O : MembershipOracle)
+    (H : HermiteOracle) {S L : List (Vec n) → List (Vec n') → Option (CosetF n n')}
+    (hQ : IsRationalForm Q) (hQ' : IsRationalForm Q') (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ))
+    (hb' : ∀ i j, ⟪b' i, b' j⟫ = (G' i j : ℝ)) (hbQ : ∀ i, b i ∈ Q) (hbQ' : ∀ i, b' i ∈ Q')
+    (hbli : LinearIndependent ℝ b) (hbli' : LinearIndependent ℝ b') {X : List (Vec n)}
+    {X' : List (Vec n')} (hX : X.Nodup) (hX' : X'.Nodup) {Eb : List (Vec n)}
+    {Eb' : List (Vec n')}
+    (hEV : span ℝ (realize b '' {x | x ∈ Eb}) ≤ span ℝ ((X.map (realize b)).toFinset : Set E))
+    (hE'V : span ℝ (realize b' '' {x | x ∈ Eb'}) ≤
+      span ℝ ((X'.map (realize b')).toFinset : Set E))
+    (hint : ∀ u ∈ pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset,
+      (span ℝ (realize b '' {x | x ∈ Eb})).map u.toLinearMap =
+        span ℝ (realize b' '' {x | x ∈ Eb'}))
+    (hL : LatticeCallSpec G G' b b' L (spanBasis H (labelsF G Eb X))
+      (spanBasis H (labelsF G' Eb' X')))
+    (hS : ∀ p ∈ step4CallsWithF F H L G G' X X' Eb Eb',
+      ComputesTransporter b b' G G'
+        ((step4SolverArgsWithF G G' X X' Eb Eb' p).1.map (realize b)).toFinset
+        ((step4SolverArgsWithF G G' X X' Eb Eb' p).2.map (realize b')).toFinset
+        (S (step4SolverArgsWithF G G' X X' Eb Eb' p).1
+          (step4SolverArgsWithF G G' X X' Eb Eb' p).2))
+    {C : CosetF n n'}
+    (hC : step4LabelCosetF F H L G G' (labelsF G Eb X) (labelsF G' Eb' X') = some C) :
+    (assemblyF Bs F O H C.d G G' (step4InstF S G G' X X' Eb Eb' C) = none ↔
+        pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset = ∅) ∧
+      ∀ D, assemblyF Bs F O H C.d G G' (step4InstF S G G' X X' Eb Eb' C) = some D →
+        D.Valid G G' ∧ D.Realizes b b' (span ℝ ((X.map (realize b)).toFinset : Set E))
+          (span ℝ ((X'.map (realize b')).toFinset : Set E))
+          (pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset) := by
+  obtain ⟨hLab, γ, hM, hW⟩ :=
+    step4InstF_spec_of_labelCoset F H hQ hQ' hb hb' hbQ hbQ' hbli hbli' hX hX' hL hS hC
+  obtain ⟨hA1, hA2, hA3⟩ := assemblyF_correct Bs F O H hQ hb hbQ hb' hbli hbli' (le_refl C.d) hM
+    hLab
+  have hIso := (pointTransporter_subset_assembled_fiberInstance hEV hE'V hint γ).trans (hW _)
+  refine ⟨⟨fun hn => Set.subset_empty_iff.1 (hIso.trans (hA1 hn).le), hA2⟩, fun D hD => ?_⟩
+  obtain ⟨hDv, T, hT, hAT, hTP⟩ := hA3 D hD
+  have hTeq : T =
+      pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset :=
+    hTP.antisymm (hIso.trans hAT)
+  rw [hTeq] at hT
+  exact ⟨hDv, hT⟩
+
 /-- **Step 4 of `Shell_D`, correctness, for given small sides** (Corollary 2 with Lemma 18). Let
 `b`, `b'` be independent families with Gram matrices `G`, `G'` in rational forms `Q`, `Q'`,
 `X`, `X'` duplicate-free, and let `Eb`, `Eb'` be lists whose real spans `E ≤ ⟨X⟩`, `E' ≤ ⟨X'⟩`
@@ -776,79 +961,14 @@ theorem step4WithF_spec (Bs : BalancedSplit) (F : PointFilter) (O : MembershipOr
           C.Realizes b b' (span ℝ ((X.map (realize b)).toFinset : Set E))
             (span ℝ ((X'.map (realize b')).toFinset : Set E))
             (pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset) := by
-  have hπ := realize_projF_eq_starProjection hQ hb hbQ Eb
-  have hπ' := realize_projF_eq_starProjection hQ' hb' hbQ' Eb'
-  have hYr := toFinset_map_labelsF hπ X
-  have hY'r := toFinset_map_labelsF hπ' X'
   have hlab := computesTransporter_step4LabelCosetF F H hb hb' hbli hbli' hL
-  rw [hYr, hY'r] at hlab
+  rw [toFinset_map_labelsF (realize_projF_eq_starProjection hQ hb hbQ Eb) X,
+    toFinset_map_labelsF (realize_projF_eq_starProjection hQ' hb' hbQ' Eb') X'] at hlab
   -- the assembly at a nonempty label coset
-  have hmain : ∀ CY, step4LabelCosetF F H L G G' (labelsF G Eb X) (labelsF G' Eb' X') = some CY →
-      (assemblyF Bs F O H CY.d G G' (step4InstF S G G' X X' Eb Eb' CY) = none →
-        pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset = ∅) ∧
-      (pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset = ∅ →
-        assemblyF Bs F O H CY.d G G' (step4InstF S G G' X X' Eb Eb' CY) = none) ∧
-      ∀ D, assemblyF Bs F O H CY.d G G' (step4InstF S G G' X X' Eb Eb' CY) = some D →
-        D.Valid G G' ∧ D.Realizes b b' (span ℝ ((X.map (realize b)).toFinset : Set E))
-          (span ℝ ((X'.map (realize b')).toFinset : Set E))
-          (pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset) := by
-    intro CY hCY
-    obtain ⟨hCYv, hCYR⟩ := hlab.2 CY hCY
-    have hV := hCYR.1
-    have hV' := hCYR.2.1
-    obtain ⟨a, ha⟩ := CosetF.exists_isoOf hb hb' hCYv
-      (CosetF.isQIsometry_of_mem_group hCYv (one_mem CY.group))
-    have hγ : ∀ i, (a.congr hV.symm hV'.symm) (realize b (CY.src i)) = realize b' (CY.rep i) :=
-      fun i => by rw [SubIso.congr_apply, ha, CosetF.image_one]
-    have hsrc : ∀ i, realize b (CY.src i) ∈ span ℝ
-        (labels (span ℝ (realize b '' {x | x ∈ Eb})) (X.map (realize b)).toFinset : Set E) :=
-      fun i => by rw [hV]; exact subset_span ⟨i, rfl⟩
-    have hrep : ∀ i, realize b' (CY.rep i) ∈ span ℝ
-        (labels (span ℝ (realize b' '' {x | x ∈ Eb'})) (X'.map (realize b')).toFinset : Set E) :=
-      fun i => by rw [hV']; exact subset_span ⟨i, rfl⟩
-    have hY' : ∀ y' ∈ labelsF G' Eb' X', y' ∈ span ℚ (Set.range CY.rep) := by
-      intro y' hy'
-      refine mem_span_rat_of_realize_mem hbli' ?_
-      show realize b' y' ∈ span ℝ (Set.range fun i => realize b' (CY.rep i))
-      rw [← hV', ← hY'r]
-      exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy')))
-    have hYsrc : ∀ y ∈ labelsF G Eb X, realize b y ∈ CY.srcSpan b := by
-      intro y hy
-      show realize b y ∈ span ℝ (Set.range fun i => realize b (CY.src i))
-      rw [← hV, ← hYr]
-      exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy)))
-    have hfib : ∀ y ∈ labelsF G Eb X, ∀ y' ∈ labelsF G' Eb' X',
-        ComputesTransporter b b' G G' ((fiberF G Eb X y).map (realize b)).toFinset
-          ((fiberF G' Eb' X' y').map (realize b')).toFinset
-          (rD S G G' (fiberF G Eb X y) (fiberF G' Eb' X' y')) := by
-      intro y hy y' hy'
-      refine computesTransporter_rD hQ hQ' hb hb' hbQ hbQ' hbli hbli'
-        (F := fiberF G Eb X y) (F' := fiberF G' Eb' X' y') (hX.filter _) (hX'.filter _)
-        fun hlen hform => ?_
-      have hp : (y, y') ∈ step4CallsWithF F H L G G' X X' Eb Eb' := by
-        rw [step4CallsWithF, ite_eq_left (by rw [hCY]; rfl)]
-        refine List.mem_filter.2 ⟨List.mem_flatMap.2 ⟨y, hy, List.mem_map.2 ⟨y', hy', rfl⟩⟩, ?_⟩
-        simp only [Bool.and_eq_true, decide_eq_true_eq]
-        exact ⟨hlen, hform⟩
-      have h := hS _ hp
-      simp only [step4SolverArgsWithF] at h
-      exact h
-    have hLab := step4InstF_labelsOK hbli S (Eb' := Eb') (X' := X') hCYv hYsrc
-    have hM := step4InstF_matches hbli hbli' S hπ hπ' (a.congr hV.symm hV'.symm) hγ hsrc hrep
-      hY' hfib
-    obtain ⟨hA1, hA2, hA3⟩ := assemblyF_correct Bs F O H hQ hb hbQ hb' hbli hbli'
-      (le_refl CY.d) hM hLab
-    have hIso := (pointTransporter_subset_assembled_fiberInstance hEV hE'V hint
-        (a.congr hV.symm hV'.symm)).trans
-      (step4_assembled_fiberWitnesses_subset hb S (Eb := Eb) (Eb' := Eb') hCYv hCYR
-        (a.congr hV.symm hV'.symm) hγ _)
-    refine ⟨fun hn => Set.subset_empty_iff.1 (hIso.trans (hA1 hn).le), hA2, fun D hD => ?_⟩
-    obtain ⟨hDv, T, hT, hAT, hTP⟩ := hA3 D hD
-    have hTeq : T =
-        pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset :=
-      hTP.antisymm (hIso.trans hAT)
-    rw [hTeq] at hT
-    exact ⟨hDv, hT⟩
+  have hmain := fun {CY : CosetF n n'}
+      (hCY : step4LabelCosetF F H L G G' (labelsF G Eb X) (labelsF G' Eb' X') = some CY) =>
+    step4WithF_assemblyF_spec Bs F O H hQ hQ' hb hb' hbQ hbQ' hbli hbli' hX hX' hEV hE'V hint hL
+      hS hCY
   have hsome : ∀ C, step4WithF Bs F O H S L G G' X X' Eb Eb' = some C →
       C.Valid G G' ∧ List.ofFn C.src = spanBasis H X ∧
         C.Realizes b b' (span ℝ ((X.map (realize b)).toFinset : Set E))
@@ -857,7 +977,7 @@ theorem step4WithF_spec (Bs : BalancedSplit) (F : PointFilter) (O : MembershipOr
     intro C hC
     simp only [step4WithF, Option.bind_eq_some_iff] at hC
     obtain ⟨CY, hCY, D, hD, hDC⟩ := hC
-    obtain ⟨hDv, hDR⟩ := (hmain CY hCY).2.2 D hD
+    obtain ⟨hDv, hDR⟩ := (hmain hCY).2 D hD
     obtain ⟨C', hC', hC'v, hC'b, hC'R⟩ := step4_rebase H hb hb' hbli hDv hDR
     rw [hC'] at hDC
     cases hDC
@@ -866,9 +986,9 @@ theorem step4WithF_spec (Bs : BalancedSplit) (F : PointFilter) (O : MembershipOr
   · rcases hCY : step4LabelCosetF F H L G G' (labelsF G Eb X) (labelsF G' Eb' X') with _ | CY
     · exact pointTransporter_eq_empty_of_labels hEV hE'V hint (hlab.1.1 hCY)
     · rcases hD : assemblyF Bs F O H CY.d G G' (step4InstF S G G' X X' Eb Eb' CY) with _ | D
-      · exact (hmain CY hCY).1 hD
+      · exact (hmain hCY).1.1 hD
       · exfalso
-        obtain ⟨hDv, hDR⟩ := (hmain CY hCY).2.2 D hD
+        obtain ⟨hDv, hDR⟩ := (hmain hCY).2 D hD
         obtain ⟨C, hC, -⟩ := step4_rebase H hb hb' hbli hDv hDR
         have hval : step4WithF Bs F O H S L G G' X X' Eb Eb' = some C := by
           rw [step4WithF, hCY, Option.bind_some, hD, Option.bind_some, hC]
@@ -876,7 +996,7 @@ theorem step4WithF_spec (Bs : BalancedSplit) (F : PointFilter) (O : MembershipOr
         exact Option.some_ne_none C hnone
   · rcases hCY : step4LabelCosetF F H L G G' (labelsF G Eb X) (labelsF G' Eb' X') with _ | CY
     · rw [step4WithF, hCY, Option.bind_none]
-    · rw [step4WithF, hCY, Option.bind_some, (hmain CY hCY).2.1 hempty, Option.bind_none]
+    · rw [step4WithF, hCY, Option.bind_some, (hmain hCY).1.2 hempty, Option.bind_none]
 
 /-- **Step 4 of `Shell_D`, correctness, at an intrinsic cut** (Corollary 2). As
 `step4WithF_spec`, for the small sides `smallSideF` of independent cut bases `W`, `W'` whose real

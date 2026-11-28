@@ -332,7 +332,7 @@ theorem shellArgAt_of_reqAt_shell {w : ℕ} {m : ℕ → ℕ} {p f D : ℕ} {X :
 /-- **Word-RAM code for the backward pass** `latticeCoUnwind` (Algorithm 1.1, lines 15–19, the
 `liftF` combinations of Theorem 2, not yet available at Level W), as a parameter with a contract in
 the shape of `TransitionCode`: from a pointer `pa` to the finished levels `acc` (`AccAt`) it writes
-the answer `latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n'))` (in the answer
+the answer `latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n'))` (in the answer
 representation of `R`) and puts its address in `res`, within `time w acc` instructions; the
 environment pointer, `beta` and `half` are preserved. -/
 structure UnwindCode (R : CoRep n n') (PF : PointFilter) (VO : VoronoiOracle)
@@ -364,7 +364,7 @@ structure UnwindCode (R : CoRep n n') (PF : PointFilter) (VO : VoronoiOracle)
     Fits w (f + time w acc) →
     CitedRun w code x frontier [env, beta, half] f (time w acc)
       fun y => R.AnsAt.At w y.mem (y.regs res)
-        (latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n'))) (y.regs frontier)
+        (latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n'))) (y.regs frontier)
 
 /-! ### Registers
 
@@ -1323,7 +1323,7 @@ def unwindStep (CV : VoronoiCode VO) (CH : SquareHNFCode O) (U : UnwindCode R PF
 
 set_option maxHeartbeats 2000000 in
 /-- **The end of the chain on the word RAM**: `unwindStep` writes the outcome
-`done (latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n')))` for the finished levels `acc`
+`done (latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n')))` for the finished levels `acc`
 at `pacc`, within `U.time w acc + 20` instructions and `U.time w acc + 2` cells. -/
 theorem unwindStep_exec {R : CoRep n n'} (CV : VoronoiCode VO) (CH : SquareHNFCode O)
     (U : UnwindCode R PF VO G G') {w : ℕ} (hw : 2 ≤ w) (x : Data (zone CV CH U + 48)) {f : ℕ}
@@ -1333,7 +1333,7 @@ theorem unwindStep_exec {R : CoRep n n'} (CV : VoronoiCode VO) (CH : SquareHNFCo
     (hacc : AccAt w x.mem (x.regs pacc) acc f) (hfit : Fits w (f + U.time w acc + 2)) :
     ∃ y, ExecWithin w (unwindStep CV CH U) x y (U.time w acc + 20) ∧
       YieldAt R S w y.mem (y.regs res)
-        (.done (latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n')))) (y.regs frontier) ∧
+        (.done (latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n')))) (y.regs frontier) ∧
       f ≤ y.regs frontier ∧ y.regs frontier ≤ f + U.time w acc + 2 ∧
       (∀ a < f, y.mem a = x.mem a) ∧ y.regs env = x.regs env ∧ y.regs beta = x.regs beta ∧
       y.regs half = x.regs half := by
@@ -1380,7 +1380,7 @@ theorem unwindStep_exec {R : CoRep n n'} (CV : VoronoiCode VO) (CH : SquareHNFCo
   obtain ⟨A, hA⟩ : ∃ p, y₁.regs (gU CV CH U U.res) = p := ⟨_, rfl⟩
   obtain ⟨F₁, hF₁r⟩ : ∃ F, y₁.regs (gU CV CH U U.frontier) = F := ⟨_, rfl⟩
   have hans' : R.AnsAt.At w y₁.mem A
-      (latticeCoUnwind PF VO G G' acc (some (zeroRankCosetF n n'))) F₁ := by
+      (latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n'))) F₁ := by
     rw [← hA, ← hF₁r]; exact hans
   rw [hF₁r] at hF0 hF1
   have hfr₁ : ∀ q : Fin (zone CV CH U + 48), zone CV CH U ≤ (q : ℕ) → y₁.regs q = x.regs q :=

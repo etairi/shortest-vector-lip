@@ -1,4 +1,5 @@
 import SingleExponentialLIP.Algorithm.LatticeFilter
+import SingleExponentialLIP.Algorithm.BaseCosets
 
 /-!
 # Level F: the lattice call of Algorithm 1.1 (Proposition 1)
@@ -32,10 +33,10 @@ families `b`, `b'` with Gram matrices `G`, `G'`, linearly independent, lying in 
 
 ## Main definitions
 
-* `zeroRankCosetF n n'`: the compact coset of rank `0` (no basis, no generators), the unique map
-  `T_t = {id₀}` of the zero space.
+* `zeroCosetF n n'` (`Algorithm/BaseCosets.lean`): the compact coset of rank `0` (no basis, no
+  generators), the unique map `T_t = {id₀}` of the zero space (Algorithm 1.1, line 15).
 * `latticeChainF F H O S G G' D fuel B B'`: the chain recursion (lines 4–19) on bases `B`, `B'` of
-  `Kᵢ,₀`, `Kᵢ,₁`. With both bases empty or no fuel left it returns `zeroRankCosetF`; with exactly
+  `Kᵢ,₀`, `Kᵢ,₁`. With both bases empty or no fuel left it returns `zeroCosetF`; with exactly
   one empty it rejects; otherwise it tests `sigF` (line 7), calls `S D` on the shells `shellOf`
   with their squared minima `sqMinF` (line 9), rejects an empty call (line 11), recurses on the
   projected bases `quotientF` (line 13) and lifts with `liftF` (line 17: Lemma 3 by Theorem 2).
@@ -48,9 +49,9 @@ families `b`, `b'` with Gram matrices `G`, `G'`, linearly independent, lying in 
 
 ## Main results
 
-* **Zero rank**: `valid_zeroRankCosetF`, `latticeTransporter_bot` (`Iso(0, 0) = {id₀}`),
-  `realizes_zeroRankCosetF_of_eq_bot`, `optRealizes_zeroRankCosetF_bot`,
-  `optRealizes_zeroRankCosetF_nil` (the transporter for `B = B' = []`) and
+* **Zero rank**: `valid_zeroCosetF` (`Algorithm/BaseCosets.lean`), `latticeTransporter_bot`
+  (`Iso(0, 0) = {id₀}`), `realizes_zeroCosetF_of_eq_bot`, `optRealizes_zeroCosetF_bot`,
+  `optRealizes_zeroCosetF_nil` (the transporter for `B = B' = []`) and
   `exists_latticeTransporter_nil_eq_singleton`.
 * **Isometry invariants**: unequal ranks (`latticeTransporter_eq_empty_of_length_ne`), unequal
   signatures (`sigF_eq_of_mem_latticeTransporter`, `latticeTransporter_eq_empty_of_sigF_ne`) and
@@ -96,19 +97,6 @@ variable {n n' : ℕ}
 /-! ### The zero-rank coset -/
 
 section ZeroRank
-
-/-- **The zero-rank coset** `T_t = {id₀}` (Algorithm 1.1, line 15): the unique map of the zero
-space, as a compact coset of rank `d = 0` (no reference basis, no representative images, no
-generators). -/
-abbrev zeroRankCosetF (n n' : ℕ) : CosetF n n' :=
-  ⟨0, Fin.elim0, Fin.elim0, []⟩
-
-/-- The zero-rank coset is valid. -/
-theorem valid_zeroRankCosetF (G : Matrix (Fin n) (Fin n) ℚ) (G' : Matrix (Fin n') (Fin n') ℚ) :
-    (zeroRankCosetF n n').Valid G G' where
-  linearIndependent := linearIndependent_empty_type
-  form_rep i := i.elim0
-  isQIsometry _ hg := absurd hg List.not_mem_nil
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -171,39 +159,39 @@ theorem exists_latticeTransporter_nil_eq_singleton [FiniteDimensional ℝ E] (b 
       fun v _ => subIso_eq_of_eq_bot hV v u⟩⟩
 
 /-- **The zero-rank coset realizes the zero transporter**: for zero lattices `K`, `K'` (for
-instance `latticeOf b []` and `latticeOf b' []`), `zeroRankCosetF` realizes `Iso(K, K')`. -/
-theorem realizes_zeroRankCosetF_of_eq_bot {b : Fin n → E} {b' : Fin n' → E}
+instance `latticeOf b []` and `latticeOf b' []`), `zeroCosetF` realizes `Iso(K, K')`. -/
+theorem realizes_zeroCosetF_of_eq_bot {b : Fin n → E} {b' : Fin n' → E}
     {K K' : AddSubgroup E} (hK : K = ⊥) (hK' : K' = ⊥) :
-    (zeroRankCosetF n n').Realizes b b' (latticeSpan K) (latticeSpan K')
+    (zeroCosetF n n').Realizes b b' (latticeSpan K) (latticeSpan K')
       (latticeTransporter K K') := by
   refine ⟨?_, ?_, fun u => iff_of_true (mem_latticeTransporter_of_eq_bot hK hK' u)
     ⟨1, one_mem _, fun i => i.elim0⟩⟩
   · rw [latticeSpan_eq_bot_of_eq_bot hK, Set.range_eq_empty, span_empty]
   · rw [latticeSpan_eq_bot_of_eq_bot hK', Set.range_eq_empty, span_empty]
 
-/-- **The zero-rank coset as an optional coset**: `some zeroRankCosetF` realizes `Iso(K, K')` for
+/-- **The zero-rank coset as an optional coset**: `some zeroCosetF` realizes `Iso(K, K')` for
 zero lattices `K`, `K'`. -/
-theorem optRealizes_zeroRankCosetF_of_eq_bot (G : Matrix (Fin n) (Fin n) ℚ)
+theorem optRealizes_zeroCosetF_of_eq_bot (G : Matrix (Fin n) (Fin n) ℚ)
     (G' : Matrix (Fin n') (Fin n') ℚ) {b : Fin n → E} {b' : Fin n' → E} {K K' : AddSubgroup E}
     (hK : K = ⊥) (hK' : K' = ⊥) :
-    CosetF.OptRealizes G G' b b' (some (zeroRankCosetF n n')) (latticeTransporter K K') :=
-  ⟨valid_zeroRankCosetF G G', realizes_zeroRankCosetF_of_eq_bot hK hK'⟩
+    CosetF.OptRealizes G G' b b' (some (zeroCosetF n n')) (latticeTransporter K K') :=
+  ⟨valid_zeroCosetF, realizes_zeroCosetF_of_eq_bot hK hK'⟩
 
 /-- **The zero-rank coset realizes `Iso(0, 0)`** (`latticeTransporter ⊥ ⊥`, the unique map of the
 zero space). -/
-theorem optRealizes_zeroRankCosetF_bot (G : Matrix (Fin n) (Fin n) ℚ)
+theorem optRealizes_zeroCosetF_bot (G : Matrix (Fin n) (Fin n) ℚ)
     (G' : Matrix (Fin n') (Fin n') ℚ) (b : Fin n → E) (b' : Fin n' → E) :
-    CosetF.OptRealizes G G' b b' (some (zeroRankCosetF n n'))
+    CosetF.OptRealizes G G' b b' (some (zeroCosetF n n'))
       (latticeTransporter (⊥ : AddSubgroup E) ⊥) :=
-  optRealizes_zeroRankCosetF_of_eq_bot G G' rfl rfl
+  optRealizes_zeroCosetF_of_eq_bot G G' rfl rfl
 
-/-- **The lattice transporter for `B = B' = []`**: `some zeroRankCosetF` realizes
+/-- **The lattice transporter for `B = B' = []`**: `some zeroCosetF` realizes
 `Iso(latticeOf b [], latticeOf b' [])`. -/
-theorem optRealizes_zeroRankCosetF_nil (G : Matrix (Fin n) (Fin n) ℚ)
+theorem optRealizes_zeroCosetF_nil (G : Matrix (Fin n) (Fin n) ℚ)
     (G' : Matrix (Fin n') (Fin n') ℚ) (b : Fin n → E) (b' : Fin n' → E) :
-    CosetF.OptRealizes G G' b b' (some (zeroRankCosetF n n'))
+    CosetF.OptRealizes G G' b b' (some (zeroCosetF n n'))
       (latticeTransporter (latticeOf b []) (latticeOf b' [])) :=
-  optRealizes_zeroRankCosetF_of_eq_bot G G' (latticeOf_nil b) (latticeOf_nil b')
+  optRealizes_zeroCosetF_of_eq_bot G G' (latticeOf_nil b) (latticeOf_nil b')
 
 end ZeroRank
 
@@ -313,8 +301,8 @@ def latticeChainF (F : PointFilter) (H : HermiteOracle) (O : VoronoiOracle)
     (S : ℕ → List (Vec n) → ℚ → List (Vec n') → ℚ → Option (CosetF n n'))
     (G : Matrix (Fin n) (Fin n) ℚ) (G' : Matrix (Fin n') (Fin n') ℚ) (D : ℕ) :
     ℕ → List (Vec n) → List (Vec n') → Option (CosetF n n')
-  | 0, _, _ => some (zeroRankCosetF n n')
-  | _ + 1, [], [] => some (zeroRankCosetF n n')
+  | 0, _, _ => some (zeroCosetF n n')
+  | _ + 1, [], [] => some (zeroCosetF n n')
   | _ + 1, [], _ :: _ => none
   | _ + 1, _ :: _, [] => none
   | fuel + 1, x :: xs, y :: ys =>
@@ -407,13 +395,13 @@ variable (F : PointFilter) (H : HermiteOracle) (O : VoronoiOracle)
 /-- With no fuel left, the chain returns the zero-rank coset. -/
 @[simp]
 theorem latticeChainF_zero (B : List (Vec n)) (B' : List (Vec n')) :
-    latticeChainF F H O S G G' D 0 B B' = some (zeroRankCosetF n n') :=
+    latticeChainF F H O S G G' D 0 B B' = some (zeroCosetF n n') :=
   rfl
 
 /-- At the end of both chains (rank `0`), the chain returns the zero-rank coset. -/
 @[simp]
 theorem latticeChainF_succ_nil_nil (fuel : ℕ) :
-    latticeChainF F H O S G G' D (fuel + 1) [] [] = some (zeroRankCosetF n n') :=
+    latticeChainF F H O S G G' D (fuel + 1) [] [] = some (zeroCosetF n n') :=
   rfl
 
 /-- An empty source basis against a nonempty target basis: rejection. -/
@@ -738,11 +726,11 @@ theorem optRealizes_latticeChainF_of_calls (F : PointFilter) (H : HermiteOracle)
   | zero =>
     obtain rfl : B = [] := List.eq_nil_of_length_eq_zero (Nat.le_zero.1 hfuel)
     obtain rfl : B' = [] := List.eq_nil_of_length_eq_zero hlen.symm
-    exact optRealizes_zeroRankCosetF_nil G G' b b'
+    exact optRealizes_zeroCosetF_nil G G' b b'
   | succ fuel ih =>
     rcases eq_or_ne B [] with rfl | hBne
     · obtain rfl : B' = [] := List.eq_nil_of_length_eq_zero hlen.symm
-      exact optRealizes_zeroRankCosetF_nil G G' b b'
+      exact optRealizes_zeroCosetF_nil G G' b b'
     have hB'ne : B' ≠ [] := by
       rintro rfl
       exact hBne (List.eq_nil_of_length_eq_zero hlen)

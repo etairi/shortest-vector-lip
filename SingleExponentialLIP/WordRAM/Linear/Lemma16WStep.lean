@@ -24,8 +24,8 @@ here.
   restricted actions of `halvingStepD` and `homStepD` are the actions of the extended chains.
 * **`large_inv`**: in the large case of the dichotomy (`pickF … = .large i`), the generators of
   `P₀` (`(frontF M s₀ D).2.1.1`) preserve `T' = T ∩ E_i` (`eqsSub (D.eqs ++ rowsOf (sumMat …
-  [i]))`). This is the field `inv` of `HomCtx` built inside the proof of `halvingStepF_spec`
-  (`Algorithm/BalancedSplitF.lean`), whose argument is repeated here: `P₀` normalizes `N₁`, so it
+  [i]))`). This is the field `inv` of the context `HomCtx` of the large case
+  (`homCtx_of_pickF_eq_large`, `Algorithm/BalancedSplitF.lean`): `P₀` normalizes `N₁`, so it
   permutes the ambient `N₁`-isotypic summands and preserves the unique summand meeting `T` in
   dimension `> 2d/3`. It is the hypothesis of the orbit searches of `homStepD` (`StabConjW`).
 * `stabF_fst_le`: the stabilizer computed by `stabF` for the conjugation action lies in the group.
@@ -130,10 +130,10 @@ open Matrix Submodule Module Halving
 
 variable {w : ℕ}
 
-/-- **`P₀` preserves the large summand** (the field `inv` of `HomCtx` in the large case of the
-proof of `halvingStepF_spec`, for a state `⟨m, gens, sym, eqs⟩` satisfying (21)): if the dichotomy
-on the dimensions of the `N₁`-isotypic intersections returns a large summand `i`, the generators of
-`P₀` preserve `T ∩ E_i`. -/
+/-- **`P₀` preserves the large summand** (the field `inv` of `homCtx_of_pickF_eq_large`, for a
+state `⟨m, gens, sym, eqs⟩` satisfying (21)): if the dichotomy on the dimensions of the
+`N₁`-isotypic intersections returns a large summand `i`, the generators of `P₀` preserve
+`T ∩ E_i`. -/
 theorem large_inv_gen (M : MembershipOracle) (FO : FactorOracle) {Q : Isotypic.Mat w}
     (hQ : Q.PosDef) {m : ℕ} {gens : List (GL (Fin w) ℤ)} {sym : GL (Fin w) ℤ → Equiv.Perm (Fin m)}
     {eqs : List (Vec w)} (hst : StateInv Q ⟨m, gens, sym, eqs⟩) {i : ℕ}
@@ -146,124 +146,8 @@ theorem large_inv_gen (M : MembershipOracle) (FO : FactorOracle) {Q : Isotypic.M
       PreservesT (eqsSub (eqs ++ rowsOf (sumMat FO ((kerGensF M (stabF M (stabF M gens
         (finsetAct sym) (fun a b => decide (a = b)) (lowList m).toFinset).1 conjAct
         (agreeB (eqsBasis eqs)) ((kerGensF M gens sym).map rm)).1
-        (restrictSym (lowList m) (nodup_lowList m) sym)).map rm) [i]))) (rm g) := by
-  classical
-  set r₁ := stabF M gens (finsetAct sym) (fun a b => decide (a = b)) (lowList m).toFinset
-    with hr₁
-  set kg := kerGensF M gens sym with hkgdef
-  set r₂ := stabF M r₁.1 conjAct (agreeB (eqsBasis eqs)) (kg.map rm) with hr₂
-  set n₁ := kerGensF M r₂.1 (restrictSym (lowList m) (nodup_lowList m) sym) with hn₁def
-  have hTb : span ℚ {x | x ∈ eqsBasis eqs} = eqsSub eqs := span_eqsBasis eqs
-  have hinvΓ : ∀ g ∈ closureList gens, PreservesT (eqsSub eqs) (rm g) := invariant_closure hst.inv
-  have hlt : 2 * w < 3 * finrank ℚ (eqsSub eqs) := hst.lt
-  -- `P_s`: the setwise stabilizer of `Ω₁`
-  have hact₁ := actSpec_finset gens sym hst.mul
-  obtain ⟨hmem₁, -, -⟩ := stabF_isLeftTransversal M hQ hst.iso (x₀ := (lowList m).toFinset) hact₁
-  have hiso₁ := stabF_iso M hQ hst.iso (finsetAct sym) (fun a b => decide (a = b))
-    (lowList m).toFinset
-  have hPs : ∀ g, g ∈ closureList r₁.1 ↔
-      g ∈ closureList gens ∧ ∀ x, sym g x ∈ lowList m ↔ x ∈ lowList m := by
-    intro g
-    rw [hmem₁]
-    simp only [finsetAct]
-    rw [finset_image_eq_iff]
-    simp only [List.mem_toFinset]
-  have hPsΓ : closureList r₁.1 ≤ closureList gens := fun g hg => ((hPs g).1 hg).1
-  -- `ker σ`
-  have hkg := mem_closure_kerGensF M hQ hst.iso sym hst.mul
-  have hkgΓ : ∀ c ∈ kg, c ∈ closureList gens := fun c hc =>
-    ((hkg c).1 (Subgroup.subset_closure hc)).1
-  have hkginv : ∀ c ∈ kg, PreservesT (eqsSub eqs) (rm c) := fun c hc => hinvΓ c (hkgΓ c hc)
-  have hkgmats : ∀ X ∈ kg.map rm, PreservesT (eqsSub eqs) X := by
-    intro X hX
-    obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hX
-    exact hkginv c hc
-  -- `P₀ = P_s ∩ C(F)`
-  have hinv₁ : ∀ g ∈ r₁.1, PreservesT (eqsSub eqs) (rm g) := fun g hg =>
-    hinvΓ g (hPsΓ (Subgroup.subset_closure hg))
-  have hiso₂ := stabF_iso M hQ hiso₁ conjAct (agreeB (eqsBasis eqs)) (kg.map rm)
-  have hmem₂ := mem_conjStab_iff M hQ hiso₁ hTb hinv₁ hkgmats
-  have hP₀Ps : closureList r₂.1 ≤ closureList r₁.1 := fun g hg => ((hmem₂ g).1 hg).1
-  have hP₀Γ : closureList r₂.1 ≤ closureList gens := hP₀Ps.trans hPsΓ
-  -- `N₁ = ker(P₀ → Sym(Ω₁))`
-  have hlowP₀ : ∀ g ∈ closureList r₂.1, ∀ x, sym g x ∈ lowList m ↔ x ∈ lowList m :=
-    fun g hg => ((hPs g).1 (hP₀Ps hg)).2
-  have hmulP₀ : ∀ g ∈ closureList r₂.1, ∀ h ∈ closureList r₂.1,
-      restrictSym (lowList m) (nodup_lowList m) sym (g * h) =
-        restrictSym (lowList m) (nodup_lowList m) sym g *
-          restrictSym (lowList m) (nodup_lowList m) sym h := fun g hg h hh =>
-    restrictSym_mul _ (hst.mul g (hP₀Γ hg) h (hP₀Γ hh)) (hlowP₀ g hg) (hlowP₀ h hh)
-  have hn₁ := mem_closure_kerGensF M hQ hiso₂ (restrictSym (lowList m) (nodup_lowList m) sym)
-    hmulP₀
-  have hiso_n₁ := kerGensF_iso M hQ hiso₂ (restrictSym (lowList m) (nodup_lowList m) sym)
-  have hker₁ : ∀ g, g ∈ closureList n₁ ↔
-      g ∈ closureList r₂.1 ∧ ∀ x ∈ lowList m, sym g x = x := by
-    intro g
-    rw [hn₁]
-    constructor
-    · rintro ⟨hg, h1⟩
-      exact ⟨hg, (restrictSym_eq_one_iff _ (hlowP₀ g hg)).1 h1⟩
-    · rintro ⟨hg, h1⟩
-      exact ⟨hg, (restrictSym_eq_one_iff _ (hlowP₀ g hg)).2 h1⟩
-  have hn₁P₀ : ∀ n ∈ n₁, n ∈ closureList r₂.1 := fun n hn =>
-    ((hker₁ n).1 (Subgroup.subset_closure hn)).1
-  have hn₁inv : ∀ X ∈ n₁.map rm, PreservesT (eqsSub eqs) X := by
-    intro X hX
-    obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hX
-    exact hinvΓ n (hP₀Γ (hn₁P₀ n hn))
-  obtain ⟨-, e₁, he₁⟩ := semisimple_and_idemData FO hQ hiso_n₁
-  -- `P₀` normalizes `N₁`, hence permutes the ambient summands
-  have hnormal : ∀ g ∈ closureList r₂.1, ∀ n ∈ n₁, g * n * g⁻¹ ∈ closureList n₁ := by
-    intro g hg n hn
-    rw [hker₁]
-    have hnP₀ := hn₁P₀ n hn
-    refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hnP₀) (Subgroup.inv_mem _ hg), ?_⟩
-    exact fix_conj (fun a ha b hb => hst.mul a (hP₀Γ ha) b (hP₀Γ hb)) hg hnP₀
-      (hlowP₀ _ (Subgroup.inv_mem _ hg)) ((hker₁ n).1 (Subgroup.subset_closure hn)).2
-  have hfinU := finite_units_of hQ hiso_n₁
-  have hred₁ := @Isotypic.isReduced_center_genAlg _ (n₁.map rm) _ hfinU.1 hfinU.2
-  have hperm : ∀ g ∈ closureList r₂.1, ∃ π : Equiv.Perm (Fin (Isotypic.numSummands FO
-      (n₁.map rm))), ∀ i, (ES FO (n₁.map rm) i).map (rm g).mulVecLin =
-        ES FO (n₁.map rm) (π i) := fun g hg =>
-    Isotypic.exists_perm_isotypicSummand FO hred₁ (glUnits w g)
-      (conjBy_mem_genAlg_iff hQ hiso_n₁ (hnormal g hg) (hnormal g⁻¹ (Subgroup.inv_mem _ hg)))
-  have hTmap : ∀ g ∈ closureList r₂.1, (eqsSub eqs).map (rm g).mulVecLin = eqsSub eqs :=
-    fun g hg => map_eq_of_preservesT (hinvΓ g (hP₀Γ hg)) (hinvΓ _ (Subgroup.inv_mem _ (hP₀Γ hg)))
-  -- the dichotomy on the `N₁`-isotypic intersections
-  have hsum : ∑ j, finrank ℚ ↥(eqsSub eqs ⊓ ES FO (n₁.map rm) j) = finrank ℚ (eqsSub eqs) :=
-    (finrank_eq_sum_inf_ES he₁ hn₁inv).symm
-  obtain ⟨hlarge, -⟩ := pickF_spec (w := w)
-    (fun j => finrank ℚ ↥(eqsSub eqs ⊓ ES FO (n₁.map rm) j)) (by rw [hsum]; exact hlt)
-  rw [dimsF_eq] at heq
-  obtain ⟨hin, hid⟩ := hlarge i heq
-  have hT'eq := eqsSub_sumMat_singleton (FO := FO) (mats := n₁.map rm) eqs ⟨i, hin⟩
-  intro g hg' v hv
-  have hg : g ∈ closureList r₂.1 := Subgroup.subset_closure hg'
-  rw [show [i] = [(⟨i, hin⟩ : Fin _).val] from rfl, hT'eq] at hv ⊢
-  obtain ⟨π, hπ⟩ := hperm g hg
-  have hmap := map_inf_iSup_ES (hTmap g hg) hπ {⟨i, hin⟩}
-  simp only [Finset.image_singleton, Finset.mem_singleton, iSup_iSup_eq_left] at hmap
-  by_cases hπi : π ⟨i, hin⟩ = ⟨i, hin⟩
-  · rw [hπi] at hmap
-    rw [← hmap]
-    exact Submodule.mem_map_of_mem hv
-  · exfalso
-    have hd1 : finrank ℚ ↥(eqsSub eqs ⊓ ES FO (n₁.map rm) (π ⟨i, hin⟩)) =
-        finrank ℚ ↥(eqsSub eqs ⊓ ES FO (n₁.map rm) ⟨i, hin⟩) := by
-      rw [← hmap]
-      exact (Submodule.equivMapOfInjective _ (injective_rm_mulVecLin g) _).finrank_eq.symm
-    have hdisj : Disjoint (eqsSub eqs ⊓ ES FO (n₁.map rm) ⟨i, hin⟩)
-        (eqsSub eqs ⊓ ES FO (n₁.map rm) (π ⟨i, hin⟩)) :=
-      (iSupIndep_inf_ES (eqsSub eqs)).pairwiseDisjoint (Ne.symm hπi)
-    have h3 := Submodule.finrank_sup_add_finrank_inf_eq
-      (eqsSub eqs ⊓ ES FO (n₁.map rm) ⟨i, hin⟩) (eqsSub eqs ⊓ ES FO (n₁.map rm) (π ⟨i, hin⟩))
-    rw [hdisj.eq_bot, finrank_bot, add_zero] at h3
-    have h4 := Submodule.finrank_mono (sup_le (inf_le_left :
-      eqsSub eqs ⊓ ES FO (n₁.map rm) ⟨i, hin⟩ ≤ eqsSub eqs) (inf_le_left :
-      eqsSub eqs ⊓ ES FO (n₁.map rm) (π ⟨i, hin⟩) ≤ eqsSub eqs))
-    have hTw : finrank ℚ (eqsSub eqs) ≤ w := (Submodule.finrank_le _).trans (by simp)
-    have : 2 * w < 3 * finrank ℚ ↥(eqsSub eqs ⊓ ES FO (n₁.map rm) ⟨i, hin⟩) := hid
-    omega
+        (restrictSym (lowList m) (nodup_lowList m) sym)).map rm) [i]))) (rm g) :=
+  (homCtx_of_pickF_eq_large M FO hQ hst heq).inv
 
 end Large
 

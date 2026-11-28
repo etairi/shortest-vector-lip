@@ -1,5 +1,6 @@
 import SingleExponentialLIP.Algorithm.Interfaces
 import SingleExponentialLIP.Algorithm.BranchF
+import SingleExponentialLIP.Algorithm.LatticeFilter
 
 /-!
 # Level F: Step 3 of `Shell_D` (two lattice calls at an intrinsic cut, Eq. (13))
@@ -207,211 +208,18 @@ theorem step3F_eq_of_some {F : PointFilter} {H : HermiteOracle}
   rw [step3F, h₁, h₂]
   rfl
 
-/-! ### Singleton records -/
+/-! ### Realized point lists -/
 
-section Records
+section RealizedLists
 
-private theorem mk_mem_recs {L : List (Vec n)} {x : Vec n} :
-    ((0, [x]) : Record n) ∈ L.map (fun y => ((0 : ℕ), [y])) ↔ x ∈ L := by
-  constructor
-  · intro h
-    obtain ⟨y, hy, hyx⟩ := List.mem_map.1 h
-    have hyx' : y = x := by
-      injection hyx with _ h2
-      injection h2
-    exact hyx' ▸ hy
-  · intro hx
-    exact List.mem_map.2 ⟨x, hx, rfl⟩
+variable {E : Type*}
 
-private theorem toFinset_recs_eq_iff {L₁ L₂ : List (Vec n)} :
-    (L₁.map (fun y => ((0 : ℕ), [y]))).toFinset = (L₂.map (fun y => ((0 : ℕ), [y]))).toFinset ↔
-      {x | x ∈ L₁} = {x | x ∈ L₂} := by
-  rw [Finset.ext_iff, Set.ext_iff]
-  constructor
-  · intro h x
-    have h1 := h ((0, [x]) : Record n)
-    rw [List.mem_toFinset, List.mem_toFinset, mk_mem_recs, mk_mem_recs] at h1
-    exact h1
-  · intro h r
-    rw [List.mem_toFinset, List.mem_toFinset]
-    constructor
-    · intro hr
-      obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hr
-      exact mk_mem_recs.2 ((h x).1 hx)
-    · intro hr
-      obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hr
-      exact mk_mem_recs.2 ((h x).2 hx)
-
-private theorem mem_of_mem_recs {L : List (Vec n)} {S : Submodule ℚ (Vec n)}
-    (hL : ∀ x ∈ L, x ∈ S) : ∀ r ∈ L.map (fun y => ((0 : ℕ), [y])), ∀ x ∈ r.2, x ∈ S := by
-  intro r hr x hx
-  obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hr
-  have hxy : x = y := List.mem_singleton.1 hx
-  rw [hxy]
-  exact hL y hy
-
-private theorem mapRecordsF_recs {d : ℕ} (src : Fin d → Vec n) (m : Fin d → Vec n')
-    (f : Vec n → Vec n') {L : List (Vec n)} (hL : ∀ x ∈ L, linApplyF src m x = some (f x)) :
-    mapRecordsF src m (L.map fun y => ((0 : ℕ), [y])) =
-      some ((L.map f).map fun y => ((0 : ℕ), [y])) := by
-  induction L with
-  | nil => rfl
-  | cons x xs ih =>
-    have hx := hL x List.mem_cons_self
-    have hxs := ih fun y hy => hL y (List.mem_cons_of_mem x hy)
-    simp only [List.map_cons, mapRecordsF, List.mapM_cons, List.mapM_nil, hx, hxs]
-    rfl
-
-private theorem isSome_linApplyF_of_mem {d : ℕ} {src : Fin d → Vec n} (m : Fin d → Vec n')
-    {x : Vec n} (hx : x ∈ span ℚ (Set.range src)) : (linApplyF src m x).isSome := by
-  unfold linApplyF
-  rcases h : coordsIn src x with _ | c
-  · exact absurd ((mem_span_range_iff_exists_fun ℚ).1 hx) (coordsIn_eq_none_iff.1 h)
-  · rfl
-
-end Records
-
-/-! ### Realized records -/
-
-section RealizedRecords
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  {b : Fin n → E} {b' : Fin n' → E}
-
-omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
 private theorem coe_toFinset_map_realize [DecidableEq E] {m : ℕ} (f : Vec m → E)
     (L : List (Vec m)) : ((L.map f).toFinset : Set E) = f '' {x | x ∈ L} := by
   ext y
   simp
 
-private theorem realize_linApplyF_eq {V V' : Submodule ℝ E} (u : SubIso V V') {d : ℕ}
-    {src : Fin d → Vec n} {m : Fin d → Vec n'}
-    (hu : ∀ i, u (realize b (src i)) = realize b' (m i)) {x : Vec n} {y : Vec n'}
-    (h : linApplyF src m x = some y) : realize b' y = u (realize b x) := by
-  unfold linApplyF at h
-  obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.1 h
-  rw [← sum_smul_of_coordsIn_eq_some hc, realize_sum_smul, realize_sum_smul,
-    ← SubIso.coe_toLinearMap, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_smul, SubIso.coe_toLinearMap, hu]
-
-/-- A rational vector whose realization lies in the real span of realized `ℚ`-independent vectors
-lies in their rational span (for an independent realization `b`). -/
-private theorem mem_span_rat_of_realize_mem_span_real (hbli : LinearIndependent ℝ b) {d : ℕ}
-    {src : Fin d → Vec n} (hsrc : LinearIndependent ℚ src) {x : Vec n}
-    (hx : realize b x ∈ span ℝ (Set.range fun i => realize b (src i))) :
-    x ∈ span ℚ (Set.range src) := by
-  by_contra h
-  have hli := linearIndependent_realize_of_li hbli (hsrc.finCons h)
-  have heq : (fun k => realize b ((Fin.cons x src : Fin (d + 1) → Vec n) k)) =
-      Fin.cons (realize b x) fun i => realize b (src i) :=
-    Fin.comp_cons (realize b) x src
-  rw [heq] at hli
-  exact (linearIndependent_finCons.1 hli).2 hx
-
-/-- Singleton records match under `m` exactly when the isometry `u` with `u (src i) = m i`
-carries the realized source list onto the realized target list. -/
-private theorem recordsMatch_recs_iff [DecidableEq E] {V V' : Submodule ℝ E} (u : SubIso V V')
-    (hb'li : LinearIndependent ℝ b') {d : ℕ} {src : Fin d → Vec n} {m : Fin d → Vec n'}
-    (hu : ∀ i, u (realize b (src i)) = realize b' (m i)) {R : List (Vec n)}
-    {R' : List (Vec n')} (hR : ∀ x ∈ R, x ∈ span ℚ (Set.range src)) :
-    RecordsMatch src m (R.map fun y => ((0 : ℕ), [y])) (R'.map fun y => ((0 : ℕ), [y])) ↔
-      u.Carries ((R.map (realize b)).toFinset : Set E)
-        ((R'.map (realize b')).toFinset : Set E) := by
-  set f : Vec n → Vec n' := fun x => (linApplyF src m x).getD 0 with hf
-  have hfx : ∀ x ∈ R, linApplyF src m x = some (f x) := by
-    intro x hx
-    have hs := isSome_linApplyF_of_mem m (hR x hx)
-    simp only [hf]
-    rcases h : linApplyF src m x with _ | y
-    · rw [h] at hs
-      cases hs
-    · rfl
-  have hreal : ∀ x ∈ R, realize b' (f x) = u (realize b x) := fun x hx =>
-    realize_linApplyF_eq u hu (hfx x hx)
-  have himg : u '' (realize b '' {x | x ∈ R}) = realize b' '' {y | y ∈ R.map f} := by
-    rw [Set.image_image]
-    ext z
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨f x, List.mem_map_of_mem hx, hreal x hx⟩
-    · rintro ⟨y, hy, rfl⟩
-      obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hy
-      exact ⟨x, hx, (hreal x hx).symm⟩
-  unfold RecordsMatch SubIso.Carries
-  rw [mapRecordsF_recs src m f hfx, coe_toFinset_map_realize, coe_toFinset_map_realize, himg]
-  constructor
-  · rintro ⟨X', hX', hX'eq⟩
-    cases hX'
-    exact congrArg _ (toFinset_recs_eq_iff.1 hX'eq)
-  · intro h
-    exact ⟨_, rfl, toFinset_recs_eq_iff.2
-      ((Set.image_injective.2 (realize_injective hb'li)) h)⟩
-
-end RealizedRecords
-
-/-! ### Corollary 1, realized -/
-
-section PointFilterRealized
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  {b : Fin n → E} {b' : Fin n' → E} {G : Matrix (Fin n) (Fin n) ℚ}
-  {G' : Matrix (Fin n') (Fin n') ℚ} {C : CosetF n n'} {V V' : Submodule ℝ E}
-  {T : Set (SubIso V V')} {X : List (Record n)} {Y : List (Record n')} {P : SubIso V V' → Prop}
-
-/-- Corollary 1, realized, the empty case: if the record test is equivalent to `P u` for every
-isometry `u` with images `m`, the filter returns `none` exactly when no `u ∈ T` has `P u`. -/
-private theorem run_eq_none_iff_of_realizes' (F : PointFilter)
-    (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ)) (hb' : ∀ i j, ⟪b' i, b' j⟫ = (G' i j : ℝ))
-    (hbli : LinearIndependent ℝ b) (hC : C.Valid G G') (hT : C.Realizes b b' V V' T)
-    (hX : ∀ r ∈ X, ∀ x ∈ r.2, x ∈ span ℚ (Set.range C.src))
-    (hP : ∀ (u : SubIso V V') (m : Fin C.d → Vec n'),
-      (∀ i, u (realize b (C.src i)) = realize b' (m i)) → (RecordsMatch C.src m X Y ↔ P u)) :
-    F.run G G' C X Y = none ↔ ∀ u ∈ T, ¬P u := by
-  have hQ := CosetF.posDef_gram hb hbli hC.linearIndependent
-  rw [(F.spec G G' C X Y hC hQ hX).1]
-  obtain ⟨rfl, rfl, hT⟩ := hT
-  constructor
-  · intro h u hu hPu
-    obtain ⟨g, hg, hug⟩ := (hT u).1 hu
-    exact h _ ⟨g, hg, rfl⟩ ((hP u _ hug).2 hPu)
-  · rintro h m ⟨g, hg, rfl⟩ hm
-    obtain ⟨u, hu⟩ := CosetF.exists_isoOf hb hb' hC (CosetF.isQIsometry_of_mem_group hC hg)
-    exact h u ((hT u).2 ⟨g, hg, hu⟩) ((hP u _ hu).1 hm)
-
-omit [FiniteDimensional ℝ E] in
-/-- Corollary 1, realized, the filtered coset: a valid coset over the basis of `C` realizing
-`{u ∈ T | P u}`. -/
-private theorem realizes_of_run_eq_some' (F : PointFilter)
-    (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ)) (hbli : LinearIndependent ℝ b) (hC : C.Valid G G')
-    (hT : C.Realizes b b' V V' T) (hX : ∀ r ∈ X, ∀ x ∈ r.2, x ∈ span ℚ (Set.range C.src))
-    (hP : ∀ (u : SubIso V V') (m : Fin C.d → Vec n'),
-      (∀ i, u (realize b (C.src i)) = realize b' (m i)) → (RecordsMatch C.src m X Y ↔ P u))
-    {r : Fin C.d → Vec n'} {gs : List (GL (Fin C.d) ℤ)} (h : F.run G G' C X Y = some (r, gs)) :
-    (C.withRep r gs).Valid G G' ∧ (C.withRep r gs).Realizes b b' V V' {u | u ∈ T ∧ P u} := by
-  have hQ := CosetF.posDef_gram hb hbli hC.linearIndependent
-  obtain ⟨hvalid, hmaps⟩ := (F.spec G G' C X Y hC hQ hX).2 r gs h
-  obtain ⟨rfl, rfl, hT⟩ := hT
-  obtain ⟨g₀, -, hrg₀⟩ : r ∈ C.maps :=
-    ((hmaps r).1 ⟨1, one_mem _, (CosetF.image_one (C.withRep r gs)).symm⟩).1
-  refine ⟨hvalid, rfl, ?_, fun u => ?_⟩
-  · have h1 : (fun i => realize b' ((C.withRep r gs).rep i)) =
-        fun i => ∑ k, (g₀.1 k i : ℝ) • realize b' (C.rep k) := by
-      funext i
-      show realize b' (r i) = _
-      rw [hrg₀, CosetF.realize_image]
-    rw [h1, span_range_sum_gl]
-  · constructor
-    · rintro ⟨hu, hPu⟩
-      obtain ⟨g, hg, hug⟩ := (hT u).1 hu
-      obtain ⟨g', hg', hgg'⟩ := (hmaps (C.image g)).2 ⟨⟨g, hg, rfl⟩, (hP u _ hug).2 hPu⟩
-      exact ⟨g', hg', fun i => (hug i).trans (congrArg (realize b') (congrFun hgg' i))⟩
-    · rintro ⟨g', hg', hug'⟩
-      obtain ⟨⟨g, hg, hgm⟩, hm⟩ := (hmaps _).1 ⟨g', hg', rfl⟩
-      exact ⟨(hT u).2 ⟨g, hg, fun i => (hug' i).trans (congrArg (realize b') (congrFun hgm i))⟩,
-        (hP u _ hug').1 hm⟩
-
-end PointFilterRealized
+end RealizedLists
 
 /-! ### The product of the two lattice calls (Eq. (13)) -/
 
@@ -635,7 +443,7 @@ private theorem rebaseList_spec [DecidableEq E] (H : HermiteOracle)
   -- the change-of-basis matrices
   obtain ⟨P, hP⟩ : ∃ P : Matrix (Fin D.d) (Fin D.d) ℚ, colComb D.src P = src' := by
     have h : ∀ j, ∃ c : Fin D.d → ℚ, ∑ k, c k • D.src k = src' j := fun j =>
-      (mem_span_range_iff_exists_fun ℚ).1 (mem_span_rat_of_realize_mem_span_real hbli
+      (mem_span_range_iff_exists_fun ℚ).1 (mem_span_rat_of_realize_mem_span hbli
         hD.linearIndependent (by
           have h := (subset_span ⟨j, rfl⟩ :
             realize b (src' j) ∈ span ℝ (Set.range fun i => realize b (src' i)))
@@ -645,7 +453,7 @@ private theorem rebaseList_spec [DecidableEq E] (H : HermiteOracle)
     exact ⟨Matrix.of fun k j => c j k, funext fun j => hc j⟩
   obtain ⟨P', hP'⟩ : ∃ P' : Matrix (Fin D.d) (Fin D.d) ℚ, colComb src' P' = D.src := by
     have h : ∀ i, ∃ c : Fin D.d → ℚ, ∑ k, c k • src' k = D.src i := fun i =>
-      (mem_span_range_iff_exists_fun ℚ).1 (mem_span_rat_of_realize_mem_span_real hbli hsrc'li
+      (mem_span_range_iff_exists_fun ℚ).1 (mem_span_rat_of_realize_mem_span hbli hsrc'li
         (by rw [hspan']; exact subset_span ⟨i, rfl⟩))
     choose c hc using h
     exact ⟨Matrix.of fun k i => c i k, funext fun i => hc i⟩
@@ -828,7 +636,7 @@ theorem step3F_spec_of_cut (F : PointFilter) (H : HermiteOracle)
         span ℝ ((X.map (realize b)).toFinset : Set E) →
       ∀ r ∈ X.map (fun y => ((0 : ℕ), [y])), ∀ x ∈ r.2, x ∈ span ℚ (Set.range src) := by
     intro d src hsrc hspan
-    refine mem_of_mem_recs fun x hx => mem_span_rat_of_realize_mem_span_real hbli hsrc ?_
+    refine mem_of_mem_singletonRecords fun x hx => mem_span_rat_of_realize_mem_span hbli hsrc ?_
     rw [hspan]
     exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hx)))
   have hrec : ∀ {d : ℕ} {src : Fin d → Vec n}, LinearIndependent ℚ src →
@@ -841,10 +649,12 @@ theorem step3F_spec_of_cut (F : PointFilter) (H : HermiteOracle)
           u.Carries ((X.map (realize b)).toFinset : Set E)
             ((X'.map (realize b')).toFinset : Set E)) := by
     intro d src hsrc hspan u m hu
-    refine recordsMatch_recs_iff u hbli' hu fun x hx => ?_
-    refine mem_span_rat_of_realize_mem_span_real hbli hsrc ?_
-    rw [hspan]
-    exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hx)))
+    have h := recordsMatch_singletonRecords_iff u hbli' hu (R := X) (R' := X') fun x hx => by
+      refine mem_span_rat_of_realize_mem_span hbli hsrc ?_
+      rw [hspan]
+      exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hx)))
+    rw [← coe_toFinset_map_realize, ← coe_toFinset_map_realize] at h
+    exact h
   -- the case where both lattice calls succeed
   have hcalls : ∀ C₁ C₂, L (sectionBasis H G (spanBasis H X) W)
       (sectionBasis H G' (spanBasis H X') W') = some C₁ →
@@ -874,14 +684,14 @@ theorem step3F_spec_of_cut (F : PointFilter) (H : HermiteOracle)
         pointTransporter (X.map (realize b)).toFinset (X'.map (realize b')).toFinset :=
       Set.ext fun u => (hTP u).symm
     refine ⟨?_, fun r gs hp => ?_⟩
-    · rw [run_eq_none_iff_of_realizes' F hb hb' hbli hvP hRP hX hR, Set.eq_empty_iff_forall_notMem]
+    · rw [PointFilter.run_eq_none_iff_of_realizes F hb hb' hbli hvP hRP hX hR, Set.eq_empty_iff_forall_notMem]
       constructor
       · intro h u hu
         obtain ⟨hu₁, hu₂⟩ := (hTP u).1 hu
         exact h u hu₁ hu₂
       · intro h u hu hcar
         exact h u ((hTP u).2 ⟨hu, hcar⟩)
-    · obtain ⟨hvD, hRD⟩ := realizes_of_run_eq_some' F hb hbli hvP hRP hX hR hp
+    · obtain ⟨hvD, hRD⟩ := PointFilter.realizes_of_run_eq_some F hb hbli hvP hRP hX hR hp
       rw [hset] at hRD
       exact ⟨hvD, hRD⟩
   -- the value, when there is one

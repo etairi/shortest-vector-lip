@@ -1,5 +1,4 @@
 import SingleExponentialLIP.Algorithm.Oracles
-import Mathlib
 
 /-!
 # Level F: isotypic summands (Lemma 15)

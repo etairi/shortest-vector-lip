@@ -50,9 +50,11 @@ reads in an executed call, in terms of the uniform heights of `Cost/ShellStepBou
   `3 C₀.d ≤ D` by Eq. (18), at most `2 n²` generators, `htCoset ≤ answerHt`) and the label coset
   `C₀.withRep r gs` (valid, at most `2 n²` generators, `htCoset ≤ filterHt`; `htCoset_withRep_le`).
 * **`step4Asm_facts`** (Corollary 2 with Lemma 18, the core of `step4WithF_spec` at the executed
-  instance): `LabelsOK`, `PiecesOK`, `γ⁻¹ Y' ⊆ Y`, and every answer of Lemma 18 is valid, the zero
-  map or a merge over `spanBasis X` (`assemblyF_eq_some_src`, `mem_flatMap_fiberF_iff`), with
-  images in `ℤX'`; `step4Asm_out_le` (rank `≤ D`, at most `2 n²` generators, `htCoset ≤ asmHt`).
+  instance, through `step4InstF_spec_of_labelCoset` and `step4BwdF_mem_of_labelCoset` of
+  `Algorithm/Step4F.lean`): `LabelsOK`, `PiecesOK`, `γ⁻¹ Y' ⊆ Y`, and every answer of Lemma 18
+  is valid, the zero map or a merge over `spanBasis X` (`assemblyF_eq_some_src`,
+  `mem_flatMap_fiberF_iff`), with images in `ℤX'`; `step4Asm_out_le` (rank `≤ D`, at most `2 n²`
+  generators, `htCoset ≤ asmHt`).
 * `step4Pair_facts`, **`step4TabFacts_of_occurs`**: the instances that occur meet `Step4TabFacts`
   at the heights `shellHt`, `filterHt`, `pairHt`; `asmCoNodes_le_of_occurs` (Lemma 18's call count
   `asmCoNodes_le` at these instances: at most `2^{3(c+2) T.w} (blockA n)²` nodes, `3 T.w ≤ n`).
@@ -869,53 +871,11 @@ theorem step4Asm_facts (hG : G.PosDef) (hG' : G'.PosDef) {k' D : ℕ} {X : List 
         (fun x hx => hinv.form_eq x (List.mem_filter.1 hx).1)
         (fun x hx => hinv.form_eq' x (List.mem_filter.1 hx).1))
       (by omega) (by have := finiteFuelBound_lt (D := D) hlt; omega)
-  -- the label coset (`step4WithF_spec`)
-  have hπ := realize_projF_eq_starProjection hQ hb hbQ Eb
-  have hπ' := realize_projF_eq_starProjection hQ hb' hbQ' Eb'
-  have hYr := toFinset_map_labelsF hπ X
-  have hY'r := toFinset_map_labelsF hπ' X'
-  have hlab := computesTransporter_step4LabelCosetF PF HO hb hb' hbli hbli' hL
-  rw [hYr, hY'r] at hlab
+  -- the instance of Lemma 18 at the label coset (`step4InstF_spec_of_labelCoset`)
   have hCY : step4LabelCosetF PF HO (latticeOfAnswer f) G G' (labelsF G Eb X)
       (labelsF G' Eb' X') = some C := hC
-  obtain ⟨hCYv, hCYR⟩ := hlab.2 C hCY
-  have hV := hCYR.1
-  have hV' := hCYR.2.1
-  obtain ⟨a, ha⟩ := CosetF.exists_isoOf hb hb' hCYv
-    (CosetF.isQIsometry_of_mem_group hCYv (one_mem C.group))
-  have hγ : ∀ i, (a.congr hV.symm hV'.symm) (realize (srcVec G n') (C.src i)) =
-      realize (tgtVec n G') (C.rep i) :=
-    fun i => by rw [SubIso.congr_apply, ha, CosetF.image_one]
-  have hsrc : ∀ i, realize (srcVec G n') (C.src i) ∈ span ℝ
-      (labels (span ℝ (realize (srcVec G n') '' {x | x ∈ Eb}))
-        (X.map (realize (srcVec G n'))).toFinset : Set (EuclideanSpace ℝ (Fin (n + n')))) :=
-    fun i => by rw [hV]; exact subset_span ⟨i, rfl⟩
-  have hrep : ∀ i, realize (tgtVec n G') (C.rep i) ∈ span ℝ
-      (labels (span ℝ (realize (tgtVec n G') '' {x | x ∈ Eb'}))
-        (X'.map (realize (tgtVec n G'))).toFinset : Set (EuclideanSpace ℝ (Fin (n + n')))) :=
-    fun i => by rw [hV']; exact subset_span ⟨i, rfl⟩
-  have hY' : ∀ y' ∈ labelsF G' Eb' X', y' ∈ span ℚ (Set.range C.rep) := by
-    intro y' hy'
-    refine mem_span_rat_of_realize_mem hbli' ?_
-    show realize (tgtVec n G') y' ∈ span ℝ (Set.range fun i => realize (tgtVec n G') (C.rep i))
-    rw [← hV', ← hY'r]
-    exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy')))
-  have hYsrc : ∀ y ∈ labelsF G Eb X, realize (srcVec G n') y ∈ C.srcSpan (srcVec G n') := by
-    intro y hy
-    show realize (srcVec G n') y ∈ span ℝ (Set.range fun i => realize (srcVec G n') (C.src i))
-    rw [← hV, ← hYr]
-    exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy)))
-  have hfib : ∀ y ∈ labelsF G Eb X, ∀ y' ∈ labelsF G' Eb' X',
-      ComputesTransporter (srcVec G n') (tgtVec n G') G G'
-        ((fiberF G Eb X y).map (realize (srcVec G n'))).toFinset
-        ((fiberF G' Eb' X' y').map (realize (tgtVec n G'))).toFinset
-        (rD S G G' (fiberF G Eb X y) (fiberF G' Eb' X' y')) := fun y _ y' _ =>
-    computesTransporter_rD hQ hQ hb hb' hbQ hbQ' hbli hbli' (F := fiberF G Eb X y)
-      (F' := fiberF G' Eb' X' y') (hinv.nodup.filter _) (hinv.nodup'.filter _)
-      fun _ _ => hScorr (y, y')
-  have hLab := step4InstF_labelsOK hbli S (Eb' := Eb') (X' := X') hCYv hYsrc
-  have hM := step4InstF_matches hbli hbli' S hπ hπ' (a.congr hV.symm hV'.symm) hγ hsrc hrep hY'
-    hfib
+  obtain ⟨hLab, _, hM, -⟩ := step4InstF_spec_of_labelCoset PF HO hQ hQ hb hb' hbQ hbQ' hbli
+    hbli' hinv.nodup hinv.nodup' hL (S := S) (fun p _ => hScorr p) hCY
   obtain ⟨-, -, hA3⟩ := assemblyF_correct BS PF MO HO hQ hb hbQ hb' hbli hbli' (le_refl C.d) hM
     hLab
   have hfwd := step4FwdF_step4BwdF_of_labelCoset PF HO hb hb' hbli hbli' hL hCY
@@ -928,23 +888,7 @@ theorem step4Asm_facts (hG : G.PosDef) (hG' : G'.PosDef) {k' D : ℕ} {X : List 
     change z ∈ (labelsF G' Eb' X').map (step4BwdF C) at hz
     change z ∈ labelsF G Eb X
     obtain ⟨y', hy', rfl⟩ := List.mem_map.1 hz
-    have hγT := (hCYR.2.2 (a.congr hV.symm hV'.symm)).2
-      ⟨1, one_mem _, fun i => by rw [hγ i, CosetF.image_one]⟩
-    have hy'r : realize (tgtVec n G') y' ∈
-        ((labels (span ℝ (realize (tgtVec n G') '' {x | x ∈ Eb'}))
-          (X'.map (realize (tgtVec n G'))).toFinset : Finset _) : Set _) := by
-      rw [← hY'r]
-      exact Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy'))
-    have hγT' : (a.congr hV.symm hV'.symm) '' _ = _ := hγT
-    rw [← hγT'] at hy'r
-    obtain ⟨z, hzY, hzγ⟩ := hy'r
-    have hbwd := realize_step4BwdF hγ hsrc (hY' y' hy')
-    rw [← hzγ, (a.congr hV.symm hV'.symm).symm_apply_apply (subset_span hzY)] at hbwd
-    rw [← hYr] at hzY
-    obtain ⟨y, hy, hyz⟩ := List.mem_map.1 (List.mem_toFinset.1 (Finset.mem_coe.1 hzY))
-    rw [← hyz] at hbwd
-    rw [realize_injective hbli hbwd]
-    exact hy
+    exact step4BwdF_mem_of_labelCoset PF HO hb hb' hbli hbli' hL hCY y' hy'
   · -- the answer of Lemma 18
     rw [assemblyTabF_eq, hInst] at hA
     obtain ⟨hAv, T, hT, -, hTP⟩ := hA3 A hA

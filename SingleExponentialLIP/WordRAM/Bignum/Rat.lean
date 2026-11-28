@@ -60,8 +60,8 @@ digit counts of the numerators and the denominators. For `RatMake` they are
 `time n l = n (400 l + 500) + 100 l + 300` and `alloc n l = n (8 l + 16) + 4 l + 20` for
 `n = (log₂ |z| + 1) + (log₂ d + 1)` and `l = ℓ_z + ℓ_d`; for two rationals the arguments are
 `n = ratBits q₁ + ratBits q₂` and `l = ratDigits w q₁ + ratDigits w q₂`. The sizes of the
-intermediate numbers are bounded by `log_mul_le`, `log_add_le`, `digitLen_add_le` and
-`NatMul.digitLen_mul_le` (`sizes_add`, `sizes_mul`). The only width hypotheses are `2 ≤ w` and
+intermediate numbers are bounded by `log_mul_le`, `log_add_le`, `digitLen_add_le`
+(`Bignum/Shift.lean`) and `NatMul.digitLen_mul_le` (`sizes_add`, `sizes_mul`). The only width hypotheses are `2 ≤ w` and
 `Fits w (f + alloc …)` on the largest address.
 
 ## Main definitions
@@ -210,22 +210,6 @@ theorem log_add_le (A B : ℕ) : Nat.log 2 (A + B) + 1 ≤ Nat.log 2 A + 1 + (Na
   have := Nat.log_lt_of_lt_pow h.ne' (show A + B < 2 ^ (Nat.log 2 A + 1 + (Nat.log 2 B + 1)) by
     simp only [Nat.succ_eq_add_one] at hA' hB'
     omega)
-  omega
-
-/-- A sum has at most one digit more than the larger summand. -/
-theorem digitLen_add_le {w : ℕ} (hw : 2 ≤ w) (A B : ℕ) :
-    digitLen w (A + B) ≤ max (digitLen w A) (digitLen w B) + 1 := by
-  rw [digitLen_le_iff hw, pow_succ]
-  have hA := lt_radix_pow_digitLen hw A
-  have hB := lt_radix_pow_digitLen hw B
-  have h0 := one_lt_radix hw
-  have h1 : radix w ^ digitLen w A ≤ radix w ^ max (digitLen w A) (digitLen w B) :=
-    Nat.pow_le_pow_right (by omega) (le_max_left _ _)
-  have h2 : radix w ^ digitLen w B ≤ radix w ^ max (digitLen w A) (digitLen w B) :=
-    Nat.pow_le_pow_right (by omega) (le_max_right _ _)
-  have h3 : 2 * radix w ^ max (digitLen w A) (digitLen w B) ≤
-      radix w ^ max (digitLen w A) (digitLen w B) * radix w := by
-    rw [mul_comm]; exact Nat.mul_le_mul_left _ h0
   omega
 
 /-- **Sizes of `(a d ± c b) / (b d)`.** For `S ≤ A D + C B`, the bit lengths of `S` and `B D`

@@ -23,6 +23,9 @@ RAM with explicit instruction and memory bounds, and proves no numbered lemma of
 * `IntTableAt w m p T f`: the numbers of rows and columns at `p` and `p + 1`, and at
   `p + 2 + (i * numCols + j)` a pointer to the integer `T.entry i j` (`IntAt`); the table is
   rectangular (`T.WellFormed`).
+* `IntMatTableAt w m p M f`: an integer matrix `M` as an `IntTableAt` table with its dimensions
+  and entries (the representation of integer matrices in `WordRAM/OracleContracts.lean` and
+  `WordRAM/IO.lean`).
 * `BareissStateAt w m q st f`: the cells `q, …, q + 5` hold pointers to the table and to the pivot
   determinant, the number `k` of pivots, and pointers to word arrays of the `k` pivot rows, of
   the `k` pivot columns, and of one flag per row (`pivotFlags`, `1` exactly on pivot rows), so that
@@ -101,6 +104,15 @@ def IntTableAt (w : ℕ) (m : ℕ → ℕ) (p : ℕ) (T : IntTable) (f : ℕ) : 
   T.WellFormed ∧ p + 2 + T.numRows * T.numCols ≤ f ∧ m p = T.numRows ∧ m (p + 1) = T.numCols ∧
     ∀ i < T.numRows, ∀ j < T.numCols, IntAt w m (m (p + 2 + (i * T.numCols + j))) (T.entry i j) f
 
+/-- An integer matrix `M` at `p`: an integer table (`IntTableAt`) with the dimensions and the
+entries of `M`, all cells below `f`. It is the representation of integer matrices both in the
+oracle contracts (`WordRAM/OracleContracts.lean`) and in the input and output conventions
+(`WordRAM/IO.lean`). -/
+def IntMatTableAt (w : ℕ) (m : ℕ → ℕ) (p : ℕ) {k l : ℕ} (M : Matrix (Fin k) (Fin l) ℤ)
+    (f : ℕ) : Prop :=
+  ∃ T : IntTable, IntTableAt w m p T f ∧ T.numRows = k ∧ T.numCols = l ∧
+    ∀ (i : Fin k) (j : Fin l), T.entry i j = M i j
+
 /-- The pivot-row flags of a state: one cell per row of its table, `1` for a pivot row and `0`
 otherwise. -/
 def pivotFlags (st : BareissState) : List ℕ :=
@@ -160,6 +172,18 @@ theorem IntTableAt.mono_mem {p : ℕ} {T : IntTable} (h : IntTableAt w m p T f)
 theorem IntTableAt.mono {p : ℕ} {T : IntTable} {f' : ℕ} (h : IntTableAt w m p T f)
     (hf : f ≤ f') : IntTableAt w m p T f' :=
   ⟨h.1, h.2.1.trans hf, h.2.2.1, h.2.2.2.1, fun i hi j hj => (h.2.2.2.2 i hi j hj).mono hf⟩
+
+/-- **Frame.** An integer matrix below `f` stays valid when memory below `f` is unchanged. -/
+theorem IntMatTableAt.mono_mem {p k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ}
+    (h : IntMatTableAt w m p M f) (hm : ∀ a < f, m' a = m a) : IntMatTableAt w m' p M f := by
+  obtain ⟨T, hT, hk, hl, hM⟩ := h
+  exact ⟨T, hT.mono_mem hm, hk, hl, hM⟩
+
+/-- Raising the bound keeps an integer matrix valid. -/
+theorem IntMatTableAt.mono {p k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ} {f' : ℕ}
+    (h : IntMatTableAt w m p M f) (hf : f ≤ f') : IntMatTableAt w m p M f' := by
+  obtain ⟨T, hT, hk, hl, hM⟩ := h
+  exact ⟨T, hT.mono hf, hk, hl, hM⟩
 
 /-- **Frame.** A state below `f` stays valid when memory below `f` is unchanged. -/
 theorem BareissStateAt.mono_mem {q : ℕ} {st : BareissState} (h : BareissStateAt w m q st f)
@@ -314,20 +338,6 @@ theorem log_le_of_le_two_mul_sq {S z : ℕ} (hz : z ≤ 2 * (S * S)) :
       rw [pow_succ, two_mul, pow_add]; omega
     have := Nat.log_lt_of_lt_pow hz0.ne' h
     omega
-
-/-- A sum has at most one more digit than the larger summand. -/
-private theorem digitLen_add_le {w : ℕ} (hw : 2 ≤ w) (A B : ℕ) :
-    digitLen w (A + B) ≤ max (digitLen w A) (digitLen w B) + 1 := by
-  rw [digitLen_le_iff hw]
-  have hA := lt_radix_pow_digitLen hw A
-  have hB := lt_radix_pow_digitLen hw B
-  have hβ := one_lt_radix hw
-  have h₁ : radix w ^ digitLen w A ≤ radix w ^ max (digitLen w A) (digitLen w B) :=
-    Nat.pow_le_pow_right (by omega) (le_max_left _ _)
-  have h₂ : radix w ^ digitLen w B ≤ radix w ^ max (digitLen w A) (digitLen w B) :=
-    Nat.pow_le_pow_right (by omega) (le_max_right _ _)
-  rw [pow_succ]
-  nlinarith
 
 /-- **Digit counts in one entry of a step.** For `|a|, |b|, |c|, |d| ≤ S` and the digit count
 `L` of `S`, the products `a b` and `c d` have at most `2 L` digits and the numerator `a b - c d`

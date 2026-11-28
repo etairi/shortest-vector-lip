@@ -1,6 +1,7 @@
 import SingleExponentialLIP.Cost.Step4Bounds
 import SingleExponentialLIP.Cost.ShellStepBounds2
 import SingleExponentialLIP.WordRAM.Machine.Step4Co5
+import SingleExponentialLIP.WordRAM.CostMono3.Step4
 
 /-!
 # Uniform bounds for the transitions of Step 4 (Lemma 18, Corollary 2, Theorem 3)
@@ -64,67 +65,6 @@ open SingleExponentialLIP.ShellStepBounds (shellHt filterHt answerHt)
 open SingleExponentialLIP.WordRAM.ShellStepBounds (spanTimeBound spanAllocBound spanCost_le_bound
   projCost_le ShellPointFilterTimeLe SubTimeLe)
 
-/-! ### Monotonicity of the cost functions local to Step 4 -/
-
-private theorem projFList_time_mono {a a₂ k k₂ r r₂ β β₂ ℓ ℓ₂ : ℕ} (ha : a ≤ a₂) (hk : k ≤ k₂)
-    (hr : r ≤ r₂) (hβ : β ≤ β₂) (hℓ : ℓ ≤ ℓ₂) :
-    Step4CoW.ProjFListW.time a k r β ℓ ≤ Step4CoW.ProjFListW.time a₂ k₂ r₂ β₂ ℓ₂ := by
-  unfold Step4CoW.ProjFListW.time
-  gcongr
-
-private theorem projFList_alloc_mono {a a₂ k k₂ r r₂ β β₂ ℓ ℓ₂ : ℕ} (ha : a ≤ a₂) (hk : k ≤ k₂)
-    (hr : r ≤ r₂) (hβ : β ≤ β₂) (hℓ : ℓ ≤ ℓ₂) :
-    Step4CoW.ProjFListW.alloc a k r β ℓ ≤ Step4CoW.ProjFListW.alloc a₂ k₂ r₂ β₂ ℓ₂ := by
-  unfold Step4CoW.ProjFListW.alloc
-  gcongr
-
-private theorem keyFilter_time_mono {a a₂ k k₂ ℓ ℓ₂ : ℕ} (ha : a ≤ a₂) (hk : k ≤ k₂)
-    (hℓ : ℓ ≤ ℓ₂) : Step4CoW.KeyFilterW.time a k ℓ ≤ Step4CoW.KeyFilterW.time a₂ k₂ ℓ₂ := by
-  unfold Step4CoW.KeyFilterW.time Step4CoW.KeyFilterW.bodyTime
-  gcongr
-
-private theorem keyFilter_alloc_mono {k k₂ ℓ ℓ₂ : ℕ} (hk : k ≤ k₂) (hℓ : ℓ ≤ ℓ₂) :
-    Step4CoW.KeyFilterW.alloc k ℓ ≤ Step4CoW.KeyFilterW.alloc k₂ ℓ₂ := by
-  unfold Step4CoW.KeyFilterW.alloc
-  gcongr
-
-/-- `Step4CoW.SideW.time` is monotone. -/
-theorem sideW_time_mono {a a₂ k k₂ r r₂ β β₂ ℓ ℓ₂ ℓ' ℓ'₂ : ℕ} (ha : a ≤ a₂) (hk : k ≤ k₂)
-    (hr : r ≤ r₂) (hβ : β ≤ β₂) (hℓ : ℓ ≤ ℓ₂) (hℓ' : ℓ' ≤ ℓ'₂) :
-    Step4CoW.SideW.time a k r β ℓ ℓ' ≤ Step4CoW.SideW.time a₂ k₂ r₂ β₂ ℓ₂ ℓ'₂ := by
-  have h₁ := projFList_time_mono ha hk hr hβ hℓ
-  have h₂ := keyFilter_time_mono ha hk hℓ'
-  have h₃ := DichotomyW.ChainToArray.time_mono hk
-  unfold Step4CoW.SideW.time Step4CoW.SideW.bodyTime
-  have h₄ : k * (Step4CoW.KeyFilterW.time a k ℓ' + 40 + 2) ≤
-      k₂ * (Step4CoW.KeyFilterW.time a₂ k₂ ℓ'₂ + 40 + 2) :=
-    Nat.mul_le_mul hk (by omega)
-  omega
-
-/-- `Step4CoW.SideW.alloc` is monotone. -/
-theorem sideW_alloc_mono {a a₂ k k₂ r r₂ β β₂ ℓ ℓ₂ ℓ' ℓ'₂ : ℕ} (ha : a ≤ a₂) (hk : k ≤ k₂)
-    (hr : r ≤ r₂) (hβ : β ≤ β₂) (hℓ : ℓ ≤ ℓ₂) (hℓ' : ℓ' ≤ ℓ'₂) :
-    Step4CoW.SideW.alloc a k r β ℓ ℓ' ≤ Step4CoW.SideW.alloc a₂ k₂ r₂ β₂ ℓ₂ ℓ'₂ := by
-  have h₁ := projFList_alloc_mono ha hk hr hβ hℓ
-  have h₂ := keyFilter_alloc_mono hk hℓ'
-  have h₃ : k * (k + 8) ≤ k₂ * (k₂ + 8) := Nat.mul_le_mul hk (by omega)
-  unfold Step4CoW.SideW.alloc
-  omega
-
-/-- `Step4CoW.BwdW.time` is monotone. -/
-theorem bwdW_time_mono {a a₂ a' a'₂ d d₂ b b₂ β β₂ k k₂ : ℕ} (ha : a ≤ a₂) (ha' : a' ≤ a'₂)
-    (hd : d ≤ d₂) (hb : b ≤ b₂) (hβ : β ≤ β₂) (hk : k ≤ k₂) :
-    Step4CoW.BwdW.time a a' d b β k ≤ Step4CoW.BwdW.time a₂ a'₂ d₂ b₂ β₂ k₂ := by
-  unfold Step4CoW.BwdW.time Step4CoW.BwdW.stepTime
-  gcongr
-
-/-- `Step4CoW.BwdW.alloc` is monotone. -/
-theorem bwdW_alloc_mono {a a₂ a' a'₂ d d₂ b b₂ β β₂ k k₂ : ℕ} (ha : a ≤ a₂) (ha' : a' ≤ a'₂)
-    (hd : d ≤ d₂) (hb : b ≤ b₂) (hβ : β ≤ β₂) (hk : k ≤ k₂) :
-    Step4CoW.BwdW.alloc a a' d b β k ≤ Step4CoW.BwdW.alloc a₂ a'₂ d₂ b₂ β₂ k₂ := by
-  unfold Step4CoW.BwdW.alloc Step4CoW.BwdW.stepAlloc
-  gcongr
-
 variable {n n' : ℕ}
 
 /-! ### The start of Step 4 -/
@@ -148,9 +88,9 @@ theorem sideCost_le {m : ℕ} {M : Matrix (Fin m) (Fin m) ℚ} {Eb X : List (Vec
     refine htPts_le_iff.2 fun y hy k => ?_
     obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hy
     exact hP x hx k
-  have h₁ := sideW_time_mono (le_refl m) hA hr (Nat.mul_le_mul_left 2 hs)
+  have h₁ := Step4CoW.SideW.time_mono (le_refl m) hA hr (Nat.mul_le_mul_left 2 hs)
     (Nat.mul_le_mul_left 2 hs) (Nat.mul_le_mul_left 2 hp)
-  have h₂ := sideW_alloc_mono (le_refl m) hA hr (Nat.mul_le_mul_left 2 hs)
+  have h₂ := Step4CoW.SideW.alloc_mono (le_refl m) hA hr (Nat.mul_le_mul_left 2 hs)
     (Nat.mul_le_mul_left 2 hs) (Nat.mul_le_mul_left 2 hp)
   unfold Step4CoW.sideCost sideBound
   omega
@@ -338,8 +278,8 @@ theorem bwdCost_le {C : CosetF n n'} {L : List (Vec n')} {A H FH : ℕ} (hd : C.
   have hβ : Step4CoW.bwdβ C L ≤ max (2 * FH) (2 * relK n' n (FH + H)) :=
     max_le_max (Nat.mul_le_mul_left 2 hC)
       (Nat.mul_le_mul_left 2 (relK_mono (le_refl n') hd hb))
-  have h₁ := bwdW_time_mono (le_refl n) (le_refl n') hd hb hβ hA
-  have h₂ := bwdW_alloc_mono (le_refl n) (le_refl n') hd hb hβ hA
+  have h₁ := Step4CoW.BwdW.time_mono (le_refl n) (le_refl n') hd hb hβ hA
+  have h₂ := Step4CoW.BwdW.alloc_mono (le_refl n) (le_refl n') hd hb hβ hA
   unfold Step4CoW.bwdCost bwdBound
   omega
 

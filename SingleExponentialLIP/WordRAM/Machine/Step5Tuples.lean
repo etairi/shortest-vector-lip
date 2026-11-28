@@ -245,9 +245,9 @@ end Canon
 
 section Candidates
 
-/-- The eligible target pivots `Z'` of a frame. -/
-abbrev tgtF (G' : Matrix (Fin n') (Fin n') ℚ) (fr : Step5CoFrame n n') : List (Vec n') :=
-  eligibleF G' fr.X' fr.rho2' (thresholdF G' fr.X' fr.rho2')
+/- The eligible target pivots `Z'` of a frame: `Step5TriplesW.tgtF`, exported here as an alias,
+so that `Step5TuplesW.tgtF` and `Step5TriplesW.tgtF` are one constant (one atom for `omega`). -/
+export Step5TriplesW (tgtF)
 
 /-- The canonical indices of the eligible target pivots. -/
 abbrev clF (G' : Matrix (Fin n') (Fin n') ℚ) (fr : Step5CoFrame n n') : List ℕ :=

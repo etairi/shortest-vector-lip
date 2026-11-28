@@ -21,7 +21,8 @@ module derives `GlueHts` from the correctness of the pieces (Lemma 5, `glueF_spe
 ## Main results
 
 * `pieceOK_of_pointTransporter` (from `ComputesTransporter`), `PieceOK.image_mem_span` (the maps
-  send a reference basis in `ℤP` into `ℤP'`).
+  send a reference basis in `ℤP` into `ℤP'`), `PieceOK.glueHyp` (two correct pieces satisfy the
+  hypotheses `GlueHyp` of Lemma 5).
 * **`glueF_pieceOK`** (Lemma 5): a gluing of correct pieces is a correct piece for the concatenated
   points, with at most `⌊log₂ 3^{d²}⌋` generators; `ofFn_src_glueF_succ`, `glueF_src_mem`: its
   reference basis is the integral basis `spanBasis` of the concatenated points.
@@ -29,10 +30,11 @@ module derives `GlueHts` from the correctness of the pieces (Lemma 5, `glueF_spe
   output `(r, gs)` of the point filter (`PointFilter.spec`) on the external product `C₁ ⊕ C₂` with
   the cross records is valid, `r` is the image of an element of the product group, and every
   descended generator (`GlueW.Glue2W.descGens`, before the pruning `matPrune`) is an integral
-  isometry of the Gram matrix of `spanBasis (P₁ ++ P₂)` (`descGen_isQIsometry`). This re-derives,
-  from the public lemmas of `Algorithm/GlueF.lean`, the descent argument of its private `GlueHyp`
-  lemmas: the descended map agrees with the source automorphisms `h₁`, `h₂` on the two pieces, and
-  it is an isometry since both `(a₁, a₂)` and `(a₁ h₁, a₂ h₂)` preserve the cross products.
+  isometry of the Gram matrix of `spanBasis (P₁ ++ P₂)`. Its descent argument is that of
+  `Algorithm/GlueF.lean` (`GlueHyp.exists_rep`, `GlueHyp.exists_descIso`, `descGen_isQIsometry`, for
+  two correct pieces by `PieceOK.glueHyp`): the descended map agrees with the source automorphisms
+  `h₁`, `h₂` on the two pieces, and it is an isometry since both `(a₁, a₂)` and `(a₁ h₁, a₂ h₂)`
+  preserve the cross products.
 * Entry bounds: `ht_entry_le_of_isQIsometry` (Lemma 8's (20) with Cramer's rule for an integral
   isometry of a positive definite form, without a realization), `ht_image_apply_le`,
   `ht_gram_extProd_le`, `ht_rep_extProd_le`, `ht_gramOf_le`.
@@ -142,68 +144,27 @@ theorem PieceOK.image_mem_span (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ))
   exact answerHt_apply_mem_closure u hcar (hsrc i)
 
 omit [FiniteDimensional ℝ E] in
-/-- The points of a correct piece lie in the rational span of its reference basis. -/
-theorem PieceOK.mem_span_src (hbli : LinearIndependent ℝ b) {P : List (Vec n)}
-    {P' : List (Vec n')} {c : CosetF n n'} (h : PieceOK b b' G G' P P' c) :
-    ∀ x ∈ P, x ∈ span ℚ (Set.range c.src) := fun x hx =>
-  mem_span_rat_of_realize_mem hbli (by
-    rw [show span ℝ (Set.range fun i => realize b (c.src i)) = c.srcSpan b from rfl,
-      ← h.srcSpan_eq]
-    exact subset_span ⟨x, hx, rfl⟩)
-
-/-- The images of the points of a correct piece under an element of its group. -/
-theorem PieceOK.image_applyF (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ))
-    (hb' : ∀ i j, ⟪b' i, b' j⟫ = (G' i j : ℝ)) (hbli : LinearIndependent ℝ b)
-    (hbli' : LinearIndependent ℝ b') {P : List (Vec n)} {P' : List (Vec n')} {c : CosetF n n'}
-    (h : PieceOK b b' G G' P P' c) {g : GL (Fin c.d) ℤ} (hg : g ∈ c.group) :
-    c.applyF g '' {x | x ∈ P} = {x | x ∈ P'} := by
-  obtain ⟨u, hu, hcar⟩ := h.carries_of_mem_group hb hb' hg
-  exact image_applyF_eq_of_carries h.valid.linearIndependent hbli' hu (h.mem_span_src hbli) hcar
-
-/-- The record test of a gluing step: a pair `(g₁, g₂)` of the external product matches the cross
-records exactly when it preserves the cross products. -/
-theorem PieceOK.recordsMatch_iff (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ))
+/-- **Two correct pieces satisfy the hypotheses `GlueHyp` of Lemma 5** (`Algorithm/GlueF.lean`),
+for independent realizations `b`, `b'` of `G`, `G'`. -/
+theorem PieceOK.glueHyp (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ))
     (hb' : ∀ i j, ⟪b' i, b' j⟫ = (G' i j : ℝ)) (hbli : LinearIndependent ℝ b)
     (hbli' : LinearIndependent ℝ b') {P₁ P₂ : List (Vec n)} {P₁' P₂' : List (Vec n')}
-    {C₁ C₂ : CosetF n n'} (h₁ : PieceOK b b' G G' P₁ P₁' C₁) (h₂ : PieceOK b b' G G' P₂ P₂' C₂)
-    {g₁ : GL (Fin C₁.d) ℤ} {g₂ : GL (Fin C₂.d) ℤ} (hg₁ : g₁ ∈ C₁.group) (hg₂ : g₂ ∈ C₂.group) :
-    RecordsMatch (extProd C₁ C₂).src ((extProd C₁ C₂).image (blockGL g₁ g₂))
-        (pairRecords G (glueValues G G' P₁ P₂ P₁' P₂') P₁ P₂)
-        (pairRecords G' (glueValues G G' P₁ P₂ P₁' P₂') P₁' P₂') ↔
-      GlueCross G G' C₁ C₂ P₁ P₂ g₁ g₂ :=
-  recordsMatch_pairRecords_iff h₁.valid.linearIndependent h₂.valid.linearIndependent
-    (h₁.mem_span_src hbli) (h₂.mem_span_src hbli) (h₁.image_applyF hb hb' hbli hbli' hg₁)
-    (h₂.image_applyF hb hb' hbli hbli' hg₂)
-
-omit [FiniteDimensional ℝ E] in
-/-- Realized cross products of a pair, in rational coordinates. -/
-theorem PieceOK.cross_iff (hbli : LinearIndependent ℝ b) (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ))
-    (hb' : ∀ i j, ⟪b' i, b' j⟫ = (G' i j : ℝ)) {P₁ P₂ : List (Vec n)}
-    {P₁' P₂' : List (Vec n')} {C₁ C₂ : CosetF n n'} (h₁ : PieceOK b b' G G' P₁ P₁' C₁)
-    (h₂ : PieceOK b b' G G' P₂ P₂' C₂) {W₁ W₁' W₂ W₂' : Submodule ℝ E} {t₁ : SubIso W₁ W₁'}
-    {t₂ : SubIso W₂ W₂'} {g₁ : GL (Fin C₁.d) ℤ} {g₂ : GL (Fin C₂.d) ℤ}
-    (ht₁ : ∀ i, t₁ (realize b (C₁.src i)) = realize b' (C₁.image g₁ i))
-    (ht₂ : ∀ i, t₂ (realize b (C₂.src i)) = realize b' (C₂.image g₂ i)) :
-    GlueCross G G' C₁ C₂ P₁ P₂ g₁ g₂ ↔
-      ∀ x ∈ P₁, ∀ y ∈ P₂, ⟪t₁ (realize b x), t₂ (realize b y)⟫ = ⟪realize b x, realize b y⟫ := by
-  refine forall₂_congr fun x hx => forall₂_congr fun y hy => ?_
-  rw [realize_applyF h₁.valid.linearIndependent ht₁ (h₁.mem_span_src hbli x hx),
-    realize_applyF h₂.valid.linearIndependent ht₂ (h₂.mem_span_src hbli y hy), inner_realize hb',
-    inner_realize hb]
-  exact Rat.cast_inj.symm
-
-/-- Gluing two isometries of correct pieces preserving the realized cross products of the
-points (`exists_subIso_sup_of_cross`). -/
-theorem PieceOK.exists_glue {P₁ P₂ : List (Vec n)} {P₁' P₂' : List (Vec n')}
-    {C₁ C₂ : CosetF n n'} (h₁ : PieceOK b b' G G' P₁ P₁' C₁) (h₂ : PieceOK b b' G G' P₂ P₂' C₂)
-    {V₁' V₂' : Submodule ℝ E} (t₁ : SubIso (C₁.srcSpan b) V₁') (t₂ : SubIso (C₂.srcSpan b) V₂')
-    (hcross : ∀ x ∈ P₁, ∀ y ∈ P₂,
-      ⟪t₁ (realize b x), t₂ (realize b y)⟫ = ⟪realize b x, realize b y⟫) :
-    ∃ f : SubIso (C₁.srcSpan b ⊔ C₂.srcSpan b) (V₁' ⊔ V₂'),
-      (∀ x ∈ C₁.srcSpan b, f x = t₁ x) ∧ ∀ x ∈ C₂.srcSpan b, f x = t₂ x :=
-  exists_subIso_sup_of_cross (h₁.srcSpan_eq.symm.trans (span_range_realize_get b P₁).symm)
-    (h₂.srcSpan_eq.symm.trans (span_range_realize_get b P₂).symm) t₁ t₂ fun i j =>
-      hcross _ (List.get_mem P₁ i) _ (List.get_mem P₂ j)
+    {C₁ C₂ : CosetF n n'} (h₁ : PieceOK b b' G G' P₁ P₁' C₁) (h₂ : PieceOK b b' G G' P₂ P₂' C₂) :
+    GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂ where
+  hb := hb
+  hb' := hb'
+  hbli := hbli
+  hb'li := hbli'
+  hC₁ := h₁.valid
+  hC₂ := h₂.valid
+  hP₁ := h₁.srcSpan_eq.symm
+  hP₂ := h₂.srcSpan_eq.symm
+  car₁ t ht := by
+    obtain ⟨g, hg, hgt⟩ := ht
+    exact h₁.carries (t.congr h₁.srcSpan_eq.symm h₁.repSpan_eq.symm) ⟨g, hg, fun i => hgt i⟩
+  car₂ t ht := by
+    obtain ⟨g, hg, hgt⟩ := ht
+    exact h₂.carries (t.congr h₂.srcSpan_eq.symm h₂.repSpan_eq.symm) ⟨g, hg, fun i => hgt i⟩
 
 end Pieces
 
@@ -409,27 +370,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {b : Fin n → E} {b' : Fin n' → E} {G : Matrix (Fin n) (Fin n) ℚ}
   {G' : Matrix (Fin n') (Fin n') ℚ}
 
-omit [FiniteDimensional ℝ E] in
-/-- **A matrix relating an integral basis to its images under an isometry is an isometry of the
-Gram matrix**: if `B g = Y` and `Y j` realizes `w (B j)` for an isometry `w` of a space containing
-the realized basis, then `g` is an integral isometry of `gramOf G B`. -/
-theorem descGen_isQIsometry (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ)) {B : List (Vec n)}
-    {Y : Fin B.length → Vec n} {g : GL (Fin B.length) ℤ} (hcol : colComb B.get (ratMat g.1) = Y)
-    {V : Submodule ℝ E} (w : SubIso V V) (hBV : ∀ j, realize b (B.get j) ∈ V)
-    (hwB : ∀ j, realize b (Y j) = w (realize b (B.get j))) : IsQIsometry (gramOf G B) g := by
-  let D : CosetF n n := ⟨B.length, B.get, B.get, []⟩
-  have hD : IsQIsometry (D.gram G) g := by
-    rw [CosetF.isQIsometry_iff_form_srcImage]
-    intro i j
-    have hsi : D.srcImage g = Y := by
-      rw [CosetF.srcImage_eq_colComb]
-      exact hcol
-    rw [hsi]
-    have e : (form G (Y i) (Y j) : ℝ) = (form G (B.get i) (B.get j) : ℝ) := by
-      rw [← inner_realize hb, ← inner_realize hb, hwB, hwB, w.inner_map (hBV i) (hBV j)]
-    exact_mod_cast e
-  exact hD
-
 /-- **One gluing step of Lemma 5 on correct pieces** (the content of the descent in `GlueF`): for
 correct pieces `C₁` (points `P₁ → P₁'`) and `C₂` (points `P₂ → P₂'`), every output `p` of the
 point filter on the external product `C₁ ⊕ C₂` with the cross records gives a valid filtered coset
@@ -449,20 +389,12 @@ theorem glueStep_facts (PF : PointFilter) (O : SquareHNFOracle)
       (∃ k ∈ (extProd C₁ C₂).group, p.1 = (extProd C₁ C₂).image k) ∧
       ∀ g' ∈ GlueW.Glue2W.descGens O P₁ P₂ C₁ C₂ p.2,
         IsQIsometry (gramOf G (GlueW.Glue2W.gBasis O P₁ P₂)) g' := by
+  have hgl := PieceOK.glueHyp hb hb' hbli hbli' h₁ h₂
   have hv₁ := h₁.valid
   have hv₂ := h₂.valid
   have hext := valid_extProd hv₁ hv₂
   have hPD := posDef_gram_extProd hb hbli hv₁.linearIndependent hv₂.linearIndependent
-  have hrec : ∀ r ∈ pairRecords G (glueValues G G' P₁ P₂ P₁' P₂') P₁ P₂, ∀ v ∈ r.2,
-      v ∈ span ℚ (Set.range (extProd C₁ C₂).src) := by
-    intro r hr v hv
-    obtain ⟨x, hx, y, hy, rfl⟩ := mem_pairRecords.1 hr
-    rcases List.mem_cons.1 hv with rfl | hv
-    · exact extInl_mem_span_extProd (h₁.mem_span_src hbli x hx)
-    · rw [List.mem_singleton.1 hv]
-      exact extInr_mem_span_extProd (h₂.mem_span_src hbli y hy)
-  obtain ⟨-, hsome⟩ := PF.spec _ _ _ _ _ hext hPD hrec
-  obtain ⟨hv, hmaps⟩ := hsome p.1 p.2 hp
+  obtain ⟨hv, hmaps⟩ := (hgl.filter_spec PF).2 p.1 p.2 hp
   -- the representative
   have hrep : p.1 ∈ ((extProd C₁ C₂).withRep p.1 p.2).maps :=
     ⟨1, one_mem _, (CosetF.image_one ((extProd C₁ C₂).withRep p.1 p.2)).symm⟩
@@ -494,54 +426,31 @@ theorem glueStep_facts (PF : PointFilter) (O : SquareHNFOracle)
   obtain ⟨h₁', hh₁, h₂', hh₂, rfl⟩ := mem_extProd_group.1 hhmem
   -- the cross products of `(a₁, a₂)` and `(a₁ h₁, a₂ h₂)`
   have hc₀ : GlueCross G G' C₁ C₂ P₁ P₂ a₁ a₂ := by
-    refine (h₁.recordsMatch_iff hb hb' hbli hbli' h₂ ha₁ ha₂).1 ?_
+    refine (hgl.recordsMatch_iff ha₁ ha₂).1 ?_
     rw [← hk₀e]
     exact hrm₀
   have hc₁ : GlueCross G G' C₁ C₂ P₁ P₂ (a₁ * h₁') (a₂ * h₂') := by
-    refine (h₁.recordsMatch_iff hb hb' hbli hbli' h₂ (mul_mem ha₁ hh₁) (mul_mem ha₂ hh₂)).1 ?_
+    refine (hgl.recordsMatch_iff (mul_mem ha₁ hh₁) (mul_mem ha₂ hh₂)).1 ?_
     rw [← blockGL_mul, ← himg]
     exact hrm
-  -- the glued representative `f₀`
-  obtain ⟨t₁, ht₁⟩ := CosetF.exists_isoOf hb hb' hv₁ (CosetF.isQIsometry_of_mem_group hv₁ ha₁)
-  obtain ⟨t₂, ht₂⟩ := CosetF.exists_isoOf hb hb' hv₂ (CosetF.isQIsometry_of_mem_group hv₂ ha₂)
-  obtain ⟨f₀, hf₁, hf₂⟩ := h₁.exists_glue h₂ t₁ t₂ ((h₁.cross_iff hbli hb hb' h₂ ht₁ ht₂).1 hc₀)
-  -- the descended isometry `w`
+  -- the glued representative `f₀` and the descended isometry `w` (the descent of Lemma 5)
+  obtain ⟨t₁, t₂, f₀, ht₁, ht₂, hf₁, hf₂⟩ := hgl.exists_rep ha₁ ha₂ hc₀
+  obtain ⟨w, hw₁, hw₂⟩ := hgl.exists_descIso ht₁ ht₂ hf₁ hf₂ hh₁ hh₂ hc₁
   have q₁ := CosetF.isQIsometry_of_mem_group hv₁ hh₁
   have q₂ := CosetF.isQIsometry_of_mem_group hv₂ hh₂
-  have hreal := (h₁.cross_iff hbli hb hb' h₂ (CosetF.srcIso_trans_apply_mul hb ht₁ q₁)
-    (CosetF.srcIso_trans_apply_mul hb ht₂ q₂)).1 hc₁
-  obtain ⟨w, hw₁, hw₂⟩ := h₁.exists_glue h₂ (CosetF.srcIso hb C₁ h₁') (CosetF.srcIso hb C₂ h₂')
-    (fun x hx y hy => by
-      have hx' : realize b x ∈ C₁.srcSpan b := h₁.srcSpan_eq ▸ subset_span ⟨x, hx, rfl⟩
-      have hy' : realize b y ∈ C₂.srcSpan b := h₂.srcSpan_eq ▸ subset_span ⟨y, hy, rfl⟩
-      have hu₁ := (CosetF.srcIso hb C₁ h₁').map_mem hx'
-      have hu₂ := (CosetF.srcIso hb C₂ h₂').map_mem hy'
-      have e := hreal x hx y hy
-      rw [SubIso.trans_apply, SubIso.trans_apply, ← hf₁ _ hu₁, ← hf₂ _ hu₂,
-        f₀.inner_map (mem_sup_left hu₁) (mem_sup_right hu₂)] at e
-      exact e)
   -- `w` on the concatenated bases and on the integral basis
   have hws : ∀ m, w (realize b (Fin.append C₁.src C₂.src m)) =
       realize b (extAdd ((extProd C₁ C₂).srcImage (blockGL h₁' h₂') m)) := by
     intro m
     rw [extAdd_extProd_srcImage]
     exact apply_append_eq w
-      (fun i => by rw [hw₁ _ (subset_span ⟨i, rfl⟩), CosetF.srcIso_apply hb q₁])
-      (fun i => by rw [hw₂ _ (subset_span ⟨i, rfl⟩), CosetF.srcIso_apply hb q₂]) m
-  have hBspan : span ℝ (Set.range fun j => realize b ((GlueW.Glue2W.gBasis O P₁ P₂).get j)) =
-      C₁.srcSpan b ⊔ C₂.srcSpan b := by
-    rw [span_range_realize_get, span_realize_eq_of_span_int_eq b (span_spanBasis _ (P₁ ++ P₂)),
-      ← h₁.srcSpan_eq, ← h₂.srcSpan_eq, ← span_union, ← Set.image_union]
-    congr 2
-    ext x
-    exact List.mem_append
+      (fun i => by rw [hw₁ _ (subset_span ⟨i, rfl⟩), CosetF.srcIso_apply hgl.hb q₁])
+      (fun i => by rw [hw₂ _ (subset_span ⟨i, rfl⟩), CosetF.srcIso_apply hgl.hb q₂]) m
+  have hBspan := hgl.span_basis (LatticeCoW.hermiteOf O)
   have hBV : ∀ j, realize b ((GlueW.Glue2W.gBasis O P₁ P₂).get j) ∈
       C₁.srcSpan b ⊔ C₂.srcSpan b := fun j => hBspan ▸ subset_span ⟨j, rfl⟩
-  have hBmem : ∀ j, (GlueW.Glue2W.gBasis O P₁ P₂).get j ∈
-      span ℚ (Set.range (Fin.append C₁.src C₂.src)) := fun j =>
-    mem_span_rat_of_realize_mem hbli (by rw [span_realize_append]; exact hBV j)
   exact descGen_isQIsometry hb (relGL_spec hg'h) w hBV
-    fun j => (realize_glueApply w hws (hBmem j)).symm
+    fun j => (realize_glueApply w hws (hgl.basis_mem_span (LatticeCoW.hermiteOf O) j)).symm
 
 end Step
 

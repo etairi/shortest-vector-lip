@@ -18,7 +18,8 @@ numbered lemma of the paper: it realizes the input and output conventions of The
 
 ## Representations
 
-* `IntMatrixAt w m p M f`: an integer table (`IntTableAt`) at `p` holding the matrix `M`.
+* `IntMatTableAt w m p M f` (`LinAlg/Bareiss.lean`): an integer table (`IntTableAt`) at `p`
+  holding the matrix `M`.
 * `IntMatrixListAt w m p S f`: the length of the list `S` at `p`, then pointers to integer tables
   holding its matrices.
 * `AnswerAt w m flag pu ps ans f`: an answer `ans : Answer n n'`: the flag `0` for `none`; for
@@ -186,16 +187,9 @@ open IOAux
 
 /-! ### Integer matrices in memory -/
 
-/-- An integer table at `p` (`IntTableAt`) holding the matrix `M`: its numbers of rows and columns
-are those of `M` and its entries are those of `M`. -/
-def IntMatrixAt (w : ℕ) (m : ℕ → ℕ) (p : ℕ) {k l : ℕ} (M : Matrix (Fin k) (Fin l) ℤ)
-    (f : ℕ) : Prop :=
-  ∃ T : Cslib.LinearAlgebra.IntTable, IntTableAt w m p T f ∧ T.numRows = k ∧ T.numCols = l ∧
-    ∀ (i : Fin k) (j : Fin l), T.entry i j = M i j
-
 /-- The cells of an integer table holding a matrix. -/
-theorem IntMatrixAt.cells {w : ℕ} {m : ℕ → ℕ} {p : ℕ} {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ}
-    {f : ℕ} (h : IntMatrixAt w m p M f) :
+theorem IntMatTableAt.cells {w : ℕ} {m : ℕ → ℕ} {p : ℕ} {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ}
+    {f : ℕ} (h : IntMatTableAt w m p M f) :
     p + 2 + k * l ≤ f ∧ m p = k ∧ m (p + 1) = l ∧
       ∀ i < k, ∀ j < l,
         IntAt w m (m (p + 2 + (i * l + j))) (((matrixRows M).getD i []).getD j 0) f := by
@@ -205,25 +199,12 @@ theorem IntMatrixAt.cells {w : ℕ} {m : ℕ → ℕ} {p : ℕ} {k l : ℕ} {M :
   rw [getD_getD_matrixRows M hi hj, ← hM]
   exact he i hi j hj
 
-/-- Raising the bound keeps a table valid. -/
-theorem IntMatrixAt.mono {w : ℕ} {m : ℕ → ℕ} {p : ℕ} {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ}
-    {f f' : ℕ} (h : IntMatrixAt w m p M f) (hf : f ≤ f') : IntMatrixAt w m p M f' := by
-  obtain ⟨T, hT, hk, hl, hM⟩ := h
-  exact ⟨T, hT.mono hf, hk, hl, hM⟩
-
-/-- **Frame.** A table below `f` stays valid when memory below `f` is unchanged. -/
-theorem IntMatrixAt.mono_mem {w : ℕ} {m m' : ℕ → ℕ} {p : ℕ} {k l : ℕ}
-    {M : Matrix (Fin k) (Fin l) ℤ} {f : ℕ} (h : IntMatrixAt w m p M f)
-    (hm : ∀ a < f, m' a = m a) : IntMatrixAt w m' p M f := by
-  obtain ⟨T, hT, hk, hl, hM⟩ := h
-  exact ⟨T, hT.mono_mem hm, hk, hl, hM⟩
-
 /-- A list `S` of integer matrices at `p`: the length of `S`, then pointers to integer tables
-holding its elements (`IntMatrixAt`), all below `f`. -/
+holding its elements (`IntMatTableAt`), all below `f`. -/
 def IntMatrixListAt (w : ℕ) (m : ℕ → ℕ) (p : ℕ) {k l : ℕ}
     (S : List (Matrix (Fin k) (Fin l) ℤ)) (f : ℕ) : Prop :=
   p + S.length < f ∧ m p = S.length ∧
-    ∀ (i : ℕ) (hi : i < S.length), IntMatrixAt w m (m (p + 1 + i)) S[i] f
+    ∀ (i : ℕ) (hi : i < S.length), IntMatTableAt w m (m (p + 1 + i)) S[i] f
 
 /-- **Frame.** A list of tables below `f` stays valid when memory below `f` is unchanged. -/
 theorem IntMatrixListAt.mono_mem {w : ℕ} {m m' : ℕ → ℕ} {p : ℕ} {k l : ℕ}
@@ -525,7 +506,7 @@ theorem bank_ne {q : Fin 31} (hq : 18 ≤ q.val) : q ≠ b0 ∧ q ≠ b1 ∧ q �
 
 /-- **One entry.** -/
 theorem entry_step {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ} {F iv : ℕ}
-    {x₀ : Data 31} (hiv : iv < k) (hM : IntMatrixAt w x₀.mem (x₀.regs pt) M F)
+    {x₀ : Data 31} (hiv : iv < k) (hM : IntMatTableAt w x₀.mem (x₀.regs pt) M F)
     (hbeta : x₀.regs beta = radix w) (hone : x₀.regs one = 1)
     (hracc : x₀.regs racc = bitsEnd F (matCode M iv))
     (hslot : x₀.regs slot = x₀.regs pt + 2 + iv * l)
@@ -675,7 +656,7 @@ theorem entry_step {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin
 /-- **The entries of a row.** From the start of the loop over the entries of row `iv`, the loop
 writes the code of the row. -/
 theorem entries_exec {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ} {F iv : ℕ}
-    {x₀ : Data 31} (hiv : iv < k) (hM : IntMatrixAt w x₀.mem (x₀.regs pt) M F)
+    {x₀ : Data 31} (hiv : iv < k) (hM : IntMatTableAt w x₀.mem (x₀.regs pt) M F)
     (hbeta : x₀.regs beta = radix w) (hone : x₀.regs one = 1) (hnc : x₀.regs nc = l)
     (hracc : x₀.regs racc = bitsEnd F (matCode M iv))
     (hslot : x₀.regs slot = x₀.regs pt + 2 + iv * l)
@@ -721,7 +702,7 @@ def RowInv (w : ℕ) {k l : ℕ} (M : Matrix (Fin k) (Fin l) ℤ) (x₀ y : Data
 
 /-- **One row.** -/
 theorem row_step {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ} {F : ℕ}
-    {x₀ : Data 31} (hM : IntMatrixAt w x₀.mem (x₀.regs pt) M F) (hres : x₀.regs res = F)
+    {x₀ : Data 31} (hM : IntMatTableAt w x₀.mem (x₀.regs pt) M F) (hres : x₀.regs res = F)
     (hbeta : x₀.regs beta = radix w) (hone : x₀.regs one = 1) (hzero : x₀.regs zero = 0)
     (hnc : x₀.regs nc = l) (hslot : x₀.regs slot = x₀.regs pt + 2)
     (hfit : Fits w (F + alloc (encIntMatrix k l M).length))
@@ -775,7 +756,7 @@ theorem row_step {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin l
   have hx₁lo : ∀ a < F, x₁.mem a = x₀.mem a := fun a ha => by
     rw [hx₁m, Function.update_of_ne (by omega), hylo a ha]
   obtain ⟨y₂, hrun₂, hfz₂, hj₂, -, hs₂, hR₂, hF₂, hlo₂⟩ := entries_exec hw hiv
-    (show IntMatrixAt w x₁.mem (x₁.regs pt) M F by
+    (show IntMatTableAt w x₁.mem (x₁.regs pt) M F by
       rw [hx₁q pt (by decide) (by decide)]
       exact hM.mono_mem hx₁lo)
     (by rw [hx₁q beta (by decide) (by decide), hbeta])
@@ -869,7 +850,7 @@ theorem row_step {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin l
 /-- **The rows.** From the start of the loop over the rows, the loop writes the code of the
 matrix. -/
 theorem rows_exec {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ} {F : ℕ}
-    {x₀ : Data 31} (hM : IntMatrixAt w x₀.mem (x₀.regs pt) M F) (hres : x₀.regs res = F)
+    {x₀ : Data 31} (hM : IntMatTableAt w x₀.mem (x₀.regs pt) M F) (hres : x₀.regs res = F)
     (hbeta : x₀.regs beta = radix w) (hone : x₀.regs one = 1) (hzero : x₀.regs zero = 0)
     (hnr : x₀.regs nr = k) (hnc : x₀.regs nc = l) (hslot : x₀.regs slot = x₀.regs pt + 2)
     (hfit : Fits w (F + alloc (encIntMatrix k l M).length)) (hx₀ : RowInv w M x₀ x₀ 0) :
@@ -902,14 +883,14 @@ theorem rows_exec {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin 
   simp
 
 /-- **Writing an integer matrix.** For `w ≥ 2`, an integer table at `pt` holding the matrix
-`M : Matrix (Fin k) (Fin l) ℤ` below the frontier `f` (`IntMatrixAt`), the radix in `beta`, and
+`M : Matrix (Fin k) (Fin l) ℤ` below the frontier `f` (`IntMatTableAt`), the radix in `beta`, and
 `f + alloc L` fitting a word for the length `L` of the code `encIntMatrix k l M`, the program
 writes the bit block of `encIntMatrix k l M` at `f`, leaves `f` in `res` and the end of the block
 in `frontier`, within `time L = 50 L + 12` instructions. Memory below `f` is unchanged; scratch
 lies in `[f, f + alloc L)`. -/
 theorem exec {w : ℕ} (hw : 2 ≤ w) (x : Data 31) {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ}
     {f : ℕ} (hbeta : x.regs beta = radix w) (hf : x.regs frontier = f)
-    (hpt : IntMatrixAt w x.mem (x.regs pt) M f)
+    (hpt : IntMatTableAt w x.mem (x.regs pt) M f)
     (hfit : Fits w (f + alloc (encIntMatrix k l M).length)) :
     ∃ y, ExecWithin w program x y (time (encIntMatrix k l M).length) ∧
       y.regs res = f ∧ BitsHolds w y.mem f (encIntMatrix k l M) ∧
@@ -944,7 +925,7 @@ theorem exec {w : ℕ} (hw : 2 ≤ w) (x : Data 31) {k l : ℕ} {M : Matrix (Fin
       wram_simp [hf]
       rfl
   obtain ⟨y, hrun, hfzy, hyi, -, -, -, hyB, hyF, hylo⟩ := rows_exec hw
-    (show IntMatrixAt w x₀.mem (x₀.regs pt) M f by rw [hx₀pt]; exact hpt'.mono_mem hx₀lo)
+    (show IntMatTableAt w x₀.mem (x₀.regs pt) M f by rw [hx₀pt]; exact hpt'.mono_mem hx₀lo)
     hx₀res (by subst hx₀; wram_simp [hbeta]) (by subst hx₀; wram_simp)
     (by subst hx₀; wram_simp) (by subst hx₀; wram_simp) (by subst hx₀; wram_simp)
     (by subst hx₀; wram_simp [hp]) hfit hx₀I
@@ -964,7 +945,7 @@ theorem exec {w : ℕ} (hw : 2 ≤ w) (x : Data 31) {k l : ℕ} {M : Matrix (Fin
 their values. -/
 theorem exec_rename {r w : ℕ} (g : Fin 31 → Fin r) (hg : g.Injective) (hw : 2 ≤ w) (x : Data r)
     {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ} {f : ℕ} (hbeta : x.regs (g beta) = radix w)
-    (hf : x.regs (g frontier) = f) (hpt : IntMatrixAt w x.mem (x.regs (g pt)) M f)
+    (hf : x.regs (g frontier) = f) (hpt : IntMatTableAt w x.mem (x.regs (g pt)) M f)
     (hfit : Fits w (f + alloc (encIntMatrix k l M).length)) :
     ∃ y, ExecWithin w (program.rename g) x y (time (encIntMatrix k l M).length) ∧
       y.regs (g res) = f ∧ BitsHolds w y.mem f (encIntMatrix k l M) ∧
@@ -983,7 +964,7 @@ end WriteMatrix
 `U` and a list of integer tables at `ps` holding `S`, all below `f`, for `some (U, S)`. -/
 def AnswerAt (w : ℕ) (m : ℕ → ℕ) (flag pu ps : ℕ) {n n' : ℕ} : Answer n n' → ℕ → Prop
   | none, _ => flag = 0
-  | some (U, S), f => flag = 1 ∧ IntMatrixAt w m pu U f ∧ IntMatrixListAt w m ps S f
+  | some (U, S), f => flag = 1 ∧ IntMatTableAt w m pu U f ∧ IntMatrixListAt w m ps S f
 
 namespace PrintAnswer
 
@@ -1068,7 +1049,7 @@ theorem bank_ne {q : Fin 43} (hq : 31 ≤ q.val) :
 /-- **One matrix.** From an output block `O` at `F` ending at the frontier, `matBody` extends it
 by the frame of the code of the matrix whose table is in `t`. -/
 theorem mat_exec {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin l) ℤ} {F : ℕ}
-    {O : List Bool} (y : Data 43) (ht : IntMatrixAt w y.mem (y.regs t) M F)
+    {O : List Bool} (y : Data 43) (ht : IntMatTableAt w y.mem (y.regs t) M F)
     (hres : y.regs res = F) (hO : BitsHolds w y.mem F O)
     (hF : y.regs frontier = bitsEnd F O) (hbeta : y.regs beta = radix w)
     (hfit : Fits w (bitsEnd F O + 3 * (encIntMatrix k l M).length + 3)) :
@@ -1091,7 +1072,7 @@ theorem mat_exec {w : ℕ} (hw : 2 ≤ w) {k l : ℕ} {M : Matrix (Fin k) (Fin l
   have e₃ : y₁.regs wBeta = radix w := by subst hy₁; wram_simp
   wram_call (WriteMatrix.exec hw (y₁.comap (natBank (k := 31) (n := 43) (by norm_num)))
     (M := M) (f := F₀) e₃ e₂
-    (by show IntMatrixAt w y₁.mem (y₁.regs wPt) M F₀; rw [e₁, em₁]; exact ht.mono hFF₀.le)
+    (by show IntMatTableAt w y₁.mem (y₁.regs wPt) M F₀; rw [e₁, em₁]; exact ht.mono hFF₀.le)
     (hfit.of_le (by unfold WriteMatrix.alloc; omega)))
     renamed (natBank_injective _) with y₂ ⟨⟨hres₂, hB₂, hfr₂, hmem₂, -, -⟩, hout₂⟩
   have hres₂' : y₂.regs wRes = F₀ := hres₂

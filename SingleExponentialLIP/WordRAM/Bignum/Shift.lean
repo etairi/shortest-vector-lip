@@ -34,7 +34,8 @@ length `Nat.log 2 A + 1`: its loop runs over the bits of the top digit.
 * `exec_rename` for each routine: the same on injectively renamed registers, with the registers
   outside the bank unchanged.
 * `holds_iff`, `digitLen_le_iff`, `lt_digitLen_iff`: blocks and digit counts in terms of the
-  quotients `N / β ^ i % β` and the powers of the radix, in which all proofs here are written.
+  quotients `N / β ^ i % β` and the powers of the radix, in which all proofs here are written;
+  `digitLen_add_le`: a sum has at most one digit more than the larger summand.
 * `digitLen_le_three`, `digitLen_le_two_of_even`, `digitLen_eq_three_of_odd`: a word has at most
   three digits, at most two for even `w`, and `2 ^ w - 1` has three for every odd `w ≥ 3`.
 
@@ -74,6 +75,22 @@ theorem lt_radix_pow_digitLen {w : ℕ} (hw : 2 ≤ w) (N : ℕ) : N < radix w ^
 /-- The digit count is monotone. -/
 theorem digitLen_mono {w N M : ℕ} (h : N ≤ M) : digitLen w N ≤ digitLen w M :=
   Nat.le_length_digits_le _ _ _ h
+
+/-- A sum has at most one digit more than the larger summand. -/
+theorem digitLen_add_le {w : ℕ} (hw : 2 ≤ w) (A B : ℕ) :
+    digitLen w (A + B) ≤ max (digitLen w A) (digitLen w B) + 1 := by
+  rw [digitLen_le_iff hw, pow_succ]
+  have hA := lt_radix_pow_digitLen hw A
+  have hB := lt_radix_pow_digitLen hw B
+  have h0 := one_lt_radix hw
+  have h1 : radix w ^ digitLen w A ≤ radix w ^ max (digitLen w A) (digitLen w B) :=
+    Nat.pow_le_pow_right (by omega) (le_max_left _ _)
+  have h2 : radix w ^ digitLen w B ≤ radix w ^ max (digitLen w A) (digitLen w B) :=
+    Nat.pow_le_pow_right (by omega) (le_max_right _ _)
+  have h3 : 2 * radix w ^ max (digitLen w A) (digitLen w B) ≤
+      radix w ^ max (digitLen w A) (digitLen w B) * radix w := by
+    rw [mul_comm]; exact Nat.mul_le_mul_left _ h0
+  omega
 
 /-- **Blocks by quotients.** The block at `p` stores `N` exactly when its first cell holds the
 digit count and the following cells hold the digits `N / β ^ i % β`. -/

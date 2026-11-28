@@ -1,5 +1,6 @@
 import SingleExponentialLIP.Cost.PointFilterClosedPolyB
 import SingleExponentialLIP.Cost.PolyB.ShellStep
+import SingleExponentialLIP.Cost.PolyB.Step5Groups
 import SingleExponentialLIP.WordRAM.Bignum.Compare
 import SingleExponentialLIP.WordRAM.Bignum.Sub
 import SingleExponentialLIP.WordRAM.Bignum.Int
@@ -38,12 +39,13 @@ import SingleExponentialLIP.WordRAM.Groups.Lemma10
 Compositional growth lemmas (`Cost/PolyB.lean`), tagged `@[fun_prop]`, for the cost functions of
 the tail of the point filter of Corollary 1 of *Lattice Isomorphism in Single-Exponential Time via
 the Geometry of Shortest Vectors* (`tailCost`, `WordRAM/Groups/PointFilter3.lean`): Lemma 10's
-stages (`RemoveRadicalW` (Lemma 9), `PermOf3ListW`, the socle factors' iteration bound, `IbIdxW`,
-`GatherW`, the generating pairs `GenPairW`, `EvalProgsW`, `PairFstListW`, `ProdTransW`, `RhoW`,
-`PermsW`, and the concrete actions `ConjPairsW`, `PairSetEqvW` of the orbit searches), the
-transversal loop (`RecMapW`, the inner step `JTransW` with the [SW19] bound `clBound`, `GLMulW`,
-the digit bounds `isoL`, `isoBits`) and the union step (`MatMulW`, `MatPruneW`, `ImageW`), with
-their callees not covered by `Cost/PolyB/*.lean` and `Cost/PointFilterClosedPolyB.lean`.
+stages (`RemoveRadicalW` (Lemma 9), the socle factors' iteration bound, `IbIdxW`, `GatherW`, the
+generating pairs `GenPairW`, `EvalProgsW`, `PairFstListW`, `ProdTransW`, `RhoW`, `PermsW`, and the
+concrete actions `ConjPairsW`, `PairSetEqvW` of the orbit searches), the transversal loop
+(`RecMapW`, the inner step `JTransW` with the [SW19] bound `clBound`, `GLMulW`, the digit bounds
+`isoL`, `isoBits`) and the union step (`MatMulW`), with their callees not covered by
+`Cost/PolyB/*.lean` and `Cost/PointFilterClosedPolyB.lean`. In particular `PermOf3W`,
+`PermOf3ListW`, `PruneW`, `MatPruneW` and `ImageW` are covered by `Cost/PolyB/Step5Groups.lean`.
 
 The functions take the cited codes (`MembershipCode`, `CanonLabelingCode`, the [KL90] and [LST26]
 codes) as fixed parameters; only their constants enter the bounds. The dimension `d` and the
@@ -129,42 +131,6 @@ theorem NatBitLen.time_polyB {nbits : α → ℕ} (hnbits : PolyB sz nbits) :
 
 /-! ### `WordRAM/Groups/Perm.lean` -/
 
-/-- `PermOf3W.alloc` is polynomial (`PolyB`) for `LogB` `dim`. -/
-@[fun_prop]
-theorem PermOf3W.alloc_polyB {dim : α → ℕ} (hdim : LogB sz dim) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PermOf3W.alloc (dim x)) := by
-  unfold SingleExponentialLIP.WordRAM.PermOf3W.alloc; fun_prop
-
-/-- `PermOf3W.rowBodyTime` is polynomial (`PolyB`) for `PolyB` `dim`. -/
-@[fun_prop]
-theorem PermOf3W.rowBodyTime_polyB {dim : α → ℕ} (hdim : PolyB sz dim) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PermOf3W.rowBodyTime (dim x)) := by
-  unfold SingleExponentialLIP.WordRAM.PermOf3W.rowBodyTime; fun_prop
-
-/-- `PermOf3W.mainBodyTime` is polynomial (`PolyB`) for `PolyB` `dim`. -/
-@[fun_prop]
-theorem PermOf3W.mainBodyTime_polyB {dim : α → ℕ} (hdim : PolyB sz dim) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PermOf3W.mainBodyTime (dim x)) := by
-  unfold SingleExponentialLIP.WordRAM.PermOf3W.mainBodyTime; fun_prop
-
-/-- `PermOf3W.resTime` is polynomial (`PolyB`) for `PolyB` `L`. -/
-@[fun_prop]
-theorem PermOf3W.resTime_polyB {L : α → ℕ} (hL : PolyB sz L) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PermOf3W.resTime (L x)) := by
-  unfold SingleExponentialLIP.WordRAM.PermOf3W.resTime; fun_prop
-
-/-- `PermOf3W.redBodyTime` is polynomial (`PolyB`) for `PolyB` `L`. -/
-@[fun_prop]
-theorem PermOf3W.redBodyTime_polyB {L : α → ℕ} (hL : PolyB sz L) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PermOf3W.redBodyTime (L x)) := by
-  unfold SingleExponentialLIP.WordRAM.PermOf3W.redBodyTime; fun_prop
-
-/-- `PermOf3W.time` is polynomial (`PolyB`) for `LogB` `dim` and `PolyB` `L`. -/
-@[fun_prop]
-theorem PermOf3W.time_polyB {dim L : α → ℕ} (hdim : LogB sz dim) (hL : PolyB sz L) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PermOf3W.time (dim x) (L x)) := by
-  unfold SingleExponentialLIP.WordRAM.PermOf3W.time; fun_prop
-
 /-- `SLPEvalPerm.alloc` is polynomial (`PolyB`) for `PolyB` `N`, `L`. -/
 @[fun_prop]
 theorem SLPEvalPerm.alloc_polyB {N L : α → ℕ} (hN : PolyB sz N) (hL : PolyB sz L) :
@@ -226,30 +192,6 @@ theorem PermInv.time_polyB {N : α → ℕ} (hN : PolyB sz N) :
   unfold SingleExponentialLIP.WordRAM.PermInv.time; fun_prop
 
 /-! ### `WordRAM/Groups/Orbit.lean` -/
-
-/-- `PruneW.alloc` is polynomial (`PolyB`) for `PolyB` `N`, `m` (fixed `O`, `C`). -/
-@[fun_prop]
-theorem PruneW.alloc_polyB {O : SingleExponentialLIP.Algorithm.MembershipOracle}
-    {C : SingleExponentialLIP.WordRAM.MembershipCode O} {N m : α → ℕ} (hN : PolyB sz N)
-    (hm : PolyB sz m) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PruneW.alloc O C (N x) (m x)) := by
-  unfold SingleExponentialLIP.WordRAM.PruneW.alloc; fun_prop
-
-/-- `PruneW.bodyTime` is polynomial (`PolyB`) for `PolyB` `N`, `m` (fixed `O`, `C`). -/
-@[fun_prop]
-theorem PruneW.bodyTime_polyB {O : SingleExponentialLIP.Algorithm.MembershipOracle}
-    {C : SingleExponentialLIP.WordRAM.MembershipCode O} {N m : α → ℕ} (hN : PolyB sz N)
-    (hm : PolyB sz m) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PruneW.bodyTime O C (N x) (m x)) := by
-  unfold SingleExponentialLIP.WordRAM.PruneW.bodyTime; fun_prop
-
-/-- `PruneW.time` is polynomial (`PolyB`) for `PolyB` `N`, `m` (fixed `O`, `C`). -/
-@[fun_prop]
-theorem PruneW.time_polyB {O : SingleExponentialLIP.Algorithm.MembershipOracle}
-    {C : SingleExponentialLIP.WordRAM.MembershipCode O} {N m : α → ℕ} (hN : PolyB sz N)
-    (hm : PolyB sz m) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PruneW.time O C (N x) (m x)) := by
-  unfold SingleExponentialLIP.WordRAM.PruneW.time; fun_prop
 
 /-- `OrbitTransversalW.entryAlloc` is polynomial (`PolyB`) for `PolyB` `N`. -/
 @[fun_prop]
@@ -337,36 +279,6 @@ theorem SLPInvW.time_polyB {lp : α → ℕ} (hlp : PolyB sz lp) :
 
 /-! ### `WordRAM/Groups/Cosets.lean` -/
 
-/-- `PermOf3ListW.alloc` is polynomial (`PolyB`) for `LogB` `d` and `PolyB` `m`. -/
-@[fun_prop]
-theorem PermOf3ListW.alloc_polyB {m d : α → ℕ} (hm : PolyB sz m) (hd : LogB sz d) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PermOf3ListW.alloc (m x) (d x)) := by
-  unfold SingleExponentialLIP.WordRAM.PermOf3ListW.alloc; fun_prop
-
-/-- `MatPruneW.alloc` is polynomial (`PolyB`) for `LogB` `d` and `PolyB` `m` (fixed `O`, `C`). -/
-@[fun_prop]
-theorem MatPruneW.alloc_polyB {O : SingleExponentialLIP.Algorithm.MembershipOracle}
-    {C : SingleExponentialLIP.WordRAM.MembershipCode O} {m d : α → ℕ} (hm : PolyB sz m)
-    (hd : LogB sz d) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.MatPruneW.alloc O C (m x) (d x)) := by
-  unfold SingleExponentialLIP.WordRAM.MatPruneW.alloc; fun_prop
-
-/-- `PermOf3ListW.time` is polynomial (`PolyB`) for `LogB` `d` and `PolyB` `m`, `L`. -/
-@[fun_prop]
-theorem PermOf3ListW.time_polyB {m d L : α → ℕ} (hm : PolyB sz m) (hd : LogB sz d)
-    (hL : PolyB sz L) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.PermOf3ListW.time (m x) (d x) (L x)) := by
-  unfold SingleExponentialLIP.WordRAM.PermOf3ListW.time; fun_prop
-
-/-- `MatPruneW.time` is polynomial (`PolyB`) for `LogB` `d` and `PolyB` `m`, `L` (fixed `O`, `C`).
--/
-@[fun_prop]
-theorem MatPruneW.time_polyB {O : SingleExponentialLIP.Algorithm.MembershipOracle}
-    {C : SingleExponentialLIP.WordRAM.MembershipCode O} {m d L : α → ℕ} (hm : PolyB sz m)
-    (hd : LogB sz d) (hL : PolyB sz L) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.MatPruneW.time O C (m x) (d x) (L x)) := by
-  unfold SingleExponentialLIP.WordRAM.MatPruneW.time; fun_prop
-
 /-- `MatMemW.alloc` is polynomial (`PolyB`) for `LogB` `d` and `PolyB` `m` (fixed `O`, `C`). -/
 @[fun_prop]
 theorem MatMemW.alloc_polyB {O : SingleExponentialLIP.Algorithm.MembershipOracle}
@@ -382,21 +294,6 @@ theorem MatMemW.time_polyB {O : SingleExponentialLIP.Algorithm.MembershipOracle}
     (hd : LogB sz d) (hL : PolyB sz L) :
     PolyB sz (fun x => @SingleExponentialLIP.WordRAM.MatMemW.time O C (m x) (d x) (L x)) := by
   unfold SingleExponentialLIP.WordRAM.MatMemW.time; fun_prop
-
-/-! ### `WordRAM/Groups/CosetOps.lean` -/
-
-/-- `ImageW.alloc` is polynomial (`PolyB`) for `PolyB` `d`, `n'`, `β`. -/
-@[fun_prop]
-theorem ImageW.alloc_polyB {d n' β : α → ℕ} (hd : PolyB sz d) (hn' : PolyB sz n')
-    (hβ : PolyB sz β) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.ImageW.alloc (d x) (n' x) (β x)) := by
-  unfold SingleExponentialLIP.WordRAM.ImageW.alloc; fun_prop
-
-/-- `ImageW.time` is polynomial (`PolyB`) for `PolyB` `d`, `n'`, `β`. -/
-@[fun_prop]
-theorem ImageW.time_polyB {d n' β : α → ℕ} (hd : PolyB sz d) (hn' : PolyB sz n') (hβ : PolyB sz β) :
-    PolyB sz (fun x => @SingleExponentialLIP.WordRAM.ImageW.time (d x) (n' x) (β x)) := by
-  unfold SingleExponentialLIP.WordRAM.ImageW.time; fun_prop
 
 /-! ### `WordRAM/Groups/TupleTransporter.lean` -/
 

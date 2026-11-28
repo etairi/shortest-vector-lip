@@ -105,7 +105,11 @@ No hypothesis is assumed: everything is proved from Mathlib (and
   Exercise 2.9 (p. 32), Corollary 7.2.13 (p. 99), 7.2.16 (p. 100), Lemmas 7.3.5 and 7.3.7
   (p. 101), Corollary 7.3.9 (p. 102), Main Theorem 7.3.10 (pp. 102–103), Corollary 7.3.12
   (p. 103), Example 7.5.2 and Proposition 7.5.3 (p. 105), Proposition 7.6.1 (pp. 107–108),
-  Proposition 7.7.8 (pp. 110–111), Exercises 7.5 (p. 117) and 7.17 (p. 119).
+  Proposition 7.7.8 (pp. 110–111), Exercises 7.5 (p. 117) and 7.17 (p. 119). Edition note: the
+  Chapter 7 page numbers here are 1–2 higher than in the author's PDF v1.0.7u (for example
+  Corollary 7.3.9 on p. 100 and Proposition 7.7.8 on p. 108 there), presumably because they
+  follow the 2021 Springer edition; the statement numbers agree, and Exercise 2.9(b) is on p. 32
+  in both.
 -/
 
 universe u v

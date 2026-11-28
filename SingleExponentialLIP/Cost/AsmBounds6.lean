@@ -11,7 +11,7 @@ completed table of fiber comparisons of an executed Step 4 call `Shell_D(X, X')`
 points `X`, `X'` and the uniform bounds of the final theorem, and builds the context `AsmCtx`.
 
 * `step4AsmTab_matches`: `T₀` realizes a Layer-2 instance, and `γ (γ⁻¹ y') = y'` on the target
-  labels (the core of `step4Asm_facts`, whose matching is not exported).
+  labels (the matching of `step4InstF_spec_of_labelCoset`, as in `step4Asm_facts`).
 * `step4Tbl_rows_bounded`: every row of the completed table of fiber comparisons (not only the rows
   read by `getC`) is a coset of rank at most `D + 1` with at most `(blockA D)² + 2 D²` generators and
   height at most `pairHt` (the argument of `step4Pair_facts`, for all rows).
@@ -106,52 +106,11 @@ theorem step4AsmTab_matches (hG : G.PosDef) (hG' : G'.PosDef) {k' D : ℕ} {X : 
         (fun x hx => hinv.form_eq x (List.mem_filter.1 hx).1)
         (fun x hx => hinv.form_eq' x (List.mem_filter.1 hx).1))
       (by omega) (by have := finiteFuelBound_lt (D := D) hlt; omega)
-  -- the label coset (`step4WithF_spec`)
-  have hπ := realize_projF_eq_starProjection hQ hb hbQ Eb
-  have hπ' := realize_projF_eq_starProjection hQ hb' hbQ' Eb'
-  have hYr := toFinset_map_labelsF hπ X
-  have hY'r := toFinset_map_labelsF hπ' X'
-  have hlab := computesTransporter_step4LabelCosetF PF HO hb hb' hbli hbli' hL
-  rw [hYr, hY'r] at hlab
+  -- the instance of Lemma 18 at the label coset (`step4InstF_spec_of_labelCoset`)
   have hCY : step4LabelCosetF PF HO (latticeOfAnswer f) G G' (labelsF G Eb X)
       (labelsF G' Eb' X') = some C := hC
-  obtain ⟨hCYv, hCYR⟩ := hlab.2 C hCY
-  have hV := hCYR.1
-  have hV' := hCYR.2.1
-  obtain ⟨a, ha⟩ := CosetF.exists_isoOf hb hb' hCYv
-    (CosetF.isQIsometry_of_mem_group hCYv (one_mem C.group))
-  have hγ : ∀ i, (a.congr hV.symm hV'.symm) (realize (srcVec G n') (C.src i)) =
-      realize (tgtVec n G') (C.rep i) :=
-    fun i => by rw [SubIso.congr_apply, ha, CosetF.image_one]
-  have hsrc : ∀ i, realize (srcVec G n') (C.src i) ∈ span ℝ
-      (labels (span ℝ (realize (srcVec G n') '' {x | x ∈ Eb}))
-        (X.map (realize (srcVec G n'))).toFinset : Set (EuclideanSpace ℝ (Fin (n + n')))) :=
-    fun i => by rw [hV]; exact subset_span ⟨i, rfl⟩
-  have hrep : ∀ i, realize (tgtVec n G') (C.rep i) ∈ span ℝ
-      (labels (span ℝ (realize (tgtVec n G') '' {x | x ∈ Eb'}))
-        (X'.map (realize (tgtVec n G'))).toFinset : Set (EuclideanSpace ℝ (Fin (n + n')))) :=
-    fun i => by rw [hV']; exact subset_span ⟨i, rfl⟩
-  have hY' : ∀ y' ∈ labelsF G' Eb' X', y' ∈ span ℚ (Set.range C.rep) := by
-    intro y' hy'
-    refine mem_span_rat_of_realize_mem hbli' ?_
-    show realize (tgtVec n G') y' ∈ span ℝ (Set.range fun i => realize (tgtVec n G') (C.rep i))
-    rw [← hV', ← hY'r]
-    exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy')))
-  have hYsrc : ∀ y ∈ labelsF G Eb X, realize (srcVec G n') y ∈ C.srcSpan (srcVec G n') := by
-    intro y hy
-    show realize (srcVec G n') y ∈ span ℝ (Set.range fun i => realize (srcVec G n') (C.src i))
-    rw [← hV, ← hYr]
-    exact subset_span (Finset.mem_coe.2 (List.mem_toFinset.2 (List.mem_map_of_mem hy)))
-  have hfib : ∀ y ∈ labelsF G Eb X, ∀ y' ∈ labelsF G' Eb' X',
-      ComputesTransporter (srcVec G n') (tgtVec n G') G G'
-        ((fiberF G Eb X y).map (realize (srcVec G n'))).toFinset
-        ((fiberF G' Eb' X' y').map (realize (tgtVec n G'))).toFinset
-        (rD S G G' (fiberF G Eb X y) (fiberF G' Eb' X' y')) := fun y _ y' _ =>
-    computesTransporter_rD hQ hQ hb hb' hbQ hbQ' hbli hbli' (F := fiberF G Eb X y)
-      (F' := fiberF G' Eb' X' y') (hinv.nodup.filter _) (hinv.nodup'.filter _)
-      fun _ _ => hScorr (y, y')
-  have hM := step4InstF_matches hbli hbli' S hπ hπ' (a.congr hV.symm hV'.symm) hγ hsrc hrep hY'
-    hfib
+  obtain ⟨-, _, hM, -⟩ := step4InstF_spec_of_labelCoset PF HO hQ hQ hb hb' hbQ hbQ' hbli hbli'
+    hinv.nodup hinv.nodup' hL (S := S) (fun p _ => hScorr p) hCY
   have hfwd := step4FwdF_step4BwdF_of_labelCoset PF HO hb hb' hbli hbli' hL hCY
   have hInst : (step4AsmTab G G' f (step4CoFrameOf HO G G' (D, X, X', W, W')) C).toInst =
       step4InstF S G G' X X' Eb Eb' C :=

@@ -633,8 +633,8 @@ omit [FiniteDimensional ℝ E] [Module ℚ E] [IsScalarTower ℚ ℝ E] [Decidab
 /-- The invariant holds for the zero-rank coset before the deepest level. -/
 theorem virtInv_zero (H : HermiteOracle) (O : VoronoiOracle) (G : Matrix (Fin n) (Fin n) ℚ)
     (G' : Matrix (Fin n') (Fin n') ℚ) (X : List (Vec n)) (Y : List (Vec n')) :
-    VirtInv H O G G' 0 X Y (some (zeroRankCosetF n n')) :=
-  ⟨valid_zeroRankCosetF G G', by simp, fun _ _ i => i.elim0, by simp⟩
+    VirtInv H O G G' 0 X Y (some (zeroCosetF n n')) :=
+  ⟨valid_zeroCosetF, by simp, fun _ _ i => i.elim0, by simp⟩
 
 /-- **The product of a level** is valid: the shell answer `C` (valid, over the integral basis of the
 shell of `X₀`, maps into `ℤX'(Y₀)`) and a coset `R` of the invariant below the level have
@@ -1280,7 +1280,7 @@ theorem unwindTime_le_of_lipExecResume (BS : BalancedSplit) (MO : MembershipOrac
     (LatticeStepBounds.VirtInv (LatticeCoW.hermiteOf O) VO G G')
     (fun _ _ _ _ _ _ hL₀ hX hY hq hf hr₀ =>
       levelStep_of_lipExec BS MO GO SO CV P hPV hPF hG hG' h2 hGH hGH' w hnρ hPB hex hlen hQ hL₀ hX
-        hY hq hf hr₀) hL' (some (zeroRankCosetF n n')) 0
+        hY hq hf hr₀) hL' (some (zeroCosetF n n')) 0
     (LatticeStepBounds.virtInv_zero _ VO G G' _ _)
   have hBn := (latticeStepBounds_execLattice_facts hG hG' h2 hGH hGH' hex).2.2.1
   have hmul : (s.acc.length + 1) * (levelBound CV.c n n' ρ (latticeStepHt SO.c n n' b₀) PB + 2) ≤

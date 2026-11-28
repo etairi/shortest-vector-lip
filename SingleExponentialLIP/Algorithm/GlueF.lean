@@ -1,5 +1,6 @@
 import SingleExponentialLIP.Algorithm.Interfaces
 import SingleExponentialLIP.Algorithm.BaseCosets
+import SingleExponentialLIP.Algorithm.ShortestShellF
 
 /-!
 # Gluing compact cosets at Level F (Lemma 5)
@@ -44,6 +45,11 @@ Corollary 1), membership oracle and Hermite oracle meeting their specifications.
   `glueSet T₁ T₂` is empty, and otherwise a valid compact coset realizing it, with at most
   `⌊log₂ 3^(d²)⌋` generators. `mem_glueSet_iff_restrict` writes the glued set with
   `SubIso.restrict` as in the paper. `glue2F_eq_some_iff` exposes the output's reference basis.
+* The steps of its proof are public, under the hypotheses `GlueHyp` of Lemma 5 for two pieces:
+  the record test (`GlueHyp.recordsMatch_iff`, `GlueHyp.filter_spec`), the glued representative
+  (`GlueHyp.exists_rep`), and the descent (`GlueHyp.exists_descIso`, `GlueHyp.image_descIso`,
+  `GlueHyp.span_basis`, `GlueHyp.basis_mem_span`, `descGen_isQIsometry`, `GlueHyp.descendF_spec`,
+  `GlueHyp.glue2F_eq_some`), for reuse in the cost analysis (`Cost/Step5Heights.lean`).
 * `glueF_spec` (**Lemma 5**): the same for `k` pieces and `gluedSet T`, on `⨆ i, W i`
   (`mem_gluedSet_iff_restrict`); `glueF_eq_none_of_eq_none`: an empty constraint gives `none`.
 * Bounds: `extProd_d_le` (the external sum has rank at most `2n`), `length_pairRecords`
@@ -974,36 +980,52 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {G' : Matrix (Fin n') (Fin n') ℚ} {P₁ P₂ : List (Vec n)} {P₁' P₂' : List (Vec n')}
   {C₁ C₂ : CosetF n n'}
 
-/-- The hypotheses of Lemma 5 for two pieces, with the cosets realizing their realized sets. -/
-private structure GlueHyp (b : Fin n → E) (b' : Fin n' → E) (G : Matrix (Fin n) (Fin n) ℚ)
+/-- **The hypotheses of Lemma 5 for two pieces** (those of `glue2F_spec`), with the cosets
+realizing their realized sets: independent realizations `b`, `b'` with Gram matrices `G`, `G'`,
+valid cosets `C₁`, `C₂` whose reference bases span `⟨P₁⟩`, `⟨P₂⟩`, and whose realized maps carry
+`Pᵢ` onto `Pᵢ'`. -/
+structure GlueHyp (b : Fin n → E) (b' : Fin n' → E) (G : Matrix (Fin n) (Fin n) ℚ)
     (G' : Matrix (Fin n') (Fin n') ℚ) (P₁ P₂ : List (Vec n)) (P₁' P₂' : List (Vec n'))
     (C₁ C₂ : CosetF n n') : Prop where
+  /-- `b` realizes `G`. -/
   hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ)
+  /-- `b'` realizes `G'`. -/
   hb' : ∀ i j, ⟪b' i, b' j⟫ = (G' i j : ℝ)
+  /-- `b` is independent. -/
   hbli : LinearIndependent ℝ b
+  /-- `b'` is independent. -/
   hb'li : LinearIndependent ℝ b'
+  /-- The first coset is valid. -/
   hC₁ : C₁.Valid G G'
+  /-- The second coset is valid. -/
   hC₂ : C₂.Valid G G'
+  /-- The reference basis of `C₁` spans `⟨P₁⟩`. -/
   hP₁ : C₁.srcSpan b = span ℝ (realize b '' {x | x ∈ P₁})
+  /-- The reference basis of `C₂` spans `⟨P₂⟩`. -/
   hP₂ : C₂.srcSpan b = span ℝ (realize b '' {x | x ∈ P₂})
+  /-- The realized maps of `C₁` carry `P₁` onto `P₁'`. -/
   car₁ : ∀ t ∈ C₁.realized b b', t.Carries (realize b '' {x | x ∈ P₁}) (realize b' '' {x | x ∈ P₁'})
+  /-- The realized maps of `C₂` carry `P₂` onto `P₂'`. -/
   car₂ : ∀ t ∈ C₂.realized b b', t.Carries (realize b '' {x | x ∈ P₂}) (realize b' '' {x | x ∈ P₂'})
 
 omit [FiniteDimensional ℝ E] in
-private theorem GlueHyp.memSpan₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
+/-- The points of `P₁` lie in the rational span of the reference basis of `C₁`. -/
+theorem GlueHyp.memSpan₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
     ∀ x ∈ P₁, x ∈ span ℚ (Set.range C₁.src) := fun x hx =>
   mem_span_rat_of_realize_mem h.hbli (by
     rw [show span ℝ (Set.range fun i => realize b (C₁.src i)) = C₁.srcSpan b from rfl, h.hP₁]
     exact subset_span ⟨x, hx, rfl⟩)
 
 omit [FiniteDimensional ℝ E] in
-private theorem GlueHyp.memSpan₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
+/-- The points of `P₂` lie in the rational span of the reference basis of `C₂`. -/
+theorem GlueHyp.memSpan₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
     ∀ y ∈ P₂, y ∈ span ℚ (Set.range C₂.src) := fun y hy =>
   mem_span_rat_of_realize_mem h.hbli (by
     rw [show span ℝ (Set.range fun i => realize b (C₂.src i)) = C₂.srcSpan b from rfl, h.hP₂]
     exact subset_span ⟨y, hy, rfl⟩)
 
-private theorem GlueHyp.image_applyF₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+/-- An element of the group of `C₁` maps the points of `P₁` onto those of `P₁'`. -/
+theorem GlueHyp.image_applyF₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {g₁ : GL (Fin C₁.d) ℤ} (hg₁ : g₁ ∈ C₁.group) :
     C₁.applyF g₁ '' {x | x ∈ P₁} = {x | x ∈ P₁'} := by
   obtain ⟨t, ht⟩ := CosetF.exists_isoOf h.hb h.hb' h.hC₁
@@ -1011,7 +1033,8 @@ private theorem GlueHyp.image_applyF₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P
   exact image_applyF_eq_of_carries h.hC₁.linearIndependent h.hb'li ht h.memSpan₁
     (h.car₁ t ⟨g₁, hg₁, ht⟩)
 
-private theorem GlueHyp.image_applyF₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+/-- An element of the group of `C₂` maps the points of `P₂` onto those of `P₂'`. -/
+theorem GlueHyp.image_applyF₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {g₂ : GL (Fin C₂.d) ℤ} (hg₂ : g₂ ∈ C₂.group) :
     C₂.applyF g₂ '' {y | y ∈ P₂} = {y | y ∈ P₂'} := by
   obtain ⟨t, ht⟩ := CosetF.exists_isoOf h.hb h.hb' h.hC₂
@@ -1020,7 +1043,7 @@ private theorem GlueHyp.image_applyF₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P
     (h.car₂ t ⟨g₂, hg₂, ht⟩)
 
 /-- The record test, for elements of the external product coset. -/
-private theorem GlueHyp.recordsMatch_iff (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+theorem GlueHyp.recordsMatch_iff (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {g₁ : GL (Fin C₁.d) ℤ} {g₂ : GL (Fin C₂.d) ℤ} (hg₁ : g₁ ∈ C₁.group) (hg₂ : g₂ ∈ C₂.group) :
     RecordsMatch (extProd C₁ C₂).src ((extProd C₁ C₂).image (blockGL g₁ g₂))
         (pairRecords G (glueValues G G' P₁ P₂ P₁' P₂') P₁ P₂)
@@ -1050,7 +1073,7 @@ theorem extInr_mem_span_extProd {y : Vec n} (hy : y ∈ span ℚ (Set.range C₂
 omit [FiniteDimensional ℝ E] in
 /-- The specification of the point filter on the external product and the cross-product
 records. -/
-private theorem GlueHyp.filter_spec (F : PointFilter)
+theorem GlueHyp.filter_spec (F : PointFilter)
     (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
     (F.run (extGram G) (extGram G') (extProd C₁ C₂)
         (pairRecords G (glueValues G G' P₁ P₂ P₁' P₂') P₁ P₂)
@@ -1077,7 +1100,7 @@ private theorem GlueHyp.filter_spec (F : PointFilter)
 
 omit [FiniteDimensional ℝ E] in
 /-- Cross products of realized maps, in rational coordinates. -/
-private theorem GlueHyp.cross_iff (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+theorem GlueHyp.cross_iff (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {W₁ W₁' W₂ W₂' : Submodule ℝ E} {t₁ : SubIso W₁ W₁'} {t₂ : SubIso W₂ W₂'}
     {g₁ : GL (Fin C₁.d) ℤ} {g₂ : GL (Fin C₂.d) ℤ}
     (ht₁ : ∀ i, t₁ (realize b (C₁.src i)) = realize b' (C₁.image g₁ i))
@@ -1091,7 +1114,7 @@ private theorem GlueHyp.cross_iff (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C
   exact Rat.cast_inj.symm
 
 /-- Gluing realized maps of the two pieces along the points. -/
-private theorem GlueHyp.exists_glue (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+theorem GlueHyp.exists_glue (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {V₁' V₂' : Submodule ℝ E} (t₁ : SubIso (C₁.srcSpan b) V₁') (t₂ : SubIso (C₂.srcSpan b) V₂')
     (hcross : ∀ x ∈ P₁, ∀ y ∈ P₂,
       ⟪t₁ (realize b x), t₂ (realize b y)⟫ = ⟪realize b x, realize b y⟫) :
@@ -1103,7 +1126,7 @@ private theorem GlueHyp.exists_glue (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂'
 
 /-- The glued set is nonempty exactly when some pair of the factor cosets preserves the cross
 products. -/
-private theorem GlueHyp.glueSet_nonempty_iff (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
+theorem GlueHyp.glueSet_nonempty_iff (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
     (glueSet (C₁.realized b b') (C₂.realized b b') :
         Set (SubIso (C₁.srcSpan b ⊔ C₂.srcSpan b) (C₁.repSpan b' ⊔ C₂.repSpan b'))).Nonempty ↔
       ∃ g₁ ∈ C₁.group, ∃ g₂ ∈ C₂.group, GlueCross G G' C₁ C₂ P₁ P₂ g₁ g₂ := by
@@ -1124,7 +1147,7 @@ private theorem GlueHyp.glueSet_nonempty_iff (h : GlueHyp b b' G G' P₁ P₂ P�
 
 /-- **Lemma 5, the empty case**: the filter rejects the external product exactly when the glued
 set is empty. -/
-private theorem GlueHyp.glue2F_eq_none_iff (F : PointFilter) (O : MembershipOracle)
+theorem GlueHyp.glue2F_eq_none_iff (F : PointFilter) (O : MembershipOracle)
     (H : HermiteOracle) (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
     glue2F F O H G G' P₁ P₂ P₁' P₂' C₁ C₂ = none ↔
       (glueSet (C₁.realized b b') (C₂.realized b b') :
@@ -1328,20 +1351,22 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {C₁ C₂ : CosetF n n'}
 
 omit [FiniteDimensional ℝ E] in
-private theorem GlueHyp.points_sub₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
+/-- The realized points of `P₁` lie in the source span of `C₁`. -/
+theorem GlueHyp.points_sub₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
     realize b '' {x | x ∈ P₁} ⊆ C₁.srcSpan b := by
   rw [h.hP₁]
   exact subset_span
 
 omit [FiniteDimensional ℝ E] in
-private theorem GlueHyp.points_sub₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
+/-- The realized points of `P₂` lie in the source span of `C₂`. -/
+theorem GlueHyp.points_sub₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
     realize b '' {x | x ∈ P₂} ⊆ C₂.srcSpan b := by
   rw [h.hP₂]
   exact subset_span
 
 omit [FiniteDimensional ℝ E] in
 /-- The realized output basis spans `V₁ + V₂`. -/
-private theorem GlueHyp.span_basis (H : HermiteOracle)
+theorem GlueHyp.span_basis (H : HermiteOracle)
     (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) :
     span ℝ (Set.range fun j => realize b ((spanBasis H (P₁ ++ P₂)).get j)) =
       C₁.srcSpan b ⊔ C₂.srcSpan b := by
@@ -1352,7 +1377,9 @@ private theorem GlueHyp.span_basis (H : HermiteOracle)
   exact List.mem_append
 
 omit [FiniteDimensional ℝ E] in
-private theorem GlueHyp.basis_mem_span (H : HermiteOracle)
+/-- The integral basis `spanBasis H (P₁ ++ P₂)` lies in the rational span of the concatenated
+reference bases of `C₁` and `C₂`. -/
+theorem GlueHyp.basis_mem_span (H : HermiteOracle)
     (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) (j : Fin (spanBasis H (P₁ ++ P₂)).length) :
     (spanBasis H (P₁ ++ P₂)).get j ∈ span ℚ (Set.range (Fin.append C₁.src C₂.src)) :=
   mem_span_rat_of_realize_mem h.hbli (by
@@ -1360,7 +1387,7 @@ private theorem GlueHyp.basis_mem_span (H : HermiteOracle)
     exact subset_span ⟨j, rfl⟩)
 
 /-- The source group of `C₁` permutes the realized points of `P₁`. -/
-private theorem GlueHyp.image_srcIso₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+theorem GlueHyp.image_srcIso₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {h₁ : GL (Fin C₁.d) ℤ} (hh₁ : h₁ ∈ C₁.group) :
     ⇑(CosetF.srcIso h.hb C₁ h₁) '' (realize b '' {x | x ∈ P₁}) = realize b '' {x | x ∈ P₁} := by
   have hq := CosetF.isQIsometry_of_mem_group h.hC₁ hh₁
@@ -1381,7 +1408,7 @@ private theorem GlueHyp.image_srcIso₁ (h : GlueHyp b b' G G' P₁ P₂ P₁' P
   exact hc
 
 /-- The source group of `C₂` permutes the realized points of `P₂`. -/
-private theorem GlueHyp.image_srcIso₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+theorem GlueHyp.image_srcIso₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {h₂ : GL (Fin C₂.d) ℤ} (hh₂ : h₂ ∈ C₂.group) :
     ⇑(CosetF.srcIso h.hb C₂ h₂) '' (realize b '' {x | x ∈ P₂}) = realize b '' {x | x ∈ P₂} := by
   have hq := CosetF.isQIsometry_of_mem_group h.hC₂ hh₂
@@ -1402,7 +1429,7 @@ private theorem GlueHyp.image_srcIso₂ (h : GlueHyp b b' G G' P₁ P₂ P₁' P
   exact hc
 
 /-- The glued representative: realizations of `a₁`, `a₂` and their glue. -/
-private theorem GlueHyp.exists_rep (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+theorem GlueHyp.exists_rep (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {a₁ : GL (Fin C₁.d) ℤ} {a₂ : GL (Fin C₂.d) ℤ} (ha₁ : a₁ ∈ C₁.group) (ha₂ : a₂ ∈ C₂.group)
     (hc : GlueCross G G' C₁ C₂ P₁ P₂ a₁ a₂) :
     ∃ (t₁ : SubIso (C₁.srcSpan b) (C₁.repSpan b')) (t₂ : SubIso (C₂.srcSpan b) (C₂.repSpan b'))
@@ -1419,7 +1446,7 @@ private theorem GlueHyp.exists_rep (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' 
 
 /-- **The descended source automorphisms** (Lemma 5): for `(h₁, h₂)` with `(a₁ h₁, a₂ h₂)`
 preserving the cross products, the realizations of `h₁` and `h₂` glue to an isometry of `V`. -/
-private theorem GlueHyp.exists_descIso (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+theorem GlueHyp.exists_descIso (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {V₁' V₂' : Submodule ℝ E} {t₁ : SubIso (C₁.srcSpan b) V₁'} {t₂ : SubIso (C₂.srcSpan b) V₂'}
     {a₁ : GL (Fin C₁.d) ℤ} {a₂ : GL (Fin C₂.d) ℤ}
     (ht₁ : ∀ i, t₁ (realize b (C₁.src i)) = realize b' (C₁.image a₁ i))
@@ -1446,7 +1473,7 @@ private theorem GlueHyp.exists_descIso (h : GlueHyp b b' G G' P₁ P₂ P₁' P�
   exact e
 
 /-- A descended automorphism permutes the realized points of `P₁ ++ P₂`. -/
-private theorem GlueHyp.image_descIso (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
+theorem GlueHyp.image_descIso (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂)
     {h₁ : GL (Fin C₁.d) ℤ} {h₂ : GL (Fin C₂.d) ℤ} (hh₁ : h₁ ∈ C₁.group) (hh₂ : h₂ ∈ C₂.group)
     {w : SubIso (C₁.srcSpan b ⊔ C₂.srcSpan b) (C₁.srcSpan b ⊔ C₂.srcSpan b)}
     (hw₁ : ∀ x ∈ C₁.srcSpan b, w x = CosetF.srcIso h.hb C₁ h₁ x)
@@ -1530,11 +1557,32 @@ private theorem glueDesc_inv (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ)) {D :
           SubIso.symm_apply_apply _ (hle (mem_sup_right hy))
 
 
+omit [FiniteDimensional ℝ E] in
+/-- **A matrix relating an integral basis to its images under an isometry is an isometry of the
+Gram matrix**: if `B g = Y` and `Y j` realizes `w (B j)` for an isometry `w` of a space containing
+the realized basis, then `g` is an integral isometry of `gramOf G B`. -/
+theorem descGen_isQIsometry (hb : ∀ i j, ⟪b i, b j⟫ = (G i j : ℝ)) {B : List (Vec n)}
+    {Y : Fin B.length → Vec n} {g : GL (Fin B.length) ℤ} (hcol : colComb B.get (ratMat g.1) = Y)
+    {V : Submodule ℝ E} (w : SubIso V V) (hBV : ∀ j, realize b (B.get j) ∈ V)
+    (hwB : ∀ j, realize b (Y j) = w (realize b (B.get j))) : IsQIsometry (gramOf G B) g := by
+  let D : CosetF n n := ⟨B.length, B.get, B.get, []⟩
+  have hD : IsQIsometry (D.gram G) g := by
+    rw [CosetF.isQIsometry_iff_form_srcImage]
+    intro i j
+    have hsi : D.srcImage g = Y := by
+      rw [CosetF.srcImage_eq_colComb]
+      exact hcol
+    rw [hsi]
+    have e : (form G (Y i) (Y j) : ℝ) = (form G (B.get i) (B.get j) : ℝ) := by
+      rw [← inner_realize hb, ← inner_realize hb, hwB, hwB, w.inner_map (hBV i) (hBV j)]
+    exact_mod_cast e
+  exact hD
+
 /-- **Lemma 5, descent.** Let `(a₁, a₂)` preserve the cross products, and let `gs` generate a
 group of block-diagonal pairs `(h₁, h₂)` such that `(a₁ h₁, a₂ h₂)` preserves the cross products,
 containing every such pair relative to `(a₁, a₂)`. Then the descended coset is valid and realizes
 the glued set. -/
-private theorem GlueHyp.descendF_spec (O : MembershipOracle) (H : HermiteOracle)
+theorem GlueHyp.descendF_spec (O : MembershipOracle) (H : HermiteOracle)
     (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) {a₁ : GL (Fin C₁.d) ℤ} {a₂ : GL (Fin C₂.d) ℤ}
     (ha₁ : a₁ ∈ C₁.group) (ha₂ : a₂ ∈ C₂.group) (hc : GlueCross G G' C₁ C₂ P₁ P₂ a₁ a₂)
     {gs : List (GL (Fin (C₁.d + C₂.d)) ℤ)}
@@ -1596,14 +1644,7 @@ private theorem GlueHyp.descendF_spec (O : MembershipOracle) (H : HermiteOracle)
     obtain ⟨g, hg⟩ := exists_gl_colComb_of_image_eq h.hbli hB hBspan hPV w
       (h.image_descIso hh₁ hh₂ hw₁ hw₂) hwB
     have hsrc : D.srcImage g = descSrcF C₁ C₂ B k := hg
-    have hgQ : IsQIsometry (D.gram G) g := by
-      rw [CosetF.isQIsometry_iff_form_srcImage]
-      intro i j
-      rw [hsrc]
-      have e : (form G (descSrcF C₁ C₂ B k i) (descSrcF C₁ C₂ B k j) : ℝ) =
-          (form G (B.get i) (B.get j) : ℝ) := by
-        rw [← inner_realize h.hb, ← inner_realize h.hb, hwB, hwB, w.inner_map (hBV i) (hBV j)]
-      exact_mod_cast e
+    have hgQ : IsQIsometry (D.gram G) g := descGen_isQIsometry h.hb hg w hBV hwB
     have hagree : ∀ y ∈ D.srcSpan b, CosetF.srcIso h.hb D g y = w y := fun y hy =>
       LinearMap.eqOn_span (s := Set.range fun j => realize b (D.src j))
         (f := (CosetF.srcIso h.hb D g).toLinearMap) (g := w.toLinearMap)
@@ -1748,7 +1789,7 @@ private theorem GlueHyp.descendF_spec (O : MembershipOracle) (H : HermiteOracle)
 
 /-- **Lemma 5, the nonempty case**: the output is valid, realizes the glued set, and has at most
 `⌊log₂ 3^(d²)⌋` generators. -/
-private theorem GlueHyp.glue2F_eq_some (F : PointFilter) (O : MembershipOracle)
+theorem GlueHyp.glue2F_eq_some (F : PointFilter) (O : MembershipOracle)
     (H : HermiteOracle) (h : GlueHyp b b' G G' P₁ P₂ P₁' P₂' C₁ C₂) {C : CosetF n n'}
     (hC : glue2F F O H G G' P₁ P₂ P₁' P₂' C₁ C₂ = some C) :
     C.Valid G G' ∧
