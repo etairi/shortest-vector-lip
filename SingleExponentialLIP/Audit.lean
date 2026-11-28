@@ -161,6 +161,8 @@ import SingleExponentialLIP.WordRAM.Linear.IsotypicSummands2
 import SingleExponentialLIP.WordRAM.Shell.Glue
 import SingleExponentialLIP.WordRAM.Machine.Step5Triples
 import Lean.Util.CollectAxioms
+import SingleExponentialLIP.WordRAM.Groups.RemoveRadical
+import SingleExponentialLIP.WordRAM.Groups.RemoveRadical2
 
 /-!
 # Kernel audit

@@ -102,6 +102,8 @@ lean_lib SingleExponentialLIP where
     `SingleExponentialLIP.WordRAM.Groups.RadicalRemoval5, `SingleExponentialLIP.WordRAM.Linear.IsotypicSummands,
     `SingleExponentialLIP.WordRAM.Linear.IsotypicSummands2, `SingleExponentialLIP.WordRAM.Shell.Glue,
     `SingleExponentialLIP.WordRAM.Machine.Step5Triples, `SingleExponentialLIP.Groups.Cosets,
+    `SingleExponentialLIP.WordRAM.Groups.RemoveRadical,
+    `SingleExponentialLIP.WordRAM.Groups.RemoveRadical2,
     `SingleExponentialLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
