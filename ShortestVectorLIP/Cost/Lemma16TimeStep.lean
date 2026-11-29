@@ -806,11 +806,11 @@ def stepU (MC : MembershipCode M) (CQ : SimpleQuotientRepCode OL) (CF : FactorCo
       prodC (uT C d) (uT C d) d (uL d bq) + homU MC CQ CF K C d bq s)) + 10
 
 /-- **The halving step code at a state that occurs** (Level F: `StateFacts`, for `Q` positive
-definite and `d ≥ 1`; [KP89] and a Jordan constant `C` for the transversal, Lemma 14): its
+definite and `d ≥ 1`; a Jordan constant `C` for the transversal, Lemma 14): its
 instruction bound `StepW.stepTime MC CQ CF P16 O15 O11 O6 w Q S D` is at most
 `stepU MC CQ CF K C d (matBits Q) |S|`, for every word size `w` and all Lemma 10 codes `K`
 (through `facB K`). -/
-theorem stepTime_le_stepU (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+theorem stepTime_le_stepU {C : ℕ} (hC : JordanSectionBound.{0} C)
     (MC : MembershipCode M) (CQ : SimpleQuotientRepCode OL) (CF : FactorCode FO)
     (K : Lemma10W.Codes M P16 O15 O11 O6 OL) (w : ℕ) {d : ℕ} (hd : 1 ≤ d) {Q : Mat d}
     (hQ : Q.PosDef) {S : List (GL (Fin d) ℤ)} {D : HData d}
@@ -860,7 +860,7 @@ theorem stepTime_le_stepU (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBou
     rw [frontF_snd_snd_eq]
     exact hR.append (BSBounds.ht_rowsOf_sumMat_le FO hQ (Lemma16W.ht_le_matBits Q) hisoN I)
   -- the transversals
-  have hT := length_stepTr_le (M := M) (FO := FO) hKP hC hQ hd st.inv hm
+  have hT := length_stepTr_le (M := M) (FO := FO) hC hQ hd st.inv hm
   have h₁ : 1 ≤ (frontF M (rho0 M P16 O15 O11 O6 OL S) D).1.2.length := by
     rw [frontF_fst_eq]
     exact one_le_length_stabF_snd M _ _ _ _

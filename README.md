@@ -18,11 +18,10 @@ theorem compactLatticeIsomorphismTheorem_of_citedResults (h : CitedResults) :
 `Quot.sound`). [`CitedResults`](ShortestVectorLIP/Final.lean) bundles exactly the results the
 paper cites rather than proves, each stated as close to its source as possible:
 
-- six structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
+- five structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
   reducible linear groups), [GK00] (finite nonabelian simple groups are 2-generated), [Rob24]
   (abelian normal subgroups of index at most `60^{n-1}` in finite linear groups without large
-  alternating composition factors), [KP89] (abelian quotients of permutation groups of degree `n`
-  have order at most `3^{n/3}`), and [Col07] Theorem A and Corollary 3 (Jordan's theorem). [GK00],
+  alternating composition factors), and [Col07] Theorem A and Corollary 3 (Jordan's theorem). [GK00],
   [Rob24] and [Col07] Theorem A depend on the classification of finite simple groups, as do
   [Bab16], [KL90] and [LST26] below. So does the proof of [HM16] as stated, through its case of
   almost quasisimple groups; the formalization applies [HM16] only to solvable groups, where that
@@ -34,7 +33,12 @@ paper cites rather than proves, each stated as close to its source as possible:
   quotient-group algorithms of [KL90] (P16, P15, P11, P6) and [LST26].
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
-(`nonempty_citedResults_iff`). Everything else is proved:
+(`nonempty_citedResults_iff`). The paper also cites [KP89] (abelian quotients of permutation groups
+of degree `n` have order at most `3^{n/3}`) for Lemma 12. Lemma 14 uses that bound only through
+`3^{m/3} ≤ 2^m`, and [`AbelianQuotientBound.lean`](ShortestVectorLIP/Groups/AbelianQuotientBound.lean)
+proves the weaker `2^n` without [KP89] and without the classification of finite simple groups.
+So [KP89] is not a hypothesis; the paper's sharper statements remain available as side results
+that assume it. Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
@@ -147,7 +151,8 @@ and `Quot.sound`.
 | [Cost/PotentialTree.lean](ShortestVectorLIP/Cost/PotentialTree.lean) | The potential call tree of Algorithm 1.1 and `Shell_D` |
 | [Cost/PotentialTreeFacts.lean](ShortestVectorLIP/Cost/PotentialTreeFacts.lean), [Cost/PotentialTreeValid.lean](ShortestVectorLIP/Cost/PotentialTreeValid.lean) | Validity of the potential call tree and its `2^{2^199 n}` node bound |
 | [Lattice/GramRealization.lean](ShortestVectorLIP/Lattice/GramRealization.lean) | Realizing rational Gram matrices in Euclidean space; the bridge to lattice transporters |
-| [Groups/AbelianSections.lean](ShortestVectorLIP/Groups/AbelianSections.lean) | Lemma 12, first part, with the Kovács–Praeger bound as a hypothesis |
+| [Groups/AbelianSections.lean](ShortestVectorLIP/Groups/AbelianSections.lean) | Lemma 12, first part, in the paper's form with the Kovács–Praeger bound as a hypothesis (not used by Theorem 1) |
+| [Groups/AbelianQuotientBound.lean](ShortestVectorLIP/Groups/AbelianQuotientBound.lean) | Abelian quotients of permutation groups of degree `n` have order at most `2^n`; Lemma 12's abelian section bound in the form Lemma 14 uses |
 | [WordRAM/Bignum/Basic.lean](ShortestVectorLIP/WordRAM/Bignum/Basic.lean) | Canonical multi-word blocks (`Nat.digits` in base `2^{⌊w/2⌋}`), frame lemmas, conventions |
 | [WordRAM/Numbers.lean](ShortestVectorLIP/WordRAM/Numbers.lean) | Memory representation of integers, rationals, vectors and matrices |
 | [WordRAM/Bignum/](ShortestVectorLIP/WordRAM/Bignum/) `Compare`, `Add`, `Sub`, `Shift`, `Mul`, `DivMod`, `Gcd`, `Int`, `IntDiv` | Word-RAM routines with `ExecWithin` contracts and explicit instruction bounds |

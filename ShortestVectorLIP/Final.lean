@@ -13,10 +13,10 @@ This module pins down the statement of the end-to-end theorem of the formalizati
 Isomorphism in Single-Exponential Time via the Geometry of Shortest Vectors*: Theorem 1 on the word
 RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 
-* **the cited results** (`CitedResults`): the six structural results on finite groups of
-  `Cited/Structural.lean` and `Groups/AbelianSections.lean` that the proofs use, and, for each of
-  the twelve cited algorithms, a Level-F oracle (function and specification) together with a
-  word-RAM code meeting its contract (`WordRAM/OracleContracts.lean`, `WordRAM/Groups/Orbit.lean`);
+* **the cited results** (`CitedResults`): the five structural results on finite groups of
+  `Cited/Structural.lean` that the proofs use, and, for each of the twelve cited algorithms, a
+  Level-F oracle (function and specification) together with a word-RAM code meeting its contract
+  (`WordRAM/OracleContracts.lean`, `WordRAM/Groups/Orbit.lean`);
 * **the remaining word-RAM pieces** (`RemainingCodes`; built in `FinalCompose.lean`,
   `FinalCompose2.lean` and `Cost/`, from which `Main.lean` concludes): the codes of Step 4 (one per
   instance, with the same code part on all instances), the code parts and per-instance contracts of
@@ -51,7 +51,7 @@ valid data, and validity cannot be carried by the answers of the recursion (the 
 ## The cited results and the instantiation
 
 * `CitedResults` (fields documented with their citations); `nonempty_citedResults_iff`: an
-  element exists exactly when the six structural results hold and, for each cited algorithm, some
+  element exists exactly when the five structural results hold and, for each cited algorithm, some
   oracle has a code (`∃ O, Nonempty (…Code O)`).
 * Derived from `h : CitedResults`: the point filter `h.PF = guardedPF (pointFilterOf …)` (Corollary
   1, Level F; pruned and with valid outputs, `h.PF_pruned`, `h.PF_validOut`, as the cost analysis
@@ -256,13 +256,15 @@ end Algorithm
 open Algorithm WordRAM
 
 /-- **The cited results**, exactly the hypotheses of the final theorem: the structural results on
-finite groups used by the proofs (`Cited/Structural.lean`, `Groups/AbelianSections.lean`), and,
-for each algorithm the paper cites, a Level-F oracle (`Algorithm/Oracles.lean`,
-`Algorithm/CitedOracles.lean`: a function with its specification) together with a word-RAM code
-computing that function within the cited bound (`WordRAM/OracleContracts.lean`; constructive
-membership in `WordRAM/Groups/Orbit.lean`). An element exists exactly when every cited statement
-holds (`nonempty_citedResults_iff`). The structural results [HM16], [GK00], [Rob24] enter through
-Lemma 10 (Corollary 1 and Lemma 16), [KP89] and [Col07] through Lemma 12 (Lemma 16 only). -/
+finite groups used by the proofs (`Cited/Structural.lean`), and, for each algorithm the paper
+cites, a Level-F oracle (`Algorithm/Oracles.lean`, `Algorithm/CitedOracles.lean`: a function with
+its specification) together with a word-RAM code computing that function within the cited bound
+(`WordRAM/OracleContracts.lean`; constructive membership in `WordRAM/Groups/Orbit.lean`). An
+element exists exactly when every cited statement holds (`nonempty_citedResults_iff`). The
+structural results [HM16], [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
+[Col07] through Lemma 12 (Lemma 16 only). The abelian section bound of Lemma 12 is proved, in the
+weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
+`Groups/AbelianQuotientBound.lean`), so [KP89] is not a hypothesis. -/
 structure CitedResults where
   /-- **[HM16, Theorem 1.1]** (Halasi–Maróti, `HalasiMaroti`): a `p`-solvable completely reducible
   linear group over `𝔽_p` has a strong base of size at most `3` (at most `2` for `p ≥ 5`). Used in
@@ -275,10 +277,6 @@ structure CitedResults where
   `GL(n, ℂ)` with no alternating composition factor of degree greater than `151` has an abelian
   normal subgroup of index at most `60^{n-1}`. Used in Lemma 10. -/
   robinson : RobinsonBound
-  /-- **[KP89, Corollary, p. 284]** (Kovács–Praeger, `KovacsPraeger`): the largest abelian quotient
-  of a permutation group of degree `n` has order at most `3^{n/3}` (cubed form). Used in Lemma 12,
-  hence in Lemmas 14 and 16. -/
-  kovacsPraeger : KovacsPraeger
   /-- **[Col07, Theorem A]** (Collins, `CollinsTheoremA`): Jordan's theorem with index at most
   `(n + 1)!` for `n ≥ 71`. Used in Lemma 12 (`exists_jordanSectionBound`). -/
   collinsA : CollinsTheoremA
@@ -348,12 +346,11 @@ structure CitedResults where
   /-- Its word-RAM code (`SimpleQuotientRepCode`, time `(c (s + 1))^c`). -/
   CQ : SimpleQuotientRepCode OL
 
-/-- **The cited results exist exactly when every cited statement holds**: the six structural
+/-- **The cited results exist exactly when every cited statement holds**: the five structural
 results, and for each cited algorithm an oracle together with a word-RAM code meeting its
 contract. -/
 theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
-    (HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ KovacsPraeger ∧ CollinsTheoremA ∧
-      CollinsCorollary3) ∧
+    (HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA ∧ CollinsCorollary3) ∧
     (∃ O : VoronoiOracle, Nonempty (VoronoiCode O)) ∧
     (∃ O : SquareHNFOracle, Nonempty (SquareHNFCode O)) ∧
     (∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O)) ∧
@@ -368,14 +365,14 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
     (∃ O : SimpleQuotientRepOracle, Nonempty (SimpleQuotientRepCode O)) := by
   constructor
   · rintro ⟨h⟩
-    exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.kovacsPraeger, h.collinsA,
-      h.collins3⟩, ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.O, ⟨h.CH⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
-      ⟨h.MO, ⟨h.MC⟩⟩, ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.FO, ⟨h.CF⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
+    exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.collinsA, h.collins3⟩,
+      ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.O, ⟨h.CH⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩, ⟨h.MO, ⟨h.MC⟩⟩,
+      ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.FO, ⟨h.CF⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
       ⟨h.O11, ⟨h.C11⟩⟩, ⟨h.O6, ⟨h.C6⟩⟩, ⟨h.OL, ⟨h.CQ⟩⟩⟩
-  · rintro ⟨⟨h1, h2, h3, h4, h5, h6⟩, ⟨VO, ⟨CV⟩⟩, ⟨O, ⟨CH⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
+  · rintro ⟨⟨h1, h2, h3, h4, h5⟩, ⟨VO, ⟨CV⟩⟩, ⟨O, ⟨CH⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
       ⟨MO, ⟨MC⟩⟩, ⟨CL, ⟨CLC⟩⟩, ⟨FO, ⟨CF⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
       ⟨O6, ⟨C6⟩⟩, ⟨OL, ⟨CQ⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, h4, h5, h6, VO, CV, O, CH, SO, CS, GO, CG, MO, MC, CL, CLC, FO, CF, P16,
+    exact ⟨⟨h1, h2, h3, h4, h5, VO, CV, O, CH, SO, CS, GO, CG, MO, MC, CL, CLC, FO, CF, P16,
       CP, O15, C15, O11, C11, O6, C6, OL, CQ⟩⟩
 
 namespace CitedResults
@@ -420,11 +417,11 @@ theorem PF_validOut : h.PF.ValidOut :=
     h.P16 h.O15 h.O11 h.O6 h.OL)
 
 /-- **The balanced split for a Jordan constant** `C` (Lemma 16, Level F): `balancedSplitOf` (from
-[KP89], [Col07] through `C`, the hypotheses of Lemma 10 and the oracles, including [LLL82]) under
+[Col07] through `C`, the hypotheses of Lemma 10 and the oracles, including [LLL82]) under
 the guard `bsGuard` (`guardedBS`). Its `run` does not depend on `C` (`bsOf_run`). -/
 def bsOf (C : ℕ) (hC : JordanSectionBound.{0} C) : BalancedSplit :=
-  guardedBS (balancedSplitOf h.kovacsPraeger C hC h.halasiMaroti h.guralnickKantor h.robinson h.MO
-    h.P16 h.O15 h.O11 h.O6 h.OL h.FO)
+  guardedBS (balancedSplitOf C hC h.halasiMaroti h.guralnickKantor h.robinson h.MO h.P16 h.O15
+    h.O11 h.O6 h.OL h.FO)
 
 /-- The `run` of `h.bsOf C hC` is the guarded `balancedSplitF`, for every Jordan constant. -/
 theorem bsOf_run (C : ℕ) (hC : JordanSectionBound.{0} C) {w : ℕ} (Q : Matrix (Fin w) (Fin w) ℚ)
@@ -636,7 +633,7 @@ end RemainingCodes
 /-! ### The final theorem -/
 
 /-- **Theorem 1 on the word RAM from the cited results and the remaining codes.** Given the cited
-results `h` (the structural results [HM16], [GK00], [Rob24], [KP89], [Col07], and the oracles of
+results `h` (the structural results [HM16], [GK00], [Rob24], [Col07], and the oracles of
 [MV13], [KB79], [FSG23], [Bab16], [KL90], [SW19], [LLL82], [LST26] with their word-RAM codes) and
 the remaining pieces `R` (the codes of Steps 4 and 5 with instance-independent code parts, and the
 cost bound on the instances with `n = n'`), `CompactLatticeIsomorphismTheorem` holds, with the one

@@ -38,8 +38,8 @@ correct, and discharges the interface `BalancedSplit` of `Algorithm/Interfaces.l
 * `halvingStepF_spec` (Lemma 14 computed): from a state satisfying (21), `StepSpec`: either a
   subgroup with a transversal of length `≤ 2^{(C+21)(L(m,w)+w)}` and a basis of a balanced invariant
   subspace, or a new state satisfying (21) on at most `⌈m/2⌉` symbols with a transversal of length
-  `≤ 2^{(C+21) L(m,w)}`, for every Jordan constant `C` (`JordanSectionBound C`) and [KP89]. The
-  computed subgroups are exactly the stabilizers used in `Groups/Halving` (via
+  `≤ 2^{(C+21) L(m,w)}`, for every Jordan constant `C` (`JordanSectionBound C`). The computed
+  subgroups are exactly the stabilizers used in `Groups/Halving` (via
   `homogeneous_explicit` for the homogeneous case), so its index lemmas apply. `homStepF_spec`
   covers the homogeneous part, under the hypotheses `HomCtx` that `homCtx_of_pickF_eq_large`
   establishes in the large case of the dichotomy.
@@ -869,7 +869,7 @@ the outcome of `homStepF` meets `StepSpec`. The computed subgroups are exactly t
 `homogeneous_explicit`: `P₁ = C(J)` (`J = A` or `B`, selected by the computed dimensions), and in
 case `J = B`, `P₂ = P₁ ∩ C(ρ(N₂ ∩ P₁))`, the new symbols `Ω₂` and `T''` a `ρ(N₂ ∩ P₂)`-isotypic
 intersection. -/
-theorem homStepF_spec (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+theorem homStepF_spec {C : ℕ} (hC : JordanSectionBound.{0} C)
     (M : MembershipOracle) (FO : FactorOracle) {Q : Isotypic.Mat w} (hQ : Q.PosDef) {m : ℕ}
     {sym : GL (Fin w) ℤ → Equiv.Perm (Fin m)} {g₀ n₁ : List (GL (Fin w) ℤ)}
     {eqs' : List (Vec w)} (h : HomCtx Q m sym g₀ n₁ eqs') {Γ : Subgroup (GL (Fin w) ℤ)}
@@ -910,7 +910,7 @@ theorem homStepF_spec (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{
     h.cen g g.2 c c.2 hc
   have hρapp : ∀ g : closureList g₀, ρ g = resT (eqsSub eqs') (rm g) := fun g => rfl
   obtain ⟨hcaseA, hcaseB⟩ :=
-    homogeneous_explicit hKP hC ρ σ s hs' hTw h.lt N₁H hN₁H hcen hsimple
+    homogeneous_explicit hC ρ σ s hs' hTw h.lt N₁H hN₁H hcen hsimple
   have hdimA : finrank ℚ (algOf ρ N₁H) =
       resRank (eqsBasis eqs') (Isotypic.algBasis (n₁.map rm)) := by
     rw [hAH]
@@ -1549,11 +1549,11 @@ theorem homCtx_of_pickF_eq_large (M : MembershipOracle) (FO : FactorOracle) {Q :
         exact hT v (hT'le hv) }
 
 /-- **Specification of the halving step** (Lemma 14, computed): from a state satisfying (21), the
-outcome of `halvingStepF` meets `StepSpec` for every Jordan constant `C` (with [KP89]). The
-subgroups computed by orbit search are exactly those of the mathematics: the setwise stabilizer
-`P_s` of `Ω₁`, the centralizer `P₀ = P_s ∩ C(F)` of `F = ℚ[ρ(ker σ)]`, the stabilizer of a
-balanced sum of `N₁`-isotypic intersections, and the subgroups of `homStepF`. -/
-theorem halvingStepF_spec (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+outcome of `halvingStepF` meets `StepSpec` for every Jordan constant `C`. The subgroups computed
+by orbit search are exactly those of the mathematics: the setwise stabilizer `P_s` of `Ω₁`, the
+centralizer `P₀ = P_s ∩ C(F)` of `F = ℚ[ρ(ker σ)]`, the stabilizer of a balanced sum of
+`N₁`-isotypic intersections, and the subgroups of `homStepF`. -/
+theorem halvingStepF_spec {C : ℕ} (hC : JordanSectionBound.{0} C)
     (M : MembershipOracle) (FO : FactorOracle) {Q : Isotypic.Mat w} (hQ : Q.PosDef)
     {st : HState w} (hst : StateInv Q st) :
     StepSpec Q (closureList st.gens) st.m C (halvingStepF M FO st) := by
@@ -1773,7 +1773,7 @@ theorem halvingStepF_spec (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBou
       exact hb2
   · /- The large summand: the homogeneous part (`homCtx_of_pickF_eq_large`). -/
     next i heq =>
-    exact homStepF_spec hKP hC M FO hQ
+    exact homStepF_spec hC M FO hQ
       (homCtx_of_pickF_eq_large M FO hQ hst (by rw [dimsF_eq]; exact heq)) hP₀Γ
       (htr₁.prod htr₂ hP₀Ps hPsΓ) hlen₁₂
 
@@ -2057,7 +2057,7 @@ theorem FinalSpec.mono {Q : Isotypic.Mat w} {G : Subgroup (GL (Fin w) ℤ)} {B B
 /-- **Specification of the loop**: from a state satisfying (21) with a transversal of length
 `≤ B` of its group in `G`, the loop returns `H`, a transversal of `H` in `G` of length
 `≤ B · 2^{e(m)}`, and a balanced `H`-invariant subspace (fuel at least the number of symbols). -/
-theorem loopF_spec (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+theorem loopF_spec {C : ℕ} (hC : JordanSectionBound.{0} C)
     (M : MembershipOracle) (FO : FactorOracle) {Q : Isotypic.Mat w} (hQ : Q.PosDef) (hw : 2 ≤ w) :
     ∀ (fuel : ℕ) (st : HState w) (tr : List (GL (Fin w) ℤ)) (G : Subgroup (GL (Fin w) ℤ))
       (B : ℕ), StateInv Q st → st.m ≤ fuel → closureList st.gens ≤ G →
@@ -2075,7 +2075,7 @@ theorem loopF_spec (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} 
     split_ifs with hm1
     · exact (terminalF_spec M hQ hst hm1 hw hG htr hB).mono
         (Nat.mul_le_mul_left _ (two_mul_sq_le_pow_expRest C w st.m))
-    · have hstep := halvingStepF_spec hKP hC M FO hQ hst
+    · have hstep := halvingStepF_spec hC M FO hQ hst
       cases hout : halvingStepF M FO st with
       | balanced H tr' S =>
         rw [hout] at hstep
@@ -2136,9 +2136,9 @@ theorem isField_kerAlgT_init {d : ℕ} {S : List (GL (Fin d) ℤ)} {out : Lemma1
 
 /-- **Lemma 16** (*A balanced subspace with a small orbit*): `balancedSplitF` meets
 `BalancedSplit.spec` with the explicit constant `c = cOf C = 1763 (C + 21) + 32`, for every Jordan
-constant `C` (`JordanSectionBound C`, from [Col07]), assuming [KP89] (Lemma 12) and the hypotheses
-of Lemma 10 ([HM16], [GK00], [Rob24]); the oracles carry their specifications. -/
-theorem balancedSplitF_spec (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+constant `C` (`JordanSectionBound C`, from [Col07]; Lemma 12), assuming the hypotheses of
+Lemma 10 ([HM16], [GK00], [Rob24]); the oracles carry their specifications. -/
+theorem balancedSplitF_spec {C : ℕ} (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound)
     (M : MembershipOracle) (P16 : QuotientSolvableRadicalOracle) (O15 : QuotientSocleOracle)
     (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
@@ -2172,13 +2172,13 @@ theorem balancedSplitF_spec (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionB
     refine ⟨hL.T_mem, fun g hg => ?_, hL.T_distinct⟩
     obtain ⟨t, ht, htg⟩ := hL.T_cover g hg
     exact ⟨t, ht, t⁻¹ * g, htg, (mul_inv_cancel_left t g).symm⟩
-  have hfin := loopF_spec hKP hC M FO hQ hw (L.m + 1) _ L.T (closureList S) (2 ^ (24 * w)) hst₀
+  have hfin := loopF_spec hC M FO hQ hw (L.m + 1) _ L.T (closureList S) (2 ^ (24 * w)) hst₀
     (by show L.m ≤ L.m + 1; omega) hJS htr₀ hL.T_length
   obtain ⟨-, hle, ⟨-, hcov, -⟩, hlen, hli, hinv, h1, h2⟩ := hfin
   refine ⟨fun h hh => hle (Subgroup.subset_closure hh), fun t ht => ?_, fun g hg => ?_, ?_,
     hli, hinv, h1, h2⟩
   · obtain ⟨hTmem, -, -⟩ := (show IsLeftTransversal (closureList S) (closureList out.1) out.2.1 from
-      (loopF_spec hKP hC M FO hQ hw (L.m + 1) _ L.T (closureList S) (2 ^ (24 * w)) hst₀
+      (loopF_spec hC M FO hQ hw (L.m + 1) _ L.T (closureList S) (2 ^ (24 * w)) hst₀
         (by show L.m ≤ L.m + 1; omega) hJS htr₀ hL.T_length).2.2.1)
     exact hTmem t ht
   · obtain ⟨t, ht, k, hk, rfl⟩ := hcov g hg
@@ -2199,9 +2199,9 @@ open BalancedSplitF
 
 /-- **The balanced split of Lemma 16**, built from `balancedSplitF` and its specification, for a
 Jordan constant `C` (taken as a parameter so that the construction is computable; the final
-theorem obtains it from `exists_jordanSectionBound`), under [KP89] and the hypotheses of
-Lemma 10. It discharges the interface `BalancedSplit`, with `c = cOf C`. -/
-def balancedSplitOf (hKP : KovacsPraeger) (C : ℕ) (hC : JordanSectionBound.{0} C)
+theorem obtains it from `exists_jordanSectionBound`), under the hypotheses of Lemma 10. It
+discharges the interface `BalancedSplit`, with `c = cOf C`. -/
+def balancedSplitOf (C : ℕ) (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound)
     (M : MembershipOracle) (P16 : QuotientSolvableRadicalOracle) (O15 : QuotientSocleOracle)
     (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
@@ -2209,16 +2209,16 @@ def balancedSplitOf (hKP : KovacsPraeger) (C : ℕ) (hC : JordanSectionBound.{0}
   c := cOf C
   run := balancedSplitF M P16 O15 O11 O6 OL FO
   spec := fun Q S hQ hS hw =>
-    balancedSplitF_spec hKP hC hHM hGK hRob M P16 O15 O11 O6 OL FO Q S hQ hS hw
+    balancedSplitF_spec hC hHM hGK hRob M P16 O15 O11 O6 OL FO Q S hQ hS hw
 
 /-- **Theorem 1's output specification with Corollary 1 and Lemma 16 implemented**:
 `isCompactIso_lipF` with the point filter `pointFilterOf` and the balanced split `balancedSplitOf`,
 so no internal interface remains. For positive definite rational `G`, `G'`, the answer is `none`
 exactly when `Iso(G, G') = ∅`, and otherwise `(U, S)` with `U ∈ Iso(G, G')`, `⟨S⟩ = Aut(G)` and
-`Iso(G, G') = U Aut(G)`. Hypotheses: [HM16], [GK00], [Rob24] (Lemma 10), [KP89] and a Jordan
-constant `C` ([Col07], Lemma 12); the oracles carry their specifications. -/
+`Iso(G, G') = U Aut(G)`. Hypotheses: [HM16], [GK00], [Rob24] (Lemma 10) and a Jordan constant
+`C` ([Col07], Lemma 12); the oracles carry their specifications. -/
 theorem isCompactIso_lipF_balancedSplitOf (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0})
-    (hRob : RobinsonBound) (hKP : KovacsPraeger) (C : ℕ) (hC : JordanSectionBound.{0} C)
+    (hRob : RobinsonBound) (C : ℕ) (hC : JordanSectionBound.{0} C)
     (CL : CanonLabelingOracle) (M : MembershipOracle) (P16 : QuotientSolvableRadicalOracle)
     (O15 : QuotientSocleOracle) (O11 : QuotientChiefSeriesOracle)
     (O6 : QuotientCentralizerOracle) (OL : SimpleQuotientRepOracle) (FO : FactorOracle)
@@ -2226,7 +2226,7 @@ theorem isCompactIso_lipF_balancedSplitOf (hHM : HalasiMaroti) (hGK : GuralnickK
     {n n' : ℕ} {G : Matrix (Fin n) (Fin n) ℚ} {G' : Matrix (Fin n') (Fin n') ℚ} (hG : G.PosDef)
     (hG' : G'.PosDef) :
     (lipF (pointFilterOf hHM hGK hRob CL M P16 O15 O11 O6 OL)
-      (balancedSplitOf hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO) M HO VO GO SO G G').IsCompactIso
+      (balancedSplitOf C hC hHM hGK hRob M P16 O15 O11 O6 OL FO) M HO VO GO SO G G').IsCompactIso
         G G' :=
   isCompactIso_lipF _ _ M HO VO GO SO hG hG'
 

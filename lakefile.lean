@@ -315,6 +315,7 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Cost.Lemma16TimeStep2,
     `ShortestVectorLIP.Main,
     `ShortestVectorLIP,
+    `ShortestVectorLIP.Groups.AbelianQuotientBound,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

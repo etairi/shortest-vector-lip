@@ -34,12 +34,12 @@ form `codeOf_code`).
   input, within `time K SC TC w Q S` instructions (the guard, and under the guard Lemma 10, the
   data of `ρ`, the loop at its cost `loopTime`, and the conversion, all at the bit lengths of `Q`
   (`matBits Q`) and the actual counts).
-* **`balancedSplitCodeOf`**: a `BalancedSplitCode (guardedBS (balancedSplitOf hKP C hC hHM hGK hRob
+* **`balancedSplitCodeOf`**: a `BalancedSplitCode (guardedBS (balancedSplitOf C hC hHM hGK hRob
   M P16 O15 O11 O6 OL FO))`, and `balancedSplitCodeOf_code` (`rfl`).
 
 The validity used inside the loop (`StepValid`) comes from the guard (`posDef_of_bsGuard`,
 `isQIsometry_of_bsGuard`) and from Lemma 10 at Level F (`lemma10F_spec`, assuming [HM16], [GK00],
-[Rob24]); Lemma 14 (`halvingStepF_spec`) assumes [KP89] and the Jordan constant `C`.
+[Rob24]); Lemma 14 (`halvingStepF_spec`) assumes the Jordan constant `C`.
 -/
 
 namespace ShortestVectorLIP.WordRAM.Lemma16W
@@ -532,7 +532,7 @@ theorem mainA_exec (K : Lemma10W.Codes M P16 O15 O11 O6 OL)
 set_option maxHeartbeats 16000000 in
 /-- **The loop call.** -/
 theorem mainC_exec (K : Lemma10W.Codes M P16 O15 O11 O6 OL)
-    (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP : KovacsPraeger) {C : ℕ}
+    (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) {C : ℕ}
     (hC : JordanSectionBound.{0} C) {w : ℕ} (hw : 2 ≤ w) (x : Data (48 + tbk K SC TC))
     {d L F fuel₀ : ℕ} {Q : Matrix (Fin d) (Fin d) ℚ} {S : List (GL (Fin d) ℤ)} {D : HData d}
     {tr : List (GL (Fin d) ℤ)}
@@ -617,7 +617,7 @@ theorem mainC_exec (K : Lemma10W.Codes M P16 O15 O11 O6 OL)
   have htr₁ : TupleTransporterW.GLPairListAt w x₁.mem (x₁.regs p19) tr F := by
     rw [e₁₉, em₁]; exact htr
   obtain ⟨y₁, hy₁, hD, hframe⟩ := ExecWithin.rename_post (bank_injective K SC TC (hP K SC TC))
-    (LoopW.loop_exec SC TC hKP hC hw (x₁.comap (bank K SC TC (hP K SC TC))) (L := L) (Q := Q)
+    (LoopW.loop_exec SC TC hC hw (x₁.comap (bank K SC TC (hP K SC TC))) (L := L) (Q := Q)
       (S := S) (D := D) (tr := tr) (fuel₀ := fuel₀) (show x₁.regs p12 = radix w from e₁₂)
       (show x₁.regs p13 = w / 2 from e₁₃) (show x₁.regs p11 = d from e₁₁)
       (show x₁.regs p14 = F from e₁₄) hQ hS hd hL hst₁ hρ₁ htr₁ (show x₁.regs p20 = fuel₀ from e₂₀)
@@ -803,9 +803,9 @@ below the frontier `f`, `radix w` in `beta`, `w / 2` in `half`, `w ≥ 2`, and `
 word, the program writes `if bsGuard Q S then balancedSplitF M P16 O15 O11 O6 OL FO Q S else
 ([], [], [])` as the record `BSOutAt` at `res`, within `time K SC TC w Q S` instructions (which
 also bound the cells used); memory below `f`, `pq`, `ps`, `beta` and `half` are unchanged.
-Assumes [KP89], a Jordan constant `C`, [HM16], [GK00] and [Rob24] (the validity of the states). -/
+Assumes a Jordan constant `C`, [HM16], [GK00] and [Rob24] (the validity of the states). -/
 theorem exec (K : Lemma10W.Codes M P16 O15 O11 O6 OL) (SC : StepCode M FO P16 O15 O11 O6 OL)
-    (TC : TermCode M) (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+    (TC : TermCode M) {C : ℕ} (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound) {w : ℕ}
     (x : Data (48 + tbk K SC TC)) {k f : ℕ} {Q : Matrix (Fin k) (Fin k) ℚ}
     {S : List (GL (Fin k) ℤ)} (hw : 2 ≤ w) (hbeta : x.regs beta = radix w)
@@ -968,7 +968,7 @@ theorem exec (K : Lemma10W.Codes M P16 O15 O11 O6 OL) (SC : StepCode M FO P16 O1
     have hle : closureList (initData M P16 O15 O11 O6 OL S).gens ≤ closureList S :=
       (Subgroup.closure_le _).2 fun g hg => hL10.gens_mem g hg
     obtain ⟨z₃, hz₃, c₁, c₂, c₃, c₄, c₅, c₆, c₇⟩ :=
-      mainC_exec K SC TC hKP hC hw z₂ (L := isoLQ Q) (Q := Q) (S := S)
+      mainC_exec K SC TC hC hw z₂ (L := isoLQ Q) (Q := Q) (S := S)
         (D := initData M P16 O15 O11 O6 OL S) (tr := (Lemma10.lemma10F M P16 O15 O11 O6 OL S).T)
         (by rw [km beta (by simp), a₁₀ beta (by simp) (by simp),
           z₀o beta (by simp) (by simp) (by simp), y₁beta])
@@ -1051,13 +1051,13 @@ theorem exec (K : Lemma10W.Codes M P16 O15 O11 O6 OL) (SC : StepCode M FO P16 O1
 /-- **Lemma 16 on the word RAM** (`BalancedSplitCode`) for the guarded balanced split
 `guardedBS (balancedSplitOf …)`, relative to a step code `SC` and a terminal code `TC`, from the
 codes `K` of Lemma 10: the program `program K SC TC`, total (every input), within
-`time K SC TC w Q S` instructions. Assumes [KP89], a Jordan constant `C`, [HM16], [GK00],
-[Rob24]; the Jordan constant does not enter the program. -/
+`time K SC TC w Q S` instructions. Assumes a Jordan constant `C`, [HM16], [GK00], [Rob24]; the
+Jordan constant does not enter the program. -/
 def balancedSplitCodeOf (K : Lemma10W.Codes M P16 O15 O11 O6 OL)
-    (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP : KovacsPraeger) (C : ℕ)
+    (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (C : ℕ)
     (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0})
     (hRob : RobinsonBound) :
-    BalancedSplitCode (guardedBS (balancedSplitOf hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO))
+    BalancedSplitCode (guardedBS (balancedSplitOf C hC hHM hGK hRob M P16 O15 O11 O6 OL FO))
     where
   r := 48 + tbk K SC TC
   code := program K SC TC
@@ -1070,24 +1070,24 @@ def balancedSplitCodeOf (K : Lemma10W.Codes M P16 O15 O11 O6 OL)
   roles_nodup := by simp
   time := fun w {_} Q S => time K SC TC w Q S
   exec := fun {_} x {_ _ _ _} hw hbeta hhalf hf hQ hS hfit =>
-    exec K SC TC hKP hC hHM hGK hRob x hw hbeta hhalf hf hQ hS hfit
+    exec K SC TC hC hHM hGK hRob x hw hbeta hhalf hf hQ hS hfit
 
 /-- **The program of Lemma 16 does not depend on the instance** (nor on the Jordan constant): it
 is `program K SC TC` (`rfl`). -/
 theorem balancedSplitCodeOf_code (K : Lemma10W.Codes M P16 O15 O11 O6 OL)
-    (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP : KovacsPraeger) (C : ℕ)
+    (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (C : ℕ)
     (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0})
     (hRob : RobinsonBound) :
-    (balancedSplitCodeOf K SC TC hKP C hC hHM hGK hRob).code = program K SC TC :=
+    (balancedSplitCodeOf K SC TC C hC hHM hGK hRob).code = program K SC TC :=
   rfl
 
 /-- The time of the contract (`rfl`). -/
 theorem balancedSplitCodeOf_time (K : Lemma10W.Codes M P16 O15 O11 O6 OL)
-    (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP : KovacsPraeger) (C : ℕ)
+    (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (C : ℕ)
     (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0})
     (hRob : RobinsonBound) (w : ℕ) {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℚ)
     (S : List (GL (Fin d) ℤ)) :
-    (balancedSplitCodeOf K SC TC hKP C hC hHM hGK hRob).time w Q S = time K SC TC w Q S :=
+    (balancedSplitCodeOf K SC TC C hC hHM hGK hRob).time w Q S = time K SC TC w Q S :=
   rfl
 
 end Lemma16CodeW

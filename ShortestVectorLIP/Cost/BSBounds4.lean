@@ -14,7 +14,7 @@ off the guard the output `([], [], [])` is trivially bounded but never reached b
 ## Main results
 
 * `bsBounded_guardedBS_of`: `BSBounded BS c → BSBounded (guardedBS BS) c`.
-* **`bsBounded_guardedBS`**: `∃ c, BSBounded (guardedBS (balancedSplitOf hKP C hC hHM hGK hRob M
+* **`bsBounded_guardedBS`**: `∃ c, BSBounded (guardedBS (balancedSplitOf C hC hHM hGK hRob M
   P16 O15 O11 O6 OL FO)) c` (Lemma 16's last sentence, with `bsBounded_balancedSplitOf`).
 * **`CitedResults.bsBounded_BS`**: `∃ c, BSBounded h.BS c` for the balanced split of the final
   theorem, as needed by `AsmBounds.asmTimeLe_of_phases` (`Cost/AsmBounds7.lean`).
@@ -42,14 +42,14 @@ theorem bsBounded_guardedBS_of {BS : BalancedSplit} {c : ℕ} (hBS : AsmBounds.B
 `S` in the original lattice coordinates has height `w^{O(1)} (B* + 1)` for input Gram height `B*`";
 and the generators of `H` are pruned): the guarded balanced split satisfies `BSBounded` for some
 constant `c`. -/
-theorem bsBounded_guardedBS (hKP : KovacsPraeger) (C : ℕ) (hC : JordanSectionBound.{0} C)
+theorem bsBounded_guardedBS (C : ℕ) (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound)
     (M : MembershipOracle) (P16 : QuotientSolvableRadicalOracle) (O15 : QuotientSocleOracle)
     (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
     (OL : SimpleQuotientRepOracle) (FO : FactorOracle) :
     ∃ c, AsmBounds.BSBounded
-      (guardedBS (balancedSplitOf hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO)) c := by
-  obtain ⟨c, hc⟩ := bsBounded_balancedSplitOf hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO
+      (guardedBS (balancedSplitOf C hC hHM hGK hRob M P16 O15 O11 O6 OL FO)) c := by
+  obtain ⟨c, hc⟩ := bsBounded_balancedSplitOf C hC hHM hGK hRob M P16 O15 O11 O6 OL FO
   exact ⟨c, bsBounded_guardedBS_of hc⟩
 
 end BSBounds
@@ -59,7 +59,7 @@ namespace CitedResults
 /-- **The balanced split of the final theorem is bounded**: `h.BS` (`guardedBS (balancedSplitOf …)`
 at the chosen Jordan constant) satisfies `BSBounded` for some constant `c`. -/
 theorem bsBounded_BS (h : CitedResults) : ∃ c, AsmBounds.BSBounded h.BS c :=
-  BSBounds.bsBounded_guardedBS h.kovacsPraeger h.jordanConst h.jordanConst_spec h.halasiMaroti
+  BSBounds.bsBounded_guardedBS h.jordanConst h.jordanConst_spec h.halasiMaroti
     h.guralnickKantor h.robinson h.MO h.P16 h.O15 h.O11 h.O6 h.OL h.FO
 
 end CitedResults

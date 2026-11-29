@@ -33,7 +33,7 @@ them for the Level-F implementation `balancedSplitOf` (`Algorithm/BalancedSplitF
 * `stepOK_homStepF`, `stepOK_halvingStepF`, `loopF_ok`, `balancedSplitF_ok`.
 * `bsBounded_balancedSplitOf_of_le`: `BSBounded (balancedSplitOf …) c` for every `c ≥ 2` with
   `bsS1 w (bsR1 w (isoBits w h)) ≤ c (w + 1)^c (h + 1)`.
-* **`bsBounded_balancedSplitOf`**: `∃ c, BSBounded (balancedSplitOf hKP C hC hHM hGK hRob M P16 O15
+* **`bsBounded_balancedSplitOf`**: `∃ c, BSBounded (balancedSplitOf C hC hHM hGK hRob M P16 O15
   O11 O6 OL FO) c`, with the paper's `w^{O(1)} (B* + 1)` as `c (w + 1)^c (h + 1)`;
   `exists_bsBounded_balancedSplitOf_uniform` (one `c` for all hypotheses and oracles). The guarded
   forms are in `Cost/BSBounds4.lean`.
@@ -171,13 +171,13 @@ theorem log_three_pow_le {c : ℕ} (hc : 2 ≤ c) (w : ℕ) :
   exact h₁.trans (Nat.mul_le_mul hc h₂)
 
 /-- The `run` of `balancedSplitOf` is `balancedSplitF` (by definition). -/
-theorem run_balancedSplitOf (hKP : KovacsPraeger) (C : ℕ) (hC : JordanSectionBound.{0} C)
+theorem run_balancedSplitOf (C : ℕ) (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound)
     (M : MembershipOracle) (P16 : QuotientSolvableRadicalOracle) (O15 : QuotientSocleOracle)
     (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
     (OL : SimpleQuotientRepOracle) (FO : FactorOracle) (Q : Matrix (Fin w) (Fin w) ℚ)
     (S : List (GL (Fin w) ℤ)) :
-    (balancedSplitOf hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO).run Q S =
+    (balancedSplitOf C hC hHM hGK hRob M P16 O15 O11 O6 OL FO).run Q S =
       balancedSplitF M P16 O15 O11 O6 OL FO Q S :=
   rfl
 
@@ -185,13 +185,13 @@ theorem run_balancedSplitOf (hKP : KovacsPraeger) (C : ℕ) (hC : JordanSectionB
 height bound `bsS1 w (bsR1 w (isoBits w h))` of the kernel bases of the summand equations works
 for `balancedSplitOf` (at most `⌊log₂ 3^{w²}⌋ ≤ c (w + 1)^c` generators of `H`, a basis of `S` of
 height at most `c (w + 1)^c (h + 1)`). -/
-theorem bsBounded_balancedSplitOf_of_le (hKP : KovacsPraeger) (C : ℕ)
+theorem bsBounded_balancedSplitOf_of_le (C : ℕ)
     (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0})
     (hRob : RobinsonBound) (M : MembershipOracle) (P16 : QuotientSolvableRadicalOracle)
     (O15 : QuotientSocleOracle) (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
     (OL : SimpleQuotientRepOracle) (FO : FactorOracle) {c : ℕ} (hc2 : 2 ≤ c)
     (hc : ∀ w h, bsS1 w (bsR1 w (IntBoundW.isoBits w h)) ≤ c * (w + 1) ^ c * (h + 1)) :
-    AsmBounds.BSBounded (balancedSplitOf hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO) c := by
+    AsmBounds.BSBounded (balancedSplitOf C hC hHM hGK hRob M P16 O15 O11 O6 OL FO) c := by
   have key : ∀ {w : ℕ} (Q : Matrix (Fin w) (Fin w) ℚ) (S : List (GL (Fin w) ℤ)) {h : ℕ},
       Q.PosDef → (∀ g ∈ S, IsQIsometry Q g) → (∀ i j, ht (Q i j) ≤ h) →
       (∃ xs, (balancedSplitF M P16 O15 O11 O6 OL FO Q S).1 = matPrune M [] xs) ∧
@@ -204,7 +204,7 @@ theorem bsBounded_balancedSplitOf_of_le (hKP : KovacsPraeger) (C : ℕ)
   · obtain ⟨⟨xs, hxs⟩, -⟩ := key Q S (h := Finset.univ.sup fun p : Fin w × Fin w => ht (Q p.1 p.2))
       hQ hS (fun i j => Finset.le_sup (f := fun p : Fin w × Fin w => ht (Q p.1 p.2))
         (Finset.mem_univ (i, j)))
-    have hmem := (balancedSplitF_spec hKP hC hHM hGK hRob M P16 O15 O11 O6 OL FO Q S hQ hS hw).1
+    have hmem := (balancedSplitF_spec hC hHM hGK hRob M P16 O15 O11 O6 OL FO Q S hQ hS hw).1
     have hiso : ∀ x ∈ matPrune M [] xs, IsQIsometry Q x := by
       rw [← hxs]
       exact fun x hx => closure_le_aut hS (hmem x hx)
@@ -218,28 +218,28 @@ theorem bsBounded_balancedSplitOf_of_le (hKP : KovacsPraeger) (C : ℕ)
 /-- **Lemma 16's outputs are bounded** (the last sentence of Lemma 16): the balanced split
 `balancedSplitOf` satisfies `BSBounded` — at most `c (w + 1)^c` generators of `H`, and a basis of
 `S` of height at most `c (w + 1)^c (h + 1)` for Gram entries of height at most `h`. Hypotheses: those
-of `balancedSplitOf` ([KP89], a Jordan constant `C`, [HM16], [GK00], [Rob24]); the oracles carry
+of `balancedSplitOf` (a Jordan constant `C`, [HM16], [GK00], [Rob24]); the oracles carry
 their specifications ([LLL82] for `FO`; Mignotte's bound needs only that the factors divide). -/
-theorem bsBounded_balancedSplitOf (hKP : KovacsPraeger) (C : ℕ) (hC : JordanSectionBound.{0} C)
+theorem bsBounded_balancedSplitOf (C : ℕ) (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound)
     (M : MembershipOracle) (P16 : QuotientSolvableRadicalOracle) (O15 : QuotientSocleOracle)
     (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
     (OL : SimpleQuotientRepOracle) (FO : FactorOracle) :
-    ∃ c, AsmBounds.BSBounded (balancedSplitOf hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO) c := by
+    ∃ c, AsmBounds.BSBounded (balancedSplitOf C hC hHM hGK hRob M P16 O15 O11 O6 OL FO) c := by
   obtain ⟨c, hc2, hc⟩ := linPoly_bsSHt.exists_bound
-  exact ⟨c, bsBounded_balancedSplitOf_of_le hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO hc2 hc⟩
+  exact ⟨c, bsBounded_balancedSplitOf_of_le C hC hHM hGK hRob M P16 O15 O11 O6 OL FO hc2 hc⟩
 
 /-- **The constant is uniform**: one `c` serves every choice of the cited hypotheses and oracles
 (it depends on nothing but the shape of the height bound). -/
 theorem exists_bsBounded_balancedSplitOf_uniform :
-    ∃ c, ∀ (hKP : KovacsPraeger) (C : ℕ) (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti)
+    ∃ c, ∀ (C : ℕ) (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti)
       (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound) (M : MembershipOracle)
       (P16 : QuotientSolvableRadicalOracle) (O15 : QuotientSocleOracle)
       (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
       (OL : SimpleQuotientRepOracle) (FO : FactorOracle),
-      AsmBounds.BSBounded (balancedSplitOf hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO) c := by
+      AsmBounds.BSBounded (balancedSplitOf C hC hHM hGK hRob M P16 O15 O11 O6 OL FO) c := by
   obtain ⟨c, hc2, hc⟩ := linPoly_bsSHt.exists_bound
-  exact ⟨c, fun hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO =>
-    bsBounded_balancedSplitOf_of_le hKP C hC hHM hGK hRob M P16 O15 O11 O6 OL FO hc2 hc⟩
+  exact ⟨c, fun C hC hHM hGK hRob M P16 O15 O11 O6 OL FO =>
+    bsBounded_balancedSplitOf_of_le C hC hHM hGK hRob M P16 O15 O11 O6 OL FO hc2 hc⟩
 
 end ShortestVectorLIP.BSBounds

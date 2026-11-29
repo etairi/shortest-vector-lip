@@ -154,11 +154,11 @@ theorem stepCost_le {SC : StepCode M FO P16 O15 O11 O6 OL} {w C : ℕ}
 
 section Loop
 
-variable (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti)
+variable {C : ℕ} (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti)
   (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound) {Q : Matrix (Fin d) (Fin d) ℚ}
   (hQ : Q.PosDef) {S : List (GL (Fin d) ℤ)} (hS : ∀ s ∈ S, IsQIsometry Q s) (hd : 2 ≤ d)
 
-include hKP hC hHM hGK hRob hQ hS hd in
+include hC hHM hGK hRob hQ hS hd in
 /-- **The loop from a state that occurs with fuel `n`** costs at most
 `(n + 1) (BS + prodB C d (matBits Q) + termB MC C d (matBits Q))`, for a step code bounded by `BS`
 at the states that occur (`StepTimeLe`), by induction on the fuel. -/
@@ -172,14 +172,14 @@ theorem loopTime_le (SC : StepCode M FO P16 O15 O11 O6 OL) (MC : MembershipCode 
   induction n with
   | zero =>
     intro D tr hocc
-    have hf := hocc.facts hKP hC hHM hGK hRob hQ hS hd
+    have hf := hocc.facts hC hHM hGK hRob hQ hS hd
     rw [LoopW.loopTime_zero]
     have h1 := termCost_le MC hQ hd hf (by have := hf.m_le_fuel; omega) w
     rw [zero_add, one_mul]
     omega
   | succ k ih =>
     intro D tr hocc
-    have hf := hocc.facts hKP hC hHM hGK hRob hQ hS hd
+    have hf := hocc.facts hC hHM hGK hRob hQ hS hd
     set X := BS + prodB C d (matBits Q) + termB MC C d (matBits Q) with hX
     have e : (k + 1 + 1) * X = (k + 1) * X + X := by ring
     by_cases hm : (symChain (rho0 M P16 O15 O11 O6 OL S) D.bits).1 ≤ 1
@@ -189,7 +189,7 @@ theorem loopTime_le (SC : StepCode M FO P16 O15 O11 O6 OL) (MC : MembershipCode 
     · have hm2 : 2 ≤ (symChain (rho0 M P16 O15 O11 O6 OL S) D.bits).1 := by omega
       have hSC := hBS k D tr hocc hm2
       have htr := hf.length_tr_le (by omega)
-      have hst := length_stepTr_le (M := M) (FO := FO) hKP hC hQ (by omega) hf.st.inv
+      have hst := length_stepTr_le (M := M) (FO := FO) hC hQ (by omega) hf.st.inv
         (hf.st.m_le.trans hf.st.m₀_le)
       cases hout : halvingStepD M FO (rho0 M P16 O15 O11 O6 OL S) D with
       | balanced H tr' S' =>
@@ -206,7 +206,7 @@ theorem loopTime_le (SC : StepCode M FO P16 O15 O11 O6 OL) (MC : MembershipCode 
         have h2 := ih D' (prodTransversal tr tr') (LoopOcc.step hocc hm2 hout)
         omega
 
-include hKP hC hHM hGK hRob hQ hS hd in
+include hC hHM hGK hRob hQ hS hd in
 /-- **The part under the guard**: Lemma 10 and the data of `ρ` (at most `2 ctimeBits K Q S`), the
 loop (at most `17 d + 2` iterations, `loopTime_le` from the initial state), the conversion of the
 final transversal (at most `2^{cOf C · d}` elements, `balancedSplitF_spec`) and `17 d + 200`. -/
@@ -236,12 +236,12 @@ theorem mainTime_le (K : Lemma10W.Codes M P16 O15 O11 O6 OL) (SC : StepCode M FO
       ((Lemma10.lemma10F M P16 O15 O11 O6 OL S).m + 1) (initData M P16 O15 O11 O6 OL S)
       (Lemma10.lemma10F M P16 O15 O11 O6 OL S).T ≤
       ((Lemma10.lemma10F M P16 O15 O11 O6 OL S).m + 1 + 1) * X :=
-    loopTime_le hKP hC hHM hGK hRob hQ hS hd SC MC hBS _ _ _ LoopOcc.init
+    loopTime_le hC hHM hGK hRob hQ hS hd SC MC hBS _ _ _ LoopOcc.init
   have hm := hL.m_le
   have hX' : ((Lemma10.lemma10F M P16 O15 O11 O6 OL S).m + 1 + 1) * X ≤ (17 * d + 2) * X :=
     Nat.mul_le_mul_right _ (by omega)
   obtain ⟨-, -, -, hfin, -⟩ :=
-    balancedSplitF_spec hKP hC hHM hGK hRob M P16 O15 O11 O6 OL FO Q S hQ hS hd
+    balancedSplitF_spec hC hHM hGK hRob M P16 O15 O11 O6 OL FO Q S hQ hS hd
   have p1 := RemoveRadicalW.PairFstListW.time_mono hfin
   have p2 := RemoveRadicalW.PairFstListW.alloc_mono hfin
   unfold Lemma16CodeW.mainTime
@@ -265,8 +265,8 @@ theorem time_of_not_guard (K : Lemma10W.Codes M P16 O15 O11 O6 OL)
 every `Q`, `S` and `BS` with `bsGuard Q S → StepTimeLe SC w Q S BS` (the step code at most `BS` at
 the states that occur, needed only under the guard),
 `Lemma16CodeW.time K SC (termCode MC) w Q S ≤ bsBound K MC C d |S| (matBits Q) (gensBits S) +
-(17 d + 2) BS`. Assumes [KP89], a Jordan constant `C`, [HM16], [GK00], [Rob24]. -/
-theorem time_le_bsBound (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+(17 d + 2) BS`. Assumes a Jordan constant `C`, [HM16], [GK00], [Rob24]. -/
+theorem time_le_bsBound {C : ℕ} (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound)
     (K : Lemma10W.Codes M P16 O15 O11 O6 OL) (SC : StepCode M FO P16 O15 O11 O6 OL)
     (MC : MembershipCode M) (w : ℕ) (Q : Matrix (Fin d) (Fin d) ℚ) (S : List (GL (Fin d) ℤ))
@@ -277,7 +277,7 @@ theorem time_le_bsBound (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound
   · have hQ := posDef_of_bsGuard hg
     have hS := isQIsometry_of_bsGuard hg
     have hd : 2 ≤ d := hg.1
-    have h1 := mainTime_le hKP hC hHM hGK hRob hQ hS hd K SC MC (hBS hg)
+    have h1 := mainTime_le hC hHM hGK hRob hQ hS hd K SC MC (hBS hg)
     have h2 := PointFilterClosed.ctimeBits_le K hQ hS hGK hRob
     have e : (17 * d + 2) * (BS + prodB C d (matBits Q) + termB MC C d (matBits Q)) =
         (17 * d + 2) * BS + (17 * d + 2) * (prodB C d (matBits Q) + termB MC C d (matBits Q)) := by

@@ -136,8 +136,8 @@ theorem bsSz_add_one_le {d : ℕ} (s bq gb : ℕ) :
 such that for every step code `SC`, word size `w`, Gram matrix `Q`, generators `S` and `BS` with
 `bsGuard Q S → StepTimeLe SC w Q S BS`,
 `Lemma16CodeW.time K SC (termCode MC) w Q S ≤ A (2^d (d + |S| + matBits Q + gensBits S + 1))^e +
-(17 d + 2) BS`. Assumes [KP89], a Jordan constant `C`, [HM16], [GK00], [Rob24]. -/
-theorem time_le_closedForm (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+(17 d + 2) BS`. Assumes a Jordan constant `C`, [HM16], [GK00], [Rob24]. -/
+theorem time_le_closedForm {C : ℕ} (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound)
     (K : Lemma10W.Codes M P16 O15 O11 O6 OL) (MC : MembershipCode M) :
     ∃ A e : ℕ, ∀ (SC : StepCode M FO P16 O15 O11 O6 OL) (w : ℕ) {d : ℕ}
@@ -148,7 +148,7 @@ theorem time_le_closedForm (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBo
           (17 * d + 2) * BS := by
   obtain ⟨A, e, hAe⟩ := bsBound_polyB K MC C
   refine ⟨A * 2 ^ e, e, fun SC w d Q S BS hBS => ?_⟩
-  have h1 := time_le_bsBound hKP hC hHM hGK hRob K SC MC w Q S hBS
+  have h1 := time_le_bsBound hC hHM hGK hRob K SC MC w Q S hBS
   have h2 := hAe (d, S.length, matBits Q, Lemma16W.gensBits S)
   have h3 : (bsSz (d, S.length, matBits Q, Lemma16W.gensBits S) + 1) ^ e ≤
       2 ^ e * (2 ^ d * (d + S.length + matBits Q + Lemma16W.gensBits S + 1)) ^ e := by
@@ -297,13 +297,13 @@ variable (h : CitedResults)
 /-- **The hypothesis on the step code from the Level-F facts**, for the cited results: a bound
 `SC.time w Q S D ≤ BS` at every state meeting `StateFacts` with at least two symbols gives
 `bsGuard Q S → StepTimeLe SC w Q S BS` (the guard supplies `Q` positive definite, isometric `S`,
-`d ≥ 2`; `stepTimeLe_of_facts` with [KP89], the Jordan constant, [HM16], [GK00], [Rob24]). -/
+`d ≥ 2`; `stepTimeLe_of_facts` with the Jordan constant, [HM16], [GK00], [Rob24]). -/
 theorem stepTimeLe_of_stateFacts {SC : StepCode h.MO h.FO h.P16 h.O15 h.O11 h.O6 h.OL} {w : ℕ}
     {d : ℕ} {Q : Matrix (Fin d) (Fin d) ℚ} {S : List (GL (Fin d) ℤ)} {BS : ℕ}
     (H : ∀ D : HData d, StateFacts h.MO h.P16 h.O15 h.O11 h.O6 h.OL Q S D →
       2 ≤ (symChain (rho0 h.MO h.P16 h.O15 h.O11 h.O6 h.OL S) D.bits).1 → SC.time w Q S D ≤ BS) :
     bsGuard Q S → StepTimeLe SC w Q S BS := fun hg =>
-  stepTimeLe_of_facts h.kovacsPraeger h.jordanConst_spec h.halasiMaroti h.guralnickKantor
+  stepTimeLe_of_facts h.jordanConst_spec h.halasiMaroti h.guralnickKantor
     h.robinson (posDef_of_bsGuard hg) (isQIsometry_of_bsGuard hg) hg.1 H
 
 /-- **Lemma 16 on the word RAM for the final theorem, in closed form relative to the halving step**:
@@ -318,7 +318,7 @@ theorem bsCodeOfStep_time_le : ∃ A e : ℕ, ∀ (SC : StepCode h.MO h.FO h.P16
     (h.bsCodeOfStep SC).time w Q S ≤
       A * (2 ^ d * (d + S.length + matBits Q + Lemma16W.gensBits S + 1)) ^ e +
         (17 * d + 2) * BS :=
-  time_le_closedForm h.kovacsPraeger h.jordanConst_spec h.halasiMaroti h.guralnickKantor
+  time_le_closedForm h.jordanConst_spec h.halasiMaroti h.guralnickKantor
     h.robinson h.lemma10Codes h.MC
 
 /-- **The closed form in product form**: `(h.bsCodeOfStep SC).time w Q S ≤

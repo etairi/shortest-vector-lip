@@ -188,15 +188,14 @@ variable (h : CitedResults)
 /-- **The halving-step code of the final theorem at the states that occur, in closed form**: there
 are `A`, `e` such that, under the guard of Lemma 16, `h.stepCodeW` costs at most
 `A (2^d (d + |S| + matBits Q + gensBits S + 1))^e` at every state of Lemma 16's loop that occurs
-(`stepTime_le_stepU`, `stepU_polyB`; [KP89] and the Jordan constant through
-`stepTimeLe_of_stateFacts`). -/
+(`stepTime_le_stepU`, `stepU_polyB`; the Jordan constant through `stepTimeLe_of_stateFacts`). -/
 theorem stepCodeW_stepTimeLe : ∃ A e : ℕ, ∀ (w : ℕ) {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℚ)
     (S : List (GL (Fin d) ℤ)), bsGuard Q S →
       StepTimeLe h.stepCodeW w Q S
         (A * (2 ^ d * (d + S.length + matBits Q + Lemma16W.gensBits S + 1)) ^ e) := by
   obtain ⟨A, e, hAe⟩ := stepU_polyB h.MC h.CQ h.CF h.lemma10Codes h.jordanConst
   refine ⟨A * 2 ^ e, e, fun w d Q S hg => h.stepTimeLe_of_stateFacts (fun D st _ => ?_) hg⟩
-  have h₁ := stepTime_le_stepU h.kovacsPraeger h.jordanConst_spec h.MC h.CQ h.CF h.lemma10Codes w
+  have h₁ := stepTime_le_stepU h.jordanConst_spec h.MC h.CQ h.CF h.lemma10Codes w
     (by have := hg.1; omega) (posDef_of_bsGuard hg) st
   have h₂ : stepU h.MC h.CQ h.CF h.lemma10Codes h.jordanConst d (matBits Q) S.length ≤
       A * (bsSz (d, S.length, matBits Q, Lemma16W.gensBits S) + 1) ^ e :=

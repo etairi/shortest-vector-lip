@@ -1,6 +1,6 @@
 import ShortestVectorLIP.Groups.DoubleCentralizer
 import ShortestVectorLIP.Groups.CentralSimpleIndex
-import ShortestVectorLIP.Groups.AbelianSections
+import ShortestVectorLIP.Groups.AbelianQuotientBound
 import ShortestVectorLIP.Groups.ScalarCommutators
 import ShortestVectorLIP.Groups.CyclotomicBounds
 import ShortestVectorLIP.Algorithm.Isotypic
@@ -37,8 +37,8 @@ index, so we work in `Γ` directly:
 
 * `halving_step`: Lemma 14 with the explicit constant `c = C + 21`, for every `C` for which
   Jordan's theorem holds in the form `JordanSectionBound C` (the Jordan step of Lemma 12, from
-  [Col07]), given [KP89]. The index is at most `2^{c (L + w)}` in case (a) and `2^{c L}` in case
-  (b), where `L = halvingL m w = m + ⌊√w⌋ ⌈log₂(2w)⌉ + ⌈log₂(2w)⌉²`.
+  [Col07]). The index is at most `2^{c (L + w)}` in case (a) and `2^{c L}` in case (b), where
+  `L = halvingL m w = m + ⌊√w⌋ ⌈log₂(2w)⌉ + ⌈log₂(2w)⌉²`.
 * `exists_halving_step`: the same with `∃ c`, from `CollinsTheoremA` and `CollinsCorollary3`.
 * `halving_step_subspace`, `exists_halving_step_subspace`: the paper's formulation, with
   `T ≤ E`, `S ≤ T` in case (a) and `T' ≤ T` in case (b).
@@ -80,15 +80,18 @@ It follows the paper.
      balanced sum, or the state on `(Ω₂, T')`.
 4. The indices (`Halving.halving_bound_homogeneous`, `Halving.halving_bound_main`,
    `Halving.halving_bound_balanced`), with `ℓ = ⌈log₂(2w)⌉`: `[K : ℚ] ≤ 2^ℓ`,
-   `(2r)^{Cr} ≤ 2^{C ℓ ⌊√w⌋}`, `2w² ≤ 2^{2ℓ}`, `3^{m/3} ≤ 2^m`, `(2w⁴)^k ≤ 2^{16 ℓ²}`.
+   `(2r)^{Cr} ≤ 2^{C ℓ ⌊√w⌋}`, `2w² ≤ 2^{2ℓ}`, `(2w⁴)^k ≤ 2^{16 ℓ²}`; the abelian section of
+   Lemma 12 contributes `2^m` directly (`card_quotient_le_two_pow`).
 
 ## Cited inputs
 
-Only those of Lemma 12: `KovacsPraeger` [KP89] and Jordan's theorem `CollinsTheoremA`,
-`CollinsCorollary3` [Col07] (through `exists_abelianSection_index_ker_eq` of
-`ShortestVectorLIP.Groups.CentralSimpleIndex`), as hypotheses. Everything else (Maschke, the
-double centralizer theorem and (25), Lemma 13, the cyclotomic bounds, `|Aut(F)| ≤ [F : ℚ]`) is
-proved.
+Only that of Lemma 12: Jordan's theorem `CollinsTheoremA`, `CollinsCorollary3` [Col07] (through
+`exists_abelianSection_index_ker_eq` of `ShortestVectorLIP.Groups.CentralSimpleIndex`), as
+hypotheses. The abelian section bound (22) of Lemma 12 is used in the weak form
+`|U/V| ≤ |ker σ| · 2^m` (`card_quotient_le_two_pow`), proved without [KP89] in
+`ShortestVectorLIP.Groups.AbelianQuotientBound`: Lemma 14 uses the paper's `3^{m/3}` only through
+`3^{m/3} ≤ 2^m`. Everything else (Maschke, the double centralizer theorem and (25), Lemma 13, the
+cyclotomic bounds, `|Aut(F)| ≤ [F : ℚ]`, the abelian section bound) is proved.
 
 ## Findings
 
@@ -107,7 +110,7 @@ proved.
 * [Col07] M. J. Collins, *On Jordan's theorem for complex linear groups*, J. Group Theory 10
   (2007), 411–423.
 * [KP89] L. G. Kovács and C. E. Praeger, *Finite permutation groups with large abelian
-  quotients*, Pacific J. Math. 136 (1989), 283–292.
+  quotients*, Pacific J. Math. 136 (1989), 283–292 (not needed; see *Cited inputs*).
 * [Voi21] J. Voight, *Quaternion Algebras*, Graduate Texts in Mathematics 288, Springer, 2021.
 -/
 
@@ -1535,13 +1538,15 @@ end Generators
 section Lemma12
 
 /-- **Lemma 12, second part, for a group acting with a kernel.** Let `C` be a constant for
-Jordan's theorem in the form `JordanSectionBound C` (from [Col07]), and assume [KP89]. Let `G` act
-on symbols through `σ` and on `V` through `ρ`, with `ρ(ker σ)` inside a field `L` of
-endomorphisms, and let `α` be an action of `G` on a central simple `K`-algebra `J` of degree `r`
-(`K ↪ ℂ`) trivial on `ker σ ∩ ker ρ`. Then `[G : ker α] ≤ (2r)^{Cr} · 2 [L : ℚ]² · 2^m`. The paper
-applies Lemma 12 to the paired image, where `ker σ ∩ ker ρ = 1`; here this is achieved by passing
-to the image of `(σ, ρ)` in `Sym(m) × GL(V)`. -/
-theorem lemma12_index_le (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{u} C)
+Jordan's theorem in the form `JordanSectionBound C` (from [Col07]). Let `G` act on symbols through
+`σ` and on `V` through `ρ`, with `ρ(ker σ)` inside a field `L` of endomorphisms, and let `α` be an
+action of `G` on a central simple `K`-algebra `J` of degree `r` (`K ↪ ℂ`) trivial on
+`ker σ ∩ ker ρ`. Then `[G : ker α] ≤ (2r)^{Cr} · 2 [L : ℚ]² · 2^m`. The paper applies Lemma 12 to
+the paired image, where `ker σ ∩ ker ρ = 1`; here this is achieved by passing to the image of
+`(σ, ρ)` in `Sym(m) × GL(V)`. The abelian section is bounded by `card_quotient_le_two_pow`
+(`|U/V| ≤ |ker σ| · 2^m`, proved in `ShortestVectorLIP.Groups.AbelianQuotientBound`), the weak
+form of (22) that suffices here; the paper's `3^{m/3}` from [KP89] is not needed. -/
+theorem lemma12_index_le {C : ℕ} (hC : JordanSectionBound.{u} C)
     {V : Type u} [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
     {G : Type w} [Group G] [Finite G] (ρ : G →* Module.End ℚ V) {m : ℕ}
     (σ : G →* Equiv.Perm (Fin m)) (L : Subalgebra ℚ (Module.End ℚ V)) (hL : IsField L)
@@ -1573,7 +1578,7 @@ theorem lemma12_index_le (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBoun
     rw [this, Subgroup.index_comap_of_surjective _ hφ']
   obtain ⟨U, V', _, hV', hU, hidx⟩ := hC ι hr α'
   let σQ : Q →* Equiv.Perm (Fin m) := (MonoidHom.fst _ _).comp Q.subtype
-  have hcube := card_quotient_cube_le hKP (σQ.comp U.subtype) V' hV'
+  have hquot := card_quotient_le_two_pow (σQ.comp U.subtype) V' hV'
   -- the kernel of the permutation action on `U` embeds into the units of `L`
   set Kq := (σQ.comp U.subtype).ker with hKq
   let ψ : Kq →* (Module.End ℚ V)ˣ :=
@@ -1602,15 +1607,8 @@ theorem lemma12_index_le (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBoun
   have hKcard : Nat.card Kq ≤ 2 * finrank ℚ L ^ 2 := by
     rw [Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv]
     exact card_le_two_mul_finrank_sq_of_isField L hL ψ.range hψL
-  have hUV : Nat.card (U ⧸ V') ≤ 2 * finrank ℚ L ^ 2 * 2 ^ m := by
-    have h1 : Nat.card (U ⧸ V') ^ 3 ≤ (2 * finrank ℚ L ^ 2 * 2 ^ m) ^ 3 := by
-      calc Nat.card (U ⧸ V') ^ 3 ≤ Nat.card Kq ^ 3 * 3 ^ m := hcube
-        _ ≤ (2 * finrank ℚ L ^ 2) ^ 3 * 8 ^ m :=
-            Nat.mul_le_mul (Nat.pow_le_pow_left hKcard 3) (Nat.pow_le_pow_left (by norm_num) m)
-        _ = (2 * finrank ℚ L ^ 2 * 2 ^ m) ^ 3 := by
-            rw [show (8 : ℕ) = 2 ^ 3 by norm_num, ← pow_mul, mul_comm 3 m, pow_mul]
-            ring
-    exact (Nat.pow_le_pow_iff_left (by norm_num)).1 h1
+  have hUV : Nat.card (U ⧸ V') ≤ 2 * finrank ℚ L ^ 2 * 2 ^ m :=
+    hquot.trans (Nat.mul_le_mul_right _ hKcard)
   rw [hindex, hidx]
   exact Nat.mul_le_mul hU hUV
 
@@ -1945,16 +1943,16 @@ theorem hasStateOn_map (ρ : G →* Module.End ℚ V) (P : Subgroup G) (W₀ : S
 
 end Transport
 
-/-- **Lemma 14, homogeneous case.** Let `C` satisfy `JordanSectionBound C` ([Col07]) and assume
-[KP89]. Let `G` act on symbols through `σ` and on `V` through `ρ`, forming a state satisfying (21)
-relative to `w`, and suppose that `G` stabilizes the set `s = Ω₁`, centralizes
+/-- **Lemma 14, homogeneous case.** Let `C` satisfy `JordanSectionBound C` ([Col07]). Let `G` act
+on symbols through `σ` and on `V` through `ρ`, forming a state satisfying (21) relative to `w`,
+and suppose that `G` stabilizes the set `s = Ω₁`, centralizes
 `F = ℚ[ρ(ker σ)]`, and that `A = ℚ[ρ(N₁)]` is simple, where `N₁` is the kernel of the action on
 `Ω₁` (the homogeneous situation). Then some `H ≤ G` of index at most `2^{(C + 19) L(m,w)}` either
 stabilizes a balanced subspace or carries a state satisfying (21) with `|Ω₁|` or `|Ω₂|` symbols.
 The proof follows the paper: `B = End_A(V)`, `K = A ∩ B`, (25), `J` the smaller of `A, B`;
 centralize `K` and `J` (Lemma 12); Case `J = A`; Case `J = B` with Lemma 13, centralizing `D`, and
 the `D'`-isotypic decomposition. -/
-theorem halving_homogeneous (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{u} C)
+theorem halving_homogeneous {C : ℕ} (hC : JordanSectionBound.{u} C)
     {G : Type w} [Group G] [Finite G] {V : Type u} [AddCommGroup V] [Module ℚ V]
     [FiniteDimensional ℚ V] (ρ : G →* Module.End ℚ V) {m w : ℕ} (σ : G →* Equiv.Perm (Fin m))
     (s : Finset (Fin m)) (hs : ∀ g, ∀ i, σ g i ∈ s ↔ i ∈ s) (hst : IsHalvingState ρ σ w)
@@ -2029,7 +2027,7 @@ theorem halving_homogeneous (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionB
     let αA : P₀' →* (A ≃ₐ[K] A) :=
       conjOnAlg (ρ.comp P₀'.subtype) A (fun g a ha => hnormA g a ha) K
         (fun g c => hP₀'K g g.2 c c.2)
-    have hidx := lemma12_index_le hKP hC (ρ.comp P₀'.subtype) (σ.comp P₀'.subtype) K hKfield hσ'
+    have hidx := lemma12_index_le hC (ρ.comp P₀'.subtype) (σ.comp P₀'.subtype) K hKfield hσ'
       ι hrA αA
       (fun g _ hρ => MonoidHom.mem_ker.1 ((mem_ker_conjOnAlg _ _ _ _ _ g).2 fun x _ => by
         rw [hρ, one_mul, mul_one]))
@@ -2069,7 +2067,7 @@ theorem halving_homogeneous (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionB
     let αB : P₀' →* (B ≃ₐ[K] B) :=
       conjOnAlg (ρ.comp P₀'.subtype) B (fun g b hb => hnormB g b hb) K
         (fun g c => hP₀'K g g.2 c c.2)
-    have hidx := lemma12_index_le hKP hC (ρ.comp P₀'.subtype) (σ.comp P₀'.subtype) K hKfield hσ'
+    have hidx := lemma12_index_le hC (ρ.comp P₀'.subtype) (σ.comp P₀'.subtype) K hKfield hσ'
       ι hrB αB
       (fun g _ hρ => MonoidHom.mem_ker.1 ((mem_ker_conjOnAlg _ _ _ _ _ g).2 fun x _ => by
         rw [hρ, one_mul, mul_one]))
@@ -2225,10 +2223,10 @@ end Halving
 open Halving
 
 /-- **Lemma 14 (Halving the permutation domain).** Let `C` be a constant for Jordan's theorem in
-the form `JordanSectionBound C` ([Col07]) and assume [KP89] (the cited inputs of Lemma 12); put
-`c = C + 21`. Let a finite group `G` act on `m ≥ 2` symbols through `σ` and linearly on a
-finite-dimensional rational space `V` (the paper's `T`) through `ρ`, forming a state satisfying
-(21) relative to the ambient dimension `w` (`dim V ≤ w`, `dim V > 2w/3`, `ℚ[ρ(ker σ)]` a field).
+the form `JordanSectionBound C` ([Col07], the cited input of Lemma 12); put `c = C + 21`. Let a
+finite group `G` act on `m ≥ 2` symbols through `σ` and linearly on a finite-dimensional rational
+space `V` (the paper's `T`) through `ρ`, forming a state satisfying (21) relative to the ambient
+dimension `w` (`dim V ≤ w`, `dim V > 2w/3`, `ℚ[ρ(ker σ)]` a field).
 Then there is `H ≤ G` such that either
 * `[G : H] ≤ 2^{c (L(m,w) + w)}` and `H` leaves invariant a balanced subspace
   (`w/3 ≤ dim S ≤ 2w/3`), or
@@ -2237,7 +2235,7 @@ Then there is `H ≤ G` such that either
 
 where `L(m, w) = m + ⌊√w⌋ ⌈log₂(2w)⌉ + ⌈log₂(2w)⌉²` (`halvingL`). The hypothesis `2 ≤ m` is not
 needed by the proof (it only ensures progress, `⌈m/2⌉ < m`). -/
-theorem halving_step (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{u} C)
+theorem halving_step {C : ℕ} (hC : JordanSectionBound.{u} C)
     {G : Type w} [Group G] [Finite G] {V : Type u} [AddCommGroup V] [Module ℚ V]
     [FiniteDimensional ℚ V] (ρ : G →* Module.End ℚ V) {m w : ℕ} (σ : G →* Equiv.Perm (Fin m))
     (_hm : 2 ≤ m) (hst : IsHalvingState ρ σ w) :
@@ -2366,7 +2364,7 @@ theorem halving_step (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{u
     have hsimpleW : IsSimpleRing (Algebra.adjoin ℚ (ρW '' ((permOn σ₀ s hs₀).ker : Set P₀))) := by
       rw [hρW, adjoin_restrictRep_image ρ₀ N₁ (LinearMap.range e) hWinv hWA]
       exact isSimpleRing_range_restrictAlg he hWA
-    obtain ⟨H₀, hH₀, hconc⟩ := halving_homogeneous hKP hC ρW σ₀ s hs₀ hstW hcenW hsimpleW
+    obtain ⟨H₀, hH₀, hconc⟩ := halving_homogeneous hC ρW σ₀ s hs₀ hstW hcenW hsimpleW
     have hidx : (H₀.map P₀.subtype).index ≤ 2 ^ ((C + 21) * halvingL m w) := by
       rw [Subgroup.index_map_subtype]
       calc H₀.index * P₀.index ≤ 2 ^ ((C + 19) * halvingL m w) * (2 ^ m * w) :=
@@ -2384,12 +2382,11 @@ theorem halving_step (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{u
       have := hasStateOn_map ρ P₀ _ hWinv hs
       rwa [hmax] at this
 
-/-- **Lemma 14**, with a uniform constant: given [KP89] and [Col07] (`CollinsTheoremA`,
+/-- **Lemma 14**, with a uniform constant: given [Col07] (`CollinsTheoremA`,
 `CollinsCorollary3`), there is `c` such that every state satisfying (21) with `m ≥ 2` symbols has a
 subgroup `H` with either `[G : H] ≤ 2^{c (L(m,w) + w)}` and a balanced `H`-invariant subspace, or
 `[G : H] ≤ 2^{c L(m,w)}` and a state satisfying (21) with at most `⌈m/2⌉` symbols. -/
-theorem exists_halving_step (hKP : KovacsPraeger) (hA : CollinsTheoremA)
-    (h3 : CollinsCorollary3) :
+theorem exists_halving_step (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
     ∃ c : ℕ, ∀ {G : Type w} [Group G] [Finite G] {V : Type u} [AddCommGroup V] [Module ℚ V]
       [FiniteDimensional ℚ V] (ρ : G →* Module.End ℚ V) {m w : ℕ} (σ : G →* Equiv.Perm (Fin m)),
       2 ≤ m → IsHalvingState ρ σ w →
@@ -2397,15 +2394,15 @@ theorem exists_halving_step (hKP : KovacsPraeger) (hA : CollinsTheoremA)
         (H.index ≤ 2 ^ (c * (halvingL m w + w)) ∧ StabilizesBalanced ρ H w) ∨
           (H.index ≤ 2 ^ (c * halvingL m w) ∧ HasStateOn ρ H w ((m + 1) / 2)) := by
   obtain ⟨C, hC⟩ := exists_jordanSectionBound.{u} hA h3
-  exact ⟨C + 21, fun {G} _ _ {V} _ _ _ ρ m w σ hm hst => halving_step hKP hC ρ σ hm hst⟩
+  exact ⟨C + 21, fun {G} _ _ {V} _ _ _ ρ m w σ hm hst => halving_step hC ρ σ hm hst⟩
 
 /-- **Lemma 14, in the paper's formulation.** Let `C` satisfy `JordanSectionBound C` ([Col07]),
-assume [KP89], and put `c = C + 21` and `w = dim E`. For a state `(G, Ω, T)` satisfying (21)
+and put `c = C + 21` and `w = dim E`. For a state `(G, Ω, T)` satisfying (21)
 (`IsSubspaceState`) with `m ≥ 2` symbols there is `H ≤ G` such that either
 `[G : H] ≤ 2^{c (L(m,w) + w)}` and `H` leaves invariant a balanced `S ≤ T`, or
 `[G : H] ≤ 2^{c L(m,w)}` and `H` carries a state satisfying (21) on some `T' ≤ T` with at most
 `⌈m/2⌉` symbols. -/
-theorem halving_step_subspace (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{u} C)
+theorem halving_step_subspace {C : ℕ} (hC : JordanSectionBound.{u} C)
     {G : Type w} [Group G] [Finite G] {E : Type u} [AddCommGroup E] [Module ℚ E]
     [FiniteDimensional ℚ E] (π : G →* Module.End ℚ E) {m : ℕ} (σ : G →* Equiv.Perm (Fin m))
     (T : Submodule ℚ E) (hm : 2 ≤ m) (hst : IsSubspaceState π σ T) :
@@ -2418,7 +2415,7 @@ theorem halving_step_subspace (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectio
           T' ≤ T ∧ IsSubspaceState (π.comp H.subtype) σ' T') := by
   have hst' : IsHalvingState (restrictRep π T hst.mapsTo) σ (finrank ℚ E) :=
     ⟨Submodule.finrank_le T, hst.lt_finrank, hst.isField⟩
-  obtain ⟨H, h | h⟩ := halving_step hKP hC (restrictRep π T hst.mapsTo) σ hm hst'
+  obtain ⟨H, h | h⟩ := halving_step hC (restrictRep π T hst.mapsTo) σ hm hst'
   · obtain ⟨hidx, S₀, hS₀, h1, h2⟩ := h
     refine ⟨H, Or.inl ⟨hidx, S₀.map T.subtype, Submodule.map_subtype_le _ _, ?_, ?_, ?_⟩⟩
     · rintro h hh _ ⟨v, hv, rfl⟩
@@ -2456,9 +2453,8 @@ theorem halving_step_subspace (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectio
       rw [Set.image_image]
       exact Set.image_congr fun h _ => key h
 
-/-- **Lemma 14, in the paper's formulation, with a uniform constant** (from [KP89] and [Col07]). -/
-theorem exists_halving_step_subspace (hKP : KovacsPraeger) (hA : CollinsTheoremA)
-    (h3 : CollinsCorollary3) :
+/-- **Lemma 14, in the paper's formulation, with a uniform constant** (from [Col07]). -/
+theorem exists_halving_step_subspace (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
     ∃ c : ℕ, ∀ {G : Type w} [Group G] [Finite G] {E : Type u} [AddCommGroup E] [Module ℚ E]
       [FiniteDimensional ℚ E] (π : G →* Module.End ℚ E) {m : ℕ} (σ : G →* Equiv.Perm (Fin m))
       (T : Submodule ℚ E), 2 ≤ m → IsSubspaceState π σ T →
@@ -2471,17 +2467,16 @@ theorem exists_halving_step_subspace (hKP : KovacsPraeger) (hA : CollinsTheoremA
             (T' : Submodule ℚ E), T' ≤ T ∧ IsSubspaceState (π.comp H.subtype) σ' T') := by
   obtain ⟨C, hC⟩ := exists_jordanSectionBound.{u} hA h3
   exact ⟨C + 21, fun {G} _ _ {E} _ _ _ π m σ T hm hst =>
-    halving_step_subspace hKP hC π σ T hm hst⟩
+    halving_step_subspace hC π σ T hm hst⟩
 
 
 /-- **Lemma 14, in the paper's formulation, with the paper's `L(m, w)`** (real exponents):
-given [KP89] and [Col07] there is `c` such that, with `w = dim E` and
+given [Col07] there is `c` such that, with `w = dim E` and
 `L(m, w) = m + √w log₂(2w) + log₂²(2w)` (`halvingLReal`), every state `(G, Ω, T)` satisfying (21)
 with `m ≥ 2` symbols has `H ≤ G` with either `[G : H] ≤ 2^{c (L(m,w) + w)}` and a balanced
 `H`-invariant `S ≤ T`, or `[G : H] ≤ 2^{c L(m,w)}` and a state satisfying (21) on some `T' ≤ T`
 with at most `⌈m/2⌉` symbols. -/
-theorem exists_halving_step_subspace_real (hKP : KovacsPraeger) (hA : CollinsTheoremA)
-    (h3 : CollinsCorollary3) :
+theorem exists_halving_step_subspace_real (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
     ∃ c : ℕ, ∀ {G : Type w} [Group G] [Finite G] {E : Type u} [AddCommGroup E] [Module ℚ E]
       [FiniteDimensional ℚ E] (π : G →* Module.End ℚ E) {m : ℕ} (σ : G →* Equiv.Perm (Fin m))
       (T : Submodule ℚ E), 2 ≤ m → IsSubspaceState π σ T →
@@ -2498,7 +2493,7 @@ theorem exists_halving_step_subspace_real (hKP : KovacsPraeger) (hA : CollinsThe
     have h1 := hst.lt_finrank
     have h2 := Submodule.finrank_le T
     omega
-  obtain ⟨H, ⟨hidx, hS⟩ | ⟨hidx, hT⟩⟩ := halving_step_subspace hKP hC π σ T hm hst
+  obtain ⟨H, ⟨hidx, hS⟩ | ⟨hidx, hT⟩⟩ := halving_step_subspace hC π σ T hm hst
   · refine ⟨H, Or.inl ⟨?_, hS⟩⟩
     calc (H.index : ℝ)
         ≤ ((2 ^ ((C + 21) * (halvingL m (finrank ℚ E) + finrank ℚ E)) : ℕ) : ℝ) := by

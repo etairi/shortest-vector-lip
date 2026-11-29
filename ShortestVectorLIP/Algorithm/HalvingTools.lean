@@ -1664,7 +1664,7 @@ simple, `B = C(A)`, and suppose `G` centralizes `ρ(ker σ)`.
 * If `dim B < dim A`, with `N₂` the kernel on the complement of `s`, put `P₁ = C(B)` and
   `P₂ = P₁ ∩ C(ρ(N₂ ∩ P₁))`; then `P₂` has index `≤ 2^{(C+19) L(m,w)}` and centralizes
   `ρ(N₂ ∩ P₂)`. -/
-theorem homogeneous_explicit (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{u} C)
+theorem homogeneous_explicit {C : ℕ} (hC : JordanSectionBound.{u} C)
     [Finite G] [FiniteDimensional ℚ V] (ρ : G →* Module.End ℚ V) {m w : ℕ}
     (σ : G →* Equiv.Perm (Fin m))
     (s : Finset (Fin m)) (hs : ∀ g, ∀ i, σ g i ∈ s ↔ i ∈ s) (hVw : finrank ℚ V ≤ w)
@@ -1742,7 +1742,7 @@ theorem homogeneous_explicit (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSection
     let αA : P₀' →* (A ≃ₐ[K] A) :=
       conjOnAlg (ρ.comp P₀'.subtype) A (fun g a ha => hnormA g a ha) K
         (fun g c => hP₀'K g g.2 c c.2)
-    have hidx := lemma12_index_le hKP hC (ρ.comp P₀'.subtype) (σ.comp P₀'.subtype) K hKfield hσ'
+    have hidx := lemma12_index_le hC (ρ.comp P₀'.subtype) (σ.comp P₀'.subtype) K hKfield hσ'
       ι hrA αA
       (fun g _ hρ => MonoidHom.mem_ker.1 ((mem_ker_conjOnAlg _ _ _ _ _ g).2 fun x _ => by
         rw [hρ, one_mul, mul_one]))
@@ -1781,7 +1781,7 @@ theorem homogeneous_explicit (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSection
     let αB : P₀' →* (B ≃ₐ[K] B) :=
       conjOnAlg (ρ.comp P₀'.subtype) B (fun g b hb => hnormB g b hb) K
         (fun g c => hP₀'K g g.2 c c.2)
-    have hidx := lemma12_index_le hKP hC (ρ.comp P₀'.subtype) (σ.comp P₀'.subtype) K hKfield hσ'
+    have hidx := lemma12_index_le hC (ρ.comp P₀'.subtype) (σ.comp P₀'.subtype) K hKfield hσ'
       ι hrB αB
       (fun g _ hρ => MonoidHom.mem_ker.1 ((mem_ker_conjOnAlg _ _ _ _ _ g).2 fun x _ => by
         rw [hρ, one_mul, mul_one]))

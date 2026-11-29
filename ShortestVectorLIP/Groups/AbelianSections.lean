@@ -26,6 +26,12 @@ Here `U` is an abstract finite group and `σ : U →* Perm (Fin m)` is the permu
 proposition `KovacsPraeger`, taken as a hypothesis and not proved. To avoid real exponents, the
 bounds involving `3^{m/3}` are stated in cubed form: `|U/V|³ ≤ |ker σ|³ 3^m`.
 
+Theorem 1 does not use the results of this module that assume [KP89] (`card_quotient_cube_le`,
+`card_quotient_cube_le_of_field`), and `KovacsPraeger` is not among its hypotheses. Lemma 14
+uses (22) only through `3^{m/3} ≤ 2^m`, so it needs only the weaker bound
+`|U/V| ≤ |ker σ| · 2^m`, which `ShortestVectorLIP.Groups.AbelianQuotientBound` proves without
+[KP89] (`card_quotient_le_two_pow`). The sharp statements are kept as the paper's form of (22).
+
 The formal argument uses indices rather than the exact sequence itself. Put `N = V ⊔ ker σ`.
 Then `[U : V] = [U : N] [N : V]` and `[N : V] = [ker σ : ker σ ⊓ V] ≤ |ker σ|` (the second
 isomorphism theorem, `Subgroup.relIndex_sup_left`). The image `M = σ(V)` is normal in `σ(U)`
@@ -38,12 +44,13 @@ abelianization of `σ(U)`.
   form.
 * `ShortestVectorLIP.card_quotient_le_card_abelianization`: an abelian quotient of a finite
   group has order at most that of the abelianization.
-* `ShortestVectorLIP.card_quotient_cube_le`: `|U/V|³ ≤ |ker σ|³ 3^m`, given [KP89].
+* `ShortestVectorLIP.card_quotient_cube_le`: `|U/V|³ ≤ |ker σ|³ 3^m`, given [KP89] (not used
+  by Theorem 1).
 * `ShortestVectorLIP.card_ker_le_two_mul_sq`: `|ker σ| ≤ 2w²` when `ker σ` embeds into the
   units of a field of characteristic zero of degree at most `w` over `ℚ` (the bound `|C| ≤ 2w²`
   of (22)).
 * `ShortestVectorLIP.card_quotient_cube_le_of_field`: `|U/V|³ ≤ (2w²)³ 3^m`, given [KP89]
-  (the bound `|U/V| ≤ 2w² 3^{m/3}` of (22)).
+  (the bound `|U/V| ≤ 2w² 3^{m/3}` of (22); not used by Theorem 1).
 
 ## References
 
@@ -61,7 +68,9 @@ quotients*, Pacific J. Math. 136 (1989)):
 > `|G/G′| ≤ p^{n/p}`. Consequently, `|G/G′| ≤ 3^{n/3}`.
 
 The second sentence, stated in cubed form: `|G/G′|³ ≤ 3ⁿ`. The bound is attained at `n = 3k` by
-`C₃^k`. A cited result, used as a hypothesis. -/
+`C₃^k`. A cited result, used as a hypothesis only by the sharp statements of (22)
+(`card_quotient_cube_le` and its consequences); it is not a hypothesis of Theorem 1, which uses
+the weaker `card_abelianization_le_two_pow` (`|G/G′| ≤ 2ⁿ`, proved). -/
 def KovacsPraeger : Prop :=
   ∀ (n : ℕ) (G : Subgroup (Equiv.Perm (Fin n))), Nat.card (Group.Abelianization G) ^ 3 ≤ 3 ^ n
 
@@ -77,7 +86,8 @@ theorem card_quotient_le_card_abelianization {G : Type*} [Group G] [Finite G] (N
   Subgroup.index_antitone (commutator_le_of_quotient_comm N hN)
 
 /-- **Lemma 12, abelian sections through a permutation action.** If `σ : U →* Perm (Fin m)`,
-`V ⊴ U` and `U/V` is abelian, then `|U/V| ≤ |ker σ| · 3^{m/3}` (cubed form), given [KP89]. -/
+`V ⊴ U` and `U/V` is abelian, then `|U/V| ≤ |ker σ| · 3^{m/3}` (cubed form), given [KP89].
+Theorem 1 does not use it: Lemma 14 uses the weak form `card_quotient_le_two_pow`. -/
 theorem card_quotient_cube_le (hKP : KovacsPraeger) {U : Type*} [Group U] [Finite U] {m : ℕ}
     (σ : U →* Equiv.Perm (Fin m)) (V : Subgroup U) [V.Normal]
     (hV : ∀ a b : U ⧸ V, a * b = b * a) :
@@ -124,7 +134,8 @@ theorem card_ker_le_two_mul_sq {U : Type*} [Group U] [Finite U] {m w : ℕ}
 
 /-- **Lemma 12, Eq. (22).** If moreover the kernel of `σ` embeds into the units of a field of
 characteristic zero of degree at most `w` over `ℚ` (as `ρ` does on the paired image), then
-`|U/V| ≤ 2w² · 3^{m/3}` (cubed form). -/
+`|U/V| ≤ 2w² · 3^{m/3}` (cubed form), given [KP89]. Theorem 1 does not use it (see
+`card_quotient_le_two_pow`). -/
 theorem card_quotient_cube_le_of_field (hKP : KovacsPraeger) {U : Type*} [Group U] [Finite U]
     {m w : ℕ} (σ : U →* Equiv.Perm (Fin m)) (V : Subgroup U) [V.Normal]
     (hV : ∀ a b : U ⧸ V, a * b = b * a) {F : Type*} [Field F] [CharZero F]

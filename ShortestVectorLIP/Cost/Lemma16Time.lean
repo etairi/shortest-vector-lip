@@ -38,7 +38,7 @@ here; the facts are those of the proof of Lemma 16 (`loopF_spec`, `loopF_ok`).
 * `halvingStepD_next_shape`: a continuing halving step extends the chain by one bit, appends at
   most `2 d` equations and returns pruned generators (`matPrune`).
 * **`LoopOcc.facts`**: the states that occur satisfy `LoopFacts`, for `Q` positive definite,
-  isometric `S` and `d ≥ 2`, assuming [KP89], a Jordan constant `C`, [HM16], [GK00], [Rob24]
+  isometric `S` and `d ≥ 2`, assuming a Jordan constant `C`, [HM16], [GK00], [Rob24]
   (Lemmas 10 and 14 at Level F: `lemma10F_spec`, `halvingStepF_spec`; heights:
   `stepOK_halvingStepF`).
 * `LoopFacts.length_tr_le`: `|tr| ≤ 2^{cOf C · d}`; `length_stepTr_le`: the transversal of a
@@ -196,13 +196,13 @@ theorem expRest_le_cOf (C : ℕ) {d m : ℕ} (hd : 1 ≤ d) (hm : m ≤ 17 * d) 
 
 section Facts
 
-variable (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti)
+variable {C : ℕ} (hC : JordanSectionBound.{0} C) (hHM : HalasiMaroti)
   (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound) {Q : Matrix (Fin d) (Fin d) ℚ}
   (hQ : Q.PosDef) {S : List (GL (Fin d) ℤ)} (hS : ∀ s ∈ S, IsQIsometry Q s) (hd : 2 ≤ d)
 
-include hKP hC hHM hGK hRob hQ hS hd in
+include hC hHM hGK hRob hQ hS hd in
 /-- **The states of the loop that occur satisfy `LoopFacts`** (for `Q` positive definite, isometric
-`S`, `d ≥ 2`; [KP89], a Jordan constant `C`, [HM16], [GK00], [Rob24]): at the initial state by
+`S`, `d ≥ 2`; a Jordan constant `C`, [HM16], [GK00], [Rob24]): at the initial state by
 Lemma 10 (`lemma10F_spec`, `stateInv_init`); along a continuing halving step by Lemma 14
 (`halvingStepF_spec`: the invariant, at most `⌈m/2⌉` symbols, `Γ' ≤ Γ`, a transversal of length at
 most `2^{(C+21) L(m, d)}`, against the budget by `step_le_expRest`), the heights of the new
@@ -228,7 +228,7 @@ theorem LoopOcc.facts {n : ℕ} {D : HData d} {tr : List (GL (Fin d) ℤ)}
     have hspec : StepSpec Q (closureList (D.toHState (rho0 M P16 O15 O11 O6 OL S)).gens)
         (D.toHState (rho0 M P16 O15 O11 O6 OL S)).m C
         (StepOut.next (D'.toHState (rho0 M P16 O15 O11 O6 OL S)) tr') := by
-      have := halvingStepF_spec hKP hC M FO hQ st.inv
+      have := halvingStepF_spec hC M FO hQ st.inv
       rwa [halvingStepF_eq, hout] at this
     obtain ⟨hinv', hm', hle', htr', hlen'⟩ := hspec
     have hok : BSBounds.StepOK Q M (BSBounds.bsR1 d (IntBoundW.isoBits d (matBits Q)))
@@ -291,11 +291,11 @@ def stepTr : StepOutD d → List (GL (Fin d) ℤ)
 
 /-- **The transversal of a halving step has at most `2^{cOf C · d}` elements** at a state with at
 most `17 d` symbols satisfying (21) (`halvingStepF_spec`; the budget by `balanced_le_expRest`). -/
-theorem length_stepTr_le (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+theorem length_stepTr_le {C : ℕ} (hC : JordanSectionBound.{0} C)
     {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) (hd : 1 ≤ d) {s₀ : SymAct d} {D : HData d}
     (hinv : StateInv Q (D.toHState s₀)) (hm : (symChain s₀ D.bits).1 ≤ 17 * d) :
     (stepTr (halvingStepD M FO s₀ D)).length ≤ 2 ^ (cOf C * d) := by
-  have hspec := halvingStepF_spec hKP hC M FO hQ hinv
+  have hspec := halvingStepF_spec hC M FO hQ hinv
   rw [halvingStepF_eq] at hspec
   have hb : (C + 21) * halvingL (symChain s₀ D.bits).1 d ≤ cOf C * d := by
     have h₁ := balanced_le_expRest C d (symChain s₀ D.bits).1
@@ -405,8 +405,8 @@ def StepTimeLe (SC : StepCode M FO P16 O15 O11 O6 OL) (w : ℕ) (Q : Matrix (Fin
 
 /-- **`StepTimeLe` from the facts**: a bound of the step code at every state meeting `StateFacts`
 with at least two symbols gives `StepTimeLe` (for `Q` positive definite, isometric `S`, `d ≥ 2`;
-[KP89], a Jordan constant `C`, [HM16], [GK00], [Rob24]). -/
-theorem stepTimeLe_of_facts (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionBound.{0} C)
+a Jordan constant `C`, [HM16], [GK00], [Rob24]). -/
+theorem stepTimeLe_of_facts {C : ℕ} (hC : JordanSectionBound.{0} C)
     (hHM : HalasiMaroti) (hGK : GuralnickKantor.{0}) (hRob : RobinsonBound)
     {Q : Matrix (Fin d) (Fin d) ℚ} (hQ : Q.PosDef) {S : List (GL (Fin d) ℤ)}
     (hS : ∀ s ∈ S, IsQIsometry Q s) (hd : 2 ≤ d) {SC : StepCode M FO P16 O15 O11 O6 OL}
@@ -414,7 +414,7 @@ theorem stepTimeLe_of_facts (hKP : KovacsPraeger) {C : ℕ} (hC : JordanSectionB
     (h : ∀ D : HData d, StateFacts M P16 O15 O11 O6 OL Q S D →
       2 ≤ (symChain (rho0 M P16 O15 O11 O6 OL S) D.bits).1 → SC.time w Q S D ≤ BS) :
     StepTimeLe SC w Q S BS :=
-  fun _ _ _ hocc hm => h _ (hocc.facts hKP hC hHM hGK hRob hQ hS hd).st hm
+  fun _ _ _ hocc hm => h _ (hocc.facts hC hHM hGK hRob hQ hS hd).st hm
 
 /-- A larger bound. -/
 theorem StepTimeLe.mono {SC : StepCode M FO P16 O15 O11 O6 OL} {w : ℕ}

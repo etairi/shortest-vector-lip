@@ -22,8 +22,8 @@ registers; each iteration either runs the terminal code (fuel `0` or at most one
 the step and multiplies the transversals (`RemoveRadicalW.ProdTransW`), then stops on a balanced
 outcome. **`LoopW.loop_exec`** refines `loopD` exactly, within `loopTime` (defined by the same
 recursion as `loopD`, from the contract bounds and `ProdTransW`'s bounds at the actual lengths).
-The validity of the next states is Lemma 14 at Level F (`halvingStepF_spec`, assuming [KP89] and
-a Jordan constant), transported by `halvingStepF_eq`.
+The validity of the next states is Lemma 14 at Level F (`halvingStepF_spec`, assuming a Jordan
+constant), transported by `halvingStepF_eq`.
 
 No numbered statement of the paper is proved here.
 -/
@@ -889,7 +889,7 @@ theorem term_iter (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) {w : 
 set_option maxHeartbeats 16000000 in
 /-- **A halving iteration** (the step call, the product of the transversals, then done on a
 balanced outcome and one unit of fuel less on a new state). -/
-theorem step_iter (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP : KovacsPraeger)
+theorem step_iter (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M)
     {C : ℕ} (hC : JordanSectionBound.{0} C) {w : ℕ} (hw : 2 ≤ w)
     {x₀ : Data (32 + bkSize SC TC)} {d L f₀ T₀ : ℕ} {Q : Matrix (Fin d) (Fin d) ℚ}
     {S : List (GL (Fin d) ℤ)} {R : List (GL (Fin d) ℤ) × List (GL (Fin d) ℤ) × List (Vec d)}
@@ -908,7 +908,7 @@ theorem step_iter (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP 
   have hdd : y.regs dd = d := by rw [hI.keep dd (by simp), hdd₀]
   have hv : StepValid (rho0 M P16 O15 O11 O6 OL S) Q S D :=
     ⟨hQ, hS, hd, hI.inv, hI.le, by omega⟩
-  have hspec := halvingStepF_spec hKP hC M FO hQ hI.inv
+  have hspec := halvingStepF_spec hC M FO hQ hI.inv
   rw [halvingStepF_eq] at hspec
   have hhi := hI.hi
   have hlo := hI.lo
@@ -1047,7 +1047,7 @@ theorem step_iter (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP 
 
 set_option maxHeartbeats 8000000 in
 /-- **One iteration of the loop** from a running state. -/
-theorem body_exec (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP : KovacsPraeger)
+theorem body_exec (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M)
     {C : ℕ} (hC : JordanSectionBound.{0} C) {w : ℕ} (hw : 2 ≤ w)
     {x₀ : Data (32 + bkSize SC TC)} {d L f₀ T₀ : ℕ} {Q : Matrix (Fin d) (Fin d) ℚ}
     {S : List (GL (Fin d) ℤ)} {R : List (GL (Fin d) ℤ) × List (GL (Fin d) ℤ) × List (Vec d)}
@@ -1089,7 +1089,7 @@ theorem body_exec (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP 
       omega
     · refine WP.branch_lt (a := (symChain (rho0 M P16 O15 O11 O6 OL S) D.bits).1) (b := 2)
         hI.st.m_eq hI.two_eq (fun h => absurd (by omega) hm1) (fun _ => ?_)
-      refine (step_iter SC TC hKP hC hw hbeta₀ hhalf₀ hdd₀ hQ hS hd hL hfit hI hm1).mono ?_
+      refine (step_iter SC TC hC hw hbeta₀ hhalf₀ hdd₀ hQ hS hd hL hfit hI hm1).mono ?_
       rintro z t ⟨s', hI', hle⟩
       exact ⟨s', hI', by omega⟩
 
@@ -1102,9 +1102,9 @@ of Lemma 16's construction (`Q` positive definite, isometric `S`, `d ≥ 2`, the
 `f + loopTime …` fitting a word, the loop leaves `loopD M FO s₀ fuel D tr` in `resH`
 (`GLListAt`), `ptr` (`GLPairListAt`) and `resS` (`VecListAt`), within `loopTime … + 2`
 instructions (which also bound the cells used). Memory below `f` and the data of `ρ`, `d`, the
-radix and `w / 2` are unchanged. Lemma 14 at Level F (`halvingStepF_spec`, assuming [KP89] and a
-Jordan constant `C`) keeps the validity along the loop. -/
-theorem loop_exec (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP : KovacsPraeger)
+radix and `w / 2` are unchanged. Lemma 14 at Level F (`halvingStepF_spec`, assuming a Jordan
+constant `C`) keeps the validity along the loop. -/
+theorem loop_exec (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M)
     {C : ℕ} (hC : JordanSectionBound.{0} C) {w : ℕ} (hw : 2 ≤ w) (x : Data (32 + bkSize SC TC))
     {d L f fuel₀ : ℕ} {Q : Matrix (Fin d) (Fin d) ℚ} {S : List (GL (Fin d) ℤ)} {D : HData d}
     {tr : List (GL (Fin d) ℤ)}
@@ -1137,7 +1137,7 @@ theorem loop_exec (SC : StepCode M FO P16 O15 O11 O6 OL) (TC : TermCode M) (hKP 
       · exact absurd hc (by
           show ¬z.regs done = z.regs zero
           rw [hI.done_eq, hI.zero_eq]; omega)
-      · exact body_exec SC TC hKP hC hw hbeta hhalf hdd hQ hS hd hL hfit hI) hx
+      · exact body_exec SC TC hC hw hbeta hhalf hdd hQ hS hd hL hfit hI) hx
   rcases s' with _ | ⟨n, D', tr'⟩
   · exact ⟨y, hy, hIy⟩
   · exact absurd (show y.regs done = y.regs zero from by

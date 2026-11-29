@@ -384,6 +384,7 @@ import ShortestVectorLIP.Cost.Lemma16TimeStepF
 import ShortestVectorLIP.Cost.Lemma16TimeStep
 import ShortestVectorLIP.Cost.Lemma16TimeStep2
 import ShortestVectorLIP.Main
+import ShortestVectorLIP.Groups.AbelianQuotientBound
 
 /-!
 # ShortestVectorLIP
