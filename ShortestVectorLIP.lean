@@ -386,6 +386,12 @@ import ShortestVectorLIP.Cost.Lemma16TimeStep2
 import ShortestVectorLIP.Main
 import ShortestVectorLIP.Groups.AbelianQuotientBound
 import ShortestVectorLIP.Algorithm.SchreierSims
+import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW1
+import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW2
+import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW3
+import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW4
+import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW5
+import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW6
 
 /-!
 # ShortestVectorLIP

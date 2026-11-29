@@ -317,6 +317,12 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP,
     `ShortestVectorLIP.Groups.AbelianQuotientBound,
     `ShortestVectorLIP.Algorithm.SchreierSims,
+    `ShortestVectorLIP.WordRAM.Groups.SchreierSimsW1,
+    `ShortestVectorLIP.WordRAM.Groups.SchreierSimsW2,
+    `ShortestVectorLIP.WordRAM.Groups.SchreierSimsW3,
+    `ShortestVectorLIP.WordRAM.Groups.SchreierSimsW4,
+    `ShortestVectorLIP.WordRAM.Groups.SchreierSimsW5,
+    `ShortestVectorLIP.WordRAM.Groups.SchreierSimsW6,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
