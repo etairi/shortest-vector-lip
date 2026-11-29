@@ -5,6 +5,7 @@ import ShortestVectorLIP.WordRAM.Groups.PointFilter3
 import ShortestVectorLIP.WordRAM.Groups.PointFilter4
 import ShortestVectorLIP.WordRAM.Groups.PointFilter5
 import ShortestVectorLIP.Cost.LatticeStepBounds
+import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW6
 
 /-!
 # The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
@@ -14,9 +15,10 @@ Isomorphism in Single-Exponential Time via the Geometry of Shortest Vectors*: Th
 RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 
 * **the cited results** (`CitedResults`): the five structural results on finite groups of
-  `Cited/Structural.lean` that the proofs use, and, for each of the twelve cited algorithms, a
+  `Cited/Structural.lean` that the proofs use, and, for each of the eleven cited algorithms, a
   Level-F oracle (function and specification) together with a word-RAM code meeting its contract
-  (`WordRAM/OracleContracts.lean`, `WordRAM/Groups/Orbit.lean`);
+  (`WordRAM/OracleContracts.lean`); constructive membership is implemented
+  (`CitedResults.MO`, `CitedResults.MC`);
 * **the remaining word-RAM pieces** (`RemainingCodes`; built in `FinalCompose.lean`,
   `FinalCompose2.lean` and `Cost/`, from which `Main.lean` concludes): the codes of Step 4 (one per
   instance, with the same code part on all instances), the code parts and per-instance contracts of
@@ -259,8 +261,10 @@ open Algorithm WordRAM
 finite groups used by the proofs (`Cited/Structural.lean`), and, for each algorithm the paper
 cites, a Level-F oracle (`Algorithm/Oracles.lean`, `Algorithm/CitedOracles.lean`: a function with
 its specification) together with a word-RAM code computing that function within the cited bound
-(`WordRAM/OracleContracts.lean`; constructive membership in `WordRAM/Groups/Orbit.lean`). An
-element exists exactly when every cited statement holds (`nonempty_citedResults_iff`). The
+(`WordRAM/OracleContracts.lean`). Constructive membership, which the paper cites from [KL90], is
+implemented instead: `CitedResults.MO` and `CitedResults.MC` are the Schreier–Sims oracle and its
+word-RAM code. An element exists exactly when every cited statement holds
+(`nonempty_citedResults_iff`). The
 structural results [HM16], [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
 [Col07] through Lemma 12 (Lemma 16 only). The abelian section bound of Lemma 12 is proved, in the
 weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
@@ -303,12 +307,6 @@ structure CitedResults where
   GO : GraphIsoOracle
   /-- Its word-RAM code (`GraphIsoCode`, [Bab16, Cor. 1.1.4], time `2^{c (log₂ (n + 2))^c}`). -/
   CG : GraphIsoCode GO
-  /-- **[KL90, Secs. 3–4, 9]** (the Schreier–Sims method, `MembershipOracle`): constructive
-  membership in permutation groups. Used in Lemmas 5, 8–11 and 14–18 and Corollary 1 (orbits,
-  stabilizers, pruning of generators). -/
-  MO : MembershipOracle
-  /-- Its word-RAM code (`MembershipCode`, time `(c (s + 1))^c`). -/
-  MC : MembershipCode MO
   /-- **[SW19, Thm. 17 of the full version]** (Schweitzer–Wiebking, `CanonLabelingOracle`):
   canonical labeling cosets of hereditarily finite objects. Used in Corollary 1. -/
   CL : CanonLabelingOracle
@@ -355,7 +353,6 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
     (∃ O : SquareHNFOracle, Nonempty (SquareHNFCode O)) ∧
     (∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O)) ∧
     (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) ∧
-    (∃ O : MembershipOracle, Nonempty (MembershipCode O)) ∧
     (∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O)) ∧
     (∃ O : FactorOracle, Nonempty (FactorCode O)) ∧
     (∃ O : QuotientSolvableRadicalOracle, Nonempty (QuotientSolvableRadicalCode O)) ∧
@@ -366,18 +363,36 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
   constructor
   · rintro ⟨h⟩
     exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.collinsA, h.collins3⟩,
-      ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.O, ⟨h.CH⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩, ⟨h.MO, ⟨h.MC⟩⟩,
+      ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.O, ⟨h.CH⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
       ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.FO, ⟨h.CF⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
       ⟨h.O11, ⟨h.C11⟩⟩, ⟨h.O6, ⟨h.C6⟩⟩, ⟨h.OL, ⟨h.CQ⟩⟩⟩
   · rintro ⟨⟨h1, h2, h3, h4, h5⟩, ⟨VO, ⟨CV⟩⟩, ⟨O, ⟨CH⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
-      ⟨MO, ⟨MC⟩⟩, ⟨CL, ⟨CLC⟩⟩, ⟨FO, ⟨CF⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
+      ⟨CL, ⟨CLC⟩⟩, ⟨FO, ⟨CF⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
       ⟨O6, ⟨C6⟩⟩, ⟨OL, ⟨CQ⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, h4, h5, VO, CV, O, CH, SO, CS, GO, CG, MO, MC, CL, CLC, FO, CF, P16,
+    exact ⟨⟨h1, h2, h3, h4, h5, VO, CV, O, CH, SO, CS, GO, CG, CL, CLC, FO, CF, P16,
       CP, O15, C15, O11, C11, O6, C6, OL, CQ⟩⟩
 
 namespace CitedResults
 
 variable (h : CitedResults)
+
+/-- **Constructive membership is not a hypothesis**: the Schreier–Sims oracle of
+`Algorithm/SchreierSims.lean` (an iterative form of Sims's algorithm after Knuth), used in
+Lemmas 5, 8–11 and 14–18 and Corollary 1 (orbits, stabilizers, pruning of generators).
+
+It is irreducible, so that elaboration treats it as the former hypothesis and never unfolds the
+algorithm; `MO_eq` gives its value. -/
+@[irreducible] def MO (_h : CitedResults) : MembershipOracle := Algorithm.schreierSimsOracle
+
+/-- The value of `CitedResults.MO`. -/
+theorem MO_eq (h : CitedResults) : h.MO = Algorithm.schreierSimsOracle := by
+  unfold MO
+  rfl
+
+/-- The word-RAM code of constructive membership (`WordRAM/Groups/SchreierSimsW6.lean`), within
+`(10 (N + |S| + 1))^10` instructions, transported along `MO_eq`. -/
+def MC (h : CitedResults) : MembershipCode h.MO :=
+  cast (congrArg MembershipCode (MO_eq h).symm) WordRAM.schreierSimsCode
 
 /-- **The point filter of the final theorem** (Corollary 1, Level F): `pointFilterOf` (Lemma 10
 from [HM16], [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of [SW19])
