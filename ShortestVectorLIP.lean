@@ -385,6 +385,7 @@ import ShortestVectorLIP.Cost.Lemma16TimeStep
 import ShortestVectorLIP.Cost.Lemma16TimeStep2
 import ShortestVectorLIP.Main
 import ShortestVectorLIP.Groups.AbelianQuotientBound
+import ShortestVectorLIP.Algorithm.SchreierSims
 
 /-!
 # ShortestVectorLIP
