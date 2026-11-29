@@ -23,8 +23,10 @@ paper cites rather than proves, each stated as close to its source as possible:
   (abelian normal subgroups of index at most `60^{n-1}` in finite linear groups without large
   alternating composition factors), [KP89] (abelian quotients of permutation groups of degree `n`
   have order at most `3^{n/3}`), and [Col07] Theorem A and Corollary 3 (Jordan's theorem). [GK00],
-  [Rob24] and [Col07] depend on the classification of finite simple groups, as do [Bab16], [KL90]
-  and [LST26] below;
+  [Rob24] and [Col07] Theorem A depend on the classification of finite simple groups, as do
+  [Bab16], [KL90] and [LST26] below. So does the proof of [HM16] as stated, through its case of
+  almost quasisimple groups; the formalization applies [HM16] only to solvable groups, where that
+  case does not arise. [Col07] Corollary 3, Jordan's theorem, also has classical proofs;
 - for each of twelve cited algorithms, an executable oracle with its specification together with a
   word-RAM code meeting a contract with the cited running time: [MV13] (Voronoi cells), [KB79]
   (Hermite normal form), [FSG23] (shrunk subspaces), [Bab16] (graph isomorphism), constructive

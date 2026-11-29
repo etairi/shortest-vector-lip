@@ -705,19 +705,6 @@ commutes with itself modulo `K` is trivial. -/
 def NoAbelianNormalMod (K G : Subgroup α) : Prop :=
   ∀ A : Subgroup α, K ≤ A → NormalIn A G → CommuteMod K A A → A ≤ K
 
-private theorem derivedIn_mono {A B : Subgroup α} (h : A ≤ B) :
-    ∀ n, derivedIn A n ≤ derivedIn B n
-  | 0 => h
-  | n + 1 => Subgroup.commutator_mono (derivedIn_mono h n) (derivedIn_mono h n)
-
-private theorem derivedIn_add (A : Subgroup α) (n : ℕ) :
-    ∀ m, derivedIn A (n + m) = derivedIn (derivedIn A n) m
-  | 0 => rfl
-  | m + 1 => by
-    show ⁅derivedIn A (n + m), derivedIn A (n + m)⁆ =
-      ⁅derivedIn (derivedIn A n) m, derivedIn (derivedIn A n) m⁆
-    rw [derivedIn_add A n m]
-
 private theorem derivedIn_one_le_iff {K A : Subgroup α} :
     derivedIn A 1 ≤ K ↔ CommuteMod K A A := by
   show ⁅A, A⁆ ≤ K ↔ _

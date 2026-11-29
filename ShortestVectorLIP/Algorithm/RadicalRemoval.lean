@@ -113,13 +113,6 @@ section Transport
 
 variable {A B : Type*} [Group A] [Group B]
 
-/-- The derived series commutes with images. -/
-theorem derivedIn_map (φ : A →* B) (M : Subgroup A) (n : ℕ) :
-    derivedIn (M.map φ) n = (derivedIn M n).map φ := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [derivedIn, derivedIn, ih, Subgroup.map_commutator]
-
 /-- Every term of the derived series of `M` lies in `M`. -/
 theorem derivedIn_le (M : Subgroup A) (n : ℕ) : derivedIn M n ≤ M := by
   induction n with

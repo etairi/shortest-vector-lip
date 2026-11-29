@@ -30,7 +30,9 @@ without quotient types:
   (`M/K` is solvable), `IsSolvableRadicalMod K G R` (`R/K` is the solvable radical of `G/K`).
 
 Consistency with Mathlib: `normalIn_iff_normal_subgroupOf`, `isSolvableMod_bot_iff`,
-`isMinimalNormalMod_self_iff`; uniqueness `IsSolvableRadicalMod.unique`. In a finite group, the list
+`isMinimalNormalMod_self_iff`; uniqueness `IsSolvableRadicalMod.unique`, and existence in a finite
+group `exists_isSolvableRadicalMod` (from `IsSolvableMod.sup` and `isSolvableMod_subgroupOf_iff`;
+the derived series: `derivedIn_map`, `derivedIn_mono`, `derivedIn_add`, `derivedIn_sup_le`). In a finite group, the list
 of all elements of a subgroup generates it (`closureList_toList_filter_mem`). Chief series: their
 terms contain `K` and are normal (`IsChiefSeriesMod.le_getElem`,
 `IsChiefSeriesMod.normalIn_getElem`), and they exist (`exists_isChiefSeriesMod`).
@@ -79,9 +81,9 @@ the following builds a (noncomputable) witness: `QuotientOrderOracle.nonempty`,
 `QuotientMinimalNormalOracle.nonempty`, `QuotientChiefSeriesOracle.nonempty`,
 `QuotientSocleOracle.nonempty`,
 `SimpleQuotientRepOracle.nonempty` (the action on the cosets of `K`, and the least degree), and
-`CanonLabelingOracle.nonempty` (relabeling onto a chosen representative of each orbit). Not done
-here: `QuotientSolvableRadicalOracle` (existence of the solvable radical of `G/K`) and
-`SquareHNFOracle` (Hermite's theorem).
+`CanonLabelingOracle.nonempty` (relabeling onto a chosen representative of each orbit), and
+`QuotientSolvableRadicalOracle.nonempty` (`exists_isSolvableRadicalMod`). Not done here:
+`SquareHNFOracle` (Hermite's theorem). `GraphIsoOracle.nonempty` is in `Algorithm/Oracles.lean`.
 -/
 
 namespace ShortestVectorLIP.Algorithm
@@ -285,6 +287,95 @@ theorem exists_isChiefSeriesMod [Finite α] {K G : Subgroup α} (hK : NormalIn K
         cases i with
         | zero => simpa using hM
         | succ i => exact hchain i (by simp only [List.length_cons] at hi ⊢; omega)
+
+/-! #### The solvable radical of a quotient exists -/
+
+/-- The derived series commutes with images. -/
+theorem derivedIn_map {β : Type*} [Group β] (φ : α →* β) (M : Subgroup α) (n : ℕ) :
+    derivedIn (M.map φ) n = (derivedIn M n).map φ := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [derivedIn, derivedIn, ih, Subgroup.map_commutator]
+
+/-- The derived series is monotone in the subgroup. -/
+theorem derivedIn_mono {A B : Subgroup α} (h : A ≤ B) :
+    ∀ n, derivedIn A n ≤ derivedIn B n
+  | 0 => h
+  | n + 1 => Subgroup.commutator_mono (derivedIn_mono h n) (derivedIn_mono h n)
+
+/-- The `(n + m)`-th term of the derived series is the `m`-th term of the series of the `n`-th. -/
+theorem derivedIn_add (A : Subgroup α) (n : ℕ) :
+    ∀ m, derivedIn A (n + m) = derivedIn (derivedIn A n) m
+  | 0 => rfl
+  | m + 1 => by
+    show ⁅derivedIn A (n + m), derivedIn A (n + m)⁆ =
+      ⁅derivedIn (derivedIn A n) m, derivedIn (derivedIn A n) m⁆
+    rw [derivedIn_add A n m]
+
+/-- Modulo a normal subgroup `R`, the commutator subgroup of `E ⊔ R` is that of `E`. -/
+theorem commutator_sup_le_of_normal (E R : Subgroup α) [R.Normal] :
+    ⁅E ⊔ R, E ⊔ R⁆ ≤ ⁅E, E⁆ ⊔ R := by
+  have hR : R.map (QuotientGroup.mk' R) = ⊥ := by
+    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
+  calc ⁅E ⊔ R, E ⊔ R⁆
+      ≤ (⁅E ⊔ R, E ⊔ R⁆.map (QuotientGroup.mk' R)).comap (QuotientGroup.mk' R) :=
+        Subgroup.le_comap_map _ _
+    _ = (⁅E, E⁆.map (QuotientGroup.mk' R)).comap (QuotientGroup.mk' R) := by
+        rw [Subgroup.map_commutator, Subgroup.map_sup, hR, sup_bot_eq, ← Subgroup.map_commutator]
+    _ = ⁅E, E⁆ ⊔ R := by rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk']
+
+/-- Modulo a normal subgroup `R`, the derived series of `M ⊔ R` is that of `M`. -/
+theorem derivedIn_sup_le (M R : Subgroup α) [R.Normal] :
+    ∀ n, derivedIn (M ⊔ R) n ≤ derivedIn M n ⊔ R
+  | 0 => le_rfl
+  | n + 1 => (Subgroup.commutator_mono (derivedIn_sup_le M R n) (derivedIn_sup_le M R n)).trans
+      (commutator_sup_le_of_normal _ _)
+
+/-- If `M/K` and `R/K` are solvable, with `R` normal and `K ≤ R`, then so is `(M ⊔ R)/K`: the
+derived series of `M ⊔ R` enters `R` when that of `M` enters `K`, and then follows that of `R`. -/
+theorem IsSolvableMod.sup {K M R : Subgroup α} [R.Normal] (hKR : K ≤ R)
+    (hM : IsSolvableMod K M) (hR : IsSolvableMod K R) : IsSolvableMod K (M ⊔ R) := by
+  obtain ⟨a, ha⟩ := hM
+  obtain ⟨b, hb⟩ := hR
+  refine ⟨a + b, ?_⟩
+  rw [derivedIn_add]
+  exact (derivedIn_mono ((derivedIn_sup_le M R a).trans (sup_le (ha.trans hKR) le_rfl)) b).trans hb
+
+/-- Solvability modulo `K` can be read inside any subgroup `G` that contains `K` and `M`. -/
+theorem isSolvableMod_subgroupOf_iff {K M G : Subgroup α} (hK : K ≤ G) (hM : M ≤ G) :
+    IsSolvableMod (K.subgroupOf G) (M.subgroupOf G) ↔ IsSolvableMod K M := by
+  have hmap : ∀ X : Subgroup α, X ≤ G → (X.subgroupOf G).map G.subtype = X := fun X hX => by
+    rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hX]
+  refine exists_congr fun n => ?_
+  rw [← Subgroup.map_le_map_iff_of_injective G.subtype_injective, ← derivedIn_map, hmap M hM,
+    hmap K hK]
+
+/-- **The solvable radical of `G/K` exists**, in a finite group: among the normal subgroups of `G`
+that contain `K` and are solvable modulo `K`, one of largest order contains all the others, since
+the join of two of them is another one (`IsSolvableMod.sup`, applied inside `G`). -/
+theorem exists_isSolvableRadicalMod [Finite α] {K G : Subgroup α} (hK : NormalIn K G) :
+    ∃ R, IsSolvableRadicalMod K G R := by
+  classical
+  have : Finite (Subgroup α) := Finite.of_injective _ SetLike.coe_injective
+  let F : Set (Subgroup α) := {M | K ≤ M ∧ NormalIn M G ∧ IsSolvableMod K M}
+  have hsup : ∀ M ∈ F, ∀ R ∈ F, M ⊔ R ∈ F := by
+    rintro M ⟨hKM, hMG, hMs⟩ R ⟨hKR, hRG, hRs⟩
+    have hle : M ⊔ R ≤ G := sup_le hMG.1 hRG.1
+    have hMn : (M.subgroupOf G).Normal := (normalIn_iff_normal_subgroupOf hMG.1).1 hMG
+    have hRn : (R.subgroupOf G).Normal := (normalIn_iff_normal_subgroupOf hRG.1).1 hRG
+    refine ⟨le_sup_of_le_left hKM, (normalIn_iff_normal_subgroupOf hle).2 ?_, ?_⟩
+    · rw [Subgroup.subgroupOf_sup hMG.1 hRG.1]
+      infer_instance
+    · rw [← isSolvableMod_subgroupOf_iff hK.1 hle, Subgroup.subgroupOf_sup hMG.1 hRG.1]
+      exact IsSolvableMod.sup (Subgroup.comap_mono hKR)
+        ((isSolvableMod_subgroupOf_iff hK.1 hMG.1).2 hMs)
+        ((isSolvableMod_subgroupOf_iff hK.1 hRG.1).2 hRs)
+  obtain ⟨R, hRF, hmax⟩ := Set.exists_max_image F (fun M => Nat.card M) (Set.toFinite F)
+    ⟨K, le_rfl, hK, 0, le_rfl⟩
+  refine ⟨R, hRF.1, hRF.2.1, hRF.2.2, fun M hKM hMG hMs => ?_⟩
+  have hR : R = M ⊔ R :=
+    Subgroup.eq_of_le_of_card_ge le_sup_right (hmax _ (hsup M ⟨hKM, hMG, hMs⟩ R hRF))
+  exact le_sup_left.trans hR.ge
 
 end Quotients
 
@@ -591,6 +682,18 @@ structure QuotientSolvableRadicalOracle where
   /-- The preimage of the output is the preimage of the solvable radical. -/
   spec : ∀ {N : ℕ} (gG gK : List (Perm (Fin N))), NormalIn (closureList gK) (closureList gG) →
     IsSolvableRadicalMod (closureList gK) (closureList gG) (preimageClosure (run gG gK) gK)
+
+/-- The specification of `QuotientSolvableRadicalOracle` is satisfiable
+(`exists_isSolvableRadicalMod`): list the elements of the solvable radical. -/
+theorem QuotientSolvableRadicalOracle.nonempty : Nonempty QuotientSolvableRadicalOracle := by
+  classical
+  refine ⟨⟨fun {N} gG gK => if h : NormalIn (closureList gK) (closureList gG) then
+      (Finset.univ.filter (· ∈ (exists_isSolvableRadicalMod h).choose)).toList else [],
+    fun {N} gG gK hK => ?_⟩⟩
+  simp only [dite_eq_left hK]
+  have hs := (exists_isSolvableRadicalMod hK).choose_spec
+  rw [preimageClosure, closureList_toList_filter_mem, sup_eq_left.2 hs.1]
+  exact hs
 
 /-! ### [LST26]: minimal permutation representations of simple quotients -/
 

@@ -30,7 +30,7 @@ Specifications constrain the output only on valid inputs.
   program (`Algorithm/SLP.lean`). Orbits, stabilizers, kernels, orders and generator pruning are
   built on it as verified Level-F code.
 * `GraphIsoOracle` ([Bab16], used in Step 1 of `Shell_D`): decides isomorphism of vertex-colored
-  simple graphs.
+  simple graphs. Its specification is satisfiable (`GraphIsoOracle.nonempty`).
 * `ShrunkSubspaceOracle` ([FSG23, Thms. 3.14–3.15], used in Lemma 7): for a space of integer
   matrices, a rational matrix whose columns span the smallest complex subspace `U` maximizing
   `dim U − dim A(U)` (RoundSubspaces returns its orthogonal projector, which is rational).
@@ -143,6 +143,14 @@ structure GraphIsoOracle where
   /-- Correctness on simple graphs. -/
   run_iff : ∀ Γ Δ : ColoredGraph, Γ.IsSimple → Δ.IsSimple →
     (run Γ Δ = true ↔ ∃ e : Fin Γ.n ≃ Fin Δ.n, Γ.IsIso Δ e)
+
+/-- The specification of `GraphIsoOracle` is satisfiable: decide (noncomputably) whether an
+isomorphism exists. This rules out a vacuous hypothesis; the cited content of [Bab16] is the
+running time, in the contract `WordRAM.GraphIsoCode`. -/
+theorem GraphIsoOracle.nonempty : Nonempty GraphIsoOracle := by
+  classical
+  exact ⟨⟨fun Γ Δ => decide (∃ e : Fin Γ.n ≃ Fin Δ.n, Γ.IsIso Δ e),
+    fun _ _ _ _ => decide_eq_true_iff⟩⟩
 
 /-- The image `A(U) = Σᵢ Aᵢ U` of a subspace under the matrix space spanned by a family. -/
 def matImage {p m n : ℕ} (A : Fin p → Matrix (Fin m) (Fin n) ℂ) (U : Submodule ℂ (Fin n → ℂ)) :
