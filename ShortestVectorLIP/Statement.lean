@@ -146,8 +146,9 @@ encoding of a correct answer: `none` exactly when `Iso(G, G')` is empty, and oth
 representative together with generators of `Aut(G)`. Here `n` is the rank of the source lattice
 and `b` the binary length of the input.
 
-This is the end-to-end target of the formalization. It is a definition, not a theorem: it will
-be proved, not assumed. -/
+This is the end-to-end target of the formalization. It is a definition, not a theorem, and it is
+not assumed anywhere: `compactLatticeIsomorphismTheorem_of_citedResults` (`Main.lean`) proves it
+from the cited results. -/
 def CompactLatticeIsomorphismTheorem : Prop :=
   ∃ (r : ℕ) (p : Program Basis.standard r) (c k : ℕ), 0 < k ∧
     ∀ a : Instance, a.G.PosDef → a.G'.PosDef →

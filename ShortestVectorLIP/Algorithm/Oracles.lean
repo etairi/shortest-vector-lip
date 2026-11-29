@@ -10,14 +10,15 @@ Each algorithm the paper cites is a structure holding a function together with i
 specification. Level-F procedures take these structures as explicit arguments, and their
 correctness is proved for every oracle that meets the specification. At Level W, the same
 function is computed by word-RAM code. The existence of that code, with a cost contract, is a
-hypothesis of the final theorem, attributed to the cited source (see `docs/WORDRAM_DESIGN.md`).
+hypothesis of the final theorem, attributed to the cited source (`WordRAM/OracleContracts.lean`).
 Specifications constrain the output only on valid inputs.
 
 * `HNFOracle` (used in Lemma 1): the row-style Hermite normal form of an integer matrix with
   linearly independent rows. It is canonical, and its entries are bounded by minors, which is what
   keeps heights under control (Lemma 1). The cited result is [KB79, Thms 1–2] for nonsingular square
   matrices (`SquareHNFOracle` in `Algorithm/CitedOracles.lean`); `HNFOracle` is derived from it by
-  Gaussian elimination and normalization (to be built), so it is not itself a hypothesis.
+  Gaussian elimination and normalization (`SquareHNFOracle.toHNFOracle`,
+  `Algorithm/HNFFromSquare.lean`), so it is not itself a hypothesis.
 * `HermiteOracle` is a derived interface (a unimodular multiplier and the rank), not a hypothesis:
   `Algorithm/Hermite.lean` builds it from `HNFOracle` as the identity block of `HNF([A | I])`.
 * `VoronoiOracle` ([MV13], Sec. 2 and Thm. 4.10 of the full version, used in Lemma 2 and

@@ -8,7 +8,7 @@ import ShortestVectorLIP.WordRAM.Machine.AsmPhaseFirst
 Part of the phases of the assembly (Lemma 18 of *Lattice Isomorphism in Single-Exponential Time
 via the Geometry of Shortest Vectors*, §5.2); no numbered statement of the paper is proved here.
 This file implements the contract `AsmCoW.SecondCode HO`, whose input `pn'` holds the target
-dimension `n'` (`AsmPhaseSecondN.lean` records why the input is needed).
+dimension `n'` (the docstring of `AsmCoW.SecondCode` records why the input is needed).
 
 The second call `asmCoSecondReq G fr T' tbl.reverse = T'.secondCall fr.B₁ fr.gens₁ π₁ π₂ tbl.reverse`
 (`π₁ = projF G fr.B₁`, `π₂ = projF G fr.B₂`) is the ten-cell record

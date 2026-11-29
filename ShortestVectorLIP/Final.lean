@@ -17,13 +17,14 @@ RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
   `Cited/Structural.lean` and `Groups/AbelianSections.lean` that the proofs use, and, for each of
   the twelve cited algorithms, a Level-F oracle (function and specification) together with a
   word-RAM code meeting its contract (`WordRAM/OracleContracts.lean`, `WordRAM/Groups/Orbit.lean`);
-* **the word-RAM pieces not yet built** (`RemainingCodes`): the codes of Step 4 (one per instance,
-  with the same code part on all instances), the code parts and per-instance contracts of the three
-  routines of Step 5's tuple phase (`Step5TuplesW.TupSpec`), and the cost bound (`CostBound`: two
-  constants `c`, `k` with `lipTime ≤ 2^{c n} (b + 1)^c` and `lipAlloc` fitting a word at every
-  width `w ≥ k (n + ⌊log₂ b⌋ + 1)`, **on the instances with `n = n'`** only: the top-level program
-  with the rank test of `WordRAM/Machine/TopLevel3.lean` rejects `n ≠ n'` within `O(b)`
-  instructions, where `TopLevel2`'s bound `lipTime` is exponential in `n'`).
+* **the remaining word-RAM pieces** (`RemainingCodes`; built in `FinalCompose.lean`,
+  `FinalCompose2.lean` and `Cost/`, from which `Main.lean` concludes): the codes of Step 4 (one per
+  instance, with the same code part on all instances), the code parts and per-instance contracts of
+  the three routines of Step 5's tuple phase (`Step5TuplesW.TupSpec`), and the cost bound
+  (`CostBound`: two constants `c`, `k` with `lipTime ≤ 2^{c n} (b + 1)^c` and `lipAlloc` fitting a
+  word at every width `w ≥ k (n + ⌊log₂ b⌋ + 1)`, **on the instances with `n = n'`** only: the
+  top-level program with the rank test of `WordRAM/Machine/TopLevel3.lean` rejects `n ≠ n'` within
+  `O(b)` instructions, where `TopLevel2`'s bound `lipTime` is exponential in `n'`).
 
 ## The guarded balanced split (Level F)
 
@@ -491,7 +492,8 @@ structure Step4Code (h : CitedResults) (a : Instance) where
     branchF h.SO (LatticeCoW.hermiteOf h.O) d a.G a.G' X X' ρ ρ' = .cut4 W W' →
     ShellCoW.Step4ArgAt w m p (d, X, X', W, W') f → T4.ArgAt.At w m p (d, X, X', W, W') f
 
-/-- **The codes of Steps 4 and 5 still to be built**, with instance-independent code parts:
+/-- **The codes of Steps 4 and 5** (built in `FinalCompose.lean`), with instance-independent code
+parts:
 
 * Step 4: a code `step4 a` on every instance `a`, all with the same code part `D4`
   (`TopLevelW.codeData`: register count, programs and roles);

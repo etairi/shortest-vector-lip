@@ -15,8 +15,9 @@ transitions on the word RAM (Level W) as a `TransitionCode` for the explicit-sta
 `WordRAM/Machine/Driver.lean`. The Hermite oracle is `hermiteOf O`, derived from a program
 `CH : SquareHNFCode O` for [KB79] (Lemma 1), and the shortest shells come from a program
 `CV : VoronoiCode VO` for [MV13] (Lemma 2). The backward pass `latticeCoUnwind` (Algorithm 1.1,
-lines 15–19, the `liftF` combinations of Theorem 2, not yet at Level W) is a parameter
-`U : UnwindCode R PF VO G G'` with its own contract, so everything else is proved.
+lines 15–19, the `liftF` combinations of Theorem 2) is a parameter
+`U : UnwindCode R PF VO G G'` with its own contract, implemented in `WordRAM/Machine/Unwind.lean`
+(`UnwindW.unwindCode`).
 
 ## Representations
 
@@ -330,10 +331,10 @@ theorem shellArgAt_of_reqAt_shell {w : ℕ} {m : ℕ → ℕ} {p f D : ℕ} {X :
 /-! ### The backward pass as a parameter -/
 
 /-- **Word-RAM code for the backward pass** `latticeCoUnwind` (Algorithm 1.1, lines 15–19, the
-`liftF` combinations of Theorem 2, not yet available at Level W), as a parameter with a contract in
-the shape of `TransitionCode`: from a pointer `pa` to the finished levels `acc` (`AccAt`) it writes
-the answer `latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n'))` (in the answer
-representation of `R`) and puts its address in `res`, within `time w acc` instructions; the
+`liftF` combinations of Theorem 2; implemented in `WordRAM/Machine/Unwind.lean`), as a parameter
+with a contract in the shape of `TransitionCode`: from a pointer `pa` to the finished levels `acc`
+(`AccAt`) it writes the answer `latticeCoUnwind PF VO G G' acc (some (zeroCosetF n n'))` (in the
+answer representation of `R`) and puts its address in `res`, within `time w acc` instructions; the
 environment pointer, `beta` and `half` are preserved. -/
 structure UnwindCode (R : CoRep n n') (PF : PointFilter) (VO : VoronoiOracle)
     (G : Matrix (Fin n) (Fin n) ℚ) (G' : Matrix (Fin n') (Fin n') ℚ) where

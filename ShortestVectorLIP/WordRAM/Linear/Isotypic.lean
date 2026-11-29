@@ -16,7 +16,8 @@ orders), split by stage:
 * `Linear/IsotypicMinpoly.lean`: the minimal polynomial `minpolyDeg`, `minpolyCoeffs`
   (`IsoMinpolyW`).
 
-Not refined yet: `minpolyZ`, the factoring call (`FactorCode`), `evalZ`, `kerBasis`, the summand
-bases, the generator search (`sepElem`, `centerGenIdx`, `centerGen`), `isotypicBases` and
-`isotypicSumBasis`.
+The remaining stages are refined in `Linear/IsotypicSummands.lean` (`kerBasis`, `evalZ`, the
+summand bases) and `Linear/IsotypicSummands2.lean` (`minpolyZ`, the factoring call through
+`FactorCode`, the generator search `sepElem`, `centerGenIdx`, `centerGen`, and `isotypicBases`,
+`isotypicSumBasis`).
 -/
