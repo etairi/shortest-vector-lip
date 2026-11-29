@@ -392,6 +392,13 @@ import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW3
 import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW4
 import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW5
 import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW6
+import ShortestVectorLIP.Algorithm.HNFMod
+import ShortestVectorLIP.WordRAM.Lattice.HNFModW1
+import ShortestVectorLIP.WordRAM.Lattice.HNFModW2
+import ShortestVectorLIP.WordRAM.Lattice.HNFModW3
+import ShortestVectorLIP.WordRAM.Lattice.HNFModW4
+import ShortestVectorLIP.WordRAM.Lattice.HNFModW5
+import ShortestVectorLIP.WordRAM.Lattice.HNFModW6
 
 /-!
 # ShortestVectorLIP
