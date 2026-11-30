@@ -23,7 +23,8 @@ groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its wor
 `WordRAM/Lattice/HNFModW*.lean`).
 The Kovács–Praeger bound [KP89] is not among them: the abelian-section bound of Lemma 12 is
 proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
-`Groups/AbelianQuotientBound.lean`).
+`Groups/AbelianQuotientBound.lean`). [KP89] itself is also proved (`kovacsPraeger`,
+`Groups/KovacsPraeger/`), so Lemma 12 holds exactly as stated.
 
 ## Main results
 

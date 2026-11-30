@@ -36,8 +36,17 @@ paper cites rather than proves, each stated as close to its source as possible:
 of degree `n` have order at most `3^{n/3}`) for Lemma 12. Lemma 14 uses that bound only through
 `3^{m/3} ≤ 2^m`, and [`AbelianQuotientBound.lean`](ShortestVectorLIP/Groups/AbelianQuotientBound.lean)
 proves the weaker `2^n` without [KP89] and without the classification of finite simple groups.
-So [KP89] is not a hypothesis; the paper's sharper statements remain available as side results
-that assume it. Likewise, constructive membership in permutation groups, which the paper cites
+So [KP89] is not a hypothesis. [KP89] itself is also formalized faithfully in
+[`Groups/KovacsPraeger/`](ShortestVectorLIP/Groups/KovacsPraeger/):
+- its theorem for p-groups, (14), with its equality case, including its (10), (12) and (11) (the
+  degree-8 case the authors leave to the reader);
+- the first sentence of its Theorem;
+- all three sentences of its Corollary.
+
+`kovacsPraeger` proves the bound, so Lemma 12 holds exactly as stated, with no hypothesis. The
+written proof of the Corollary's first sentence skips a step: a quotient of a group with the
+prime-divisor property need not have it. The formalization repairs it by inducting on a bound
+that quotients preserve. Likewise, constructive membership in permutation groups, which the paper cites
 from [KL90], is implemented: [`SchreierSims.lean`](ShortestVectorLIP/Algorithm/SchreierSims.lean)
 runs an iterative form of Sims's algorithm after Knuth, with a proof of correctness and a bound of
 `N^3 + N^2` steps, and `WordRAM/Groups/SchreierSimsW*.lean` runs it on the word RAM within
@@ -158,7 +167,8 @@ and `Quot.sound`.
 | [Cost/PotentialTree.lean](ShortestVectorLIP/Cost/PotentialTree.lean) | The potential call tree of Algorithm 1.1 and `Shell_D` |
 | [Cost/PotentialTreeFacts.lean](ShortestVectorLIP/Cost/PotentialTreeFacts.lean), [Cost/PotentialTreeValid.lean](ShortestVectorLIP/Cost/PotentialTreeValid.lean) | Validity of the potential call tree and its `2^{2^199 n}` node bound |
 | [Lattice/GramRealization.lean](ShortestVectorLIP/Lattice/GramRealization.lean) | Realizing rational Gram matrices in Euclidean space; the bridge to lattice transporters |
-| [Groups/AbelianSections.lean](ShortestVectorLIP/Groups/AbelianSections.lean) | Lemma 12, first part, in the paper's form with the Kovács–Praeger bound as a hypothesis (not used by Theorem 1) |
+| [Groups/AbelianSections.lean](ShortestVectorLIP/Groups/AbelianSections.lean) | Lemma 12, first part, in the paper's form, from the Kovács–Praeger bound (`kovacsPraeger`) |
+| [Groups/KovacsPraeger/](ShortestVectorLIP/Groups/KovacsPraeger/) `Basic`, `Constituents`, `WreathP`, `Listed`, `Degree8`, `PGroup`, `Theorem`, `Corollary` | [KP89] in full: §2's subdirect products, (10)–(12), the degree-8 case (11), the theorem for p-groups (14) with its equality case, the first sentence of the Theorem, and the Corollary |
 | [Groups/AbelianQuotientBound.lean](ShortestVectorLIP/Groups/AbelianQuotientBound.lean) | Abelian quotients of permutation groups of degree `n` have order at most `2^n`; Lemma 12's abelian section bound in the form Lemma 14 uses |
 | [Algorithm/SchreierSims.lean](ShortestVectorLIP/Algorithm/SchreierSims.lean), [WordRAM/Groups/](ShortestVectorLIP/WordRAM/Groups/) `SchreierSimsW1`–`SchreierSimsW6` | Constructive membership in permutation groups (Schreier–Sims after Knuth): correctness, the `N^3 + N^2` step bound, and the word-RAM code within `2000 (N + s + 1)^9` instructions for `s` generators |
 | [Algorithm/HNFMod.lean](ShortestVectorLIP/Algorithm/HNFMod.lean), [WordRAM/Lattice/](ShortestVectorLIP/WordRAM/Lattice/) `HNFModW1`–`HNFModW6` | The Hermite normal form of a nonsingular integer matrix modulo its determinant: correctness (the [KB79] normal form, `A K` with `K` unimodular), entry and step bounds, and the word-RAM code within `(12 (s + 1))^12` instructions |

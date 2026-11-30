@@ -88,10 +88,12 @@ It follows the paper.
 Only that of Lemma 12: Jordan's theorem `CollinsTheoremA`, `CollinsCorollary3` [Col07] (through
 `exists_abelianSection_index_ker_eq` of `ShortestVectorLIP.Groups.CentralSimpleIndex`), as
 hypotheses. The abelian section bound (22) of Lemma 12 is used in the weak form
-`|U/V| ≤ |ker σ| · 2^m` (`card_quotient_le_two_pow`), proved without [KP89] in
-`ShortestVectorLIP.Groups.AbelianQuotientBound`: Lemma 14 uses the paper's `3^{m/3}` only through
-`3^{m/3} ≤ 2^m`. Everything else (Maschke, the double centralizer theorem and (25), Lemma 13, the
-cyclotomic bounds, `|Aut(F)| ≤ [F : ℚ]`, the abelian section bound) is proved.
+`|U/V| ≤ |ker σ| · 2^m` (`card_quotient_le_two_pow`, proved by an elementary argument in
+`ShortestVectorLIP.Groups.AbelianQuotientBound`): Lemma 14 uses the paper's `3^{m/3}` only through
+`3^{m/3} ≤ 2^m`. The sharp form of (22), from Kovács–Praeger [KP89, Corollary], is also proved
+(`kovacsPraeger`, `card_quotient_cube_le_of_field`) but not needed here. Everything else (Maschke,
+the double centralizer theorem and (25), Lemma 13, the cyclotomic bounds, `|Aut(F)| ≤ [F : ℚ]`,
+the abelian section bound) is proved.
 
 ## Findings
 
@@ -110,7 +112,9 @@ cyclotomic bounds, `|Aut(F)| ≤ [F : ℚ]`, the abelian section bound) is prove
 * [Col07] M. J. Collins, *On Jordan's theorem for complex linear groups*, J. Group Theory 10
   (2007), 411–423.
 * [KP89] L. G. Kovács and C. E. Praeger, *Finite permutation groups with large abelian
-  quotients*, Pacific J. Math. 136 (1989), 283–292 (not needed; see *Cited inputs*).
+  quotients*, Pacific J. Math. 136 (1989), 283–292 (proved in
+  `ShortestVectorLIP.Groups.KovacsPraeger.Corollary`; its sharp bound is not needed here, see
+  *Cited inputs*).
 * [Voi21] J. Voight, *Quaternion Algebras*, Graduate Texts in Mathematics 288, Springer, 2021.
 -/
 
@@ -1545,7 +1549,8 @@ action of `G` on a central simple `K`-algebra `J` of degree `r` (`K ↪ ℂ`) tr
 the paired image, where `ker σ ∩ ker ρ = 1`; here this is achieved by passing to the image of
 `(σ, ρ)` in `Sym(m) × GL(V)`. The abelian section is bounded by `card_quotient_le_two_pow`
 (`|U/V| ≤ |ker σ| · 2^m`, proved in `ShortestVectorLIP.Groups.AbelianQuotientBound`), the weak
-form of (22) that suffices here; the paper's `3^{m/3}` from [KP89] is not needed. -/
+form of (22) that suffices here; the paper's `3^{m/3}` from [KP89] (proved, `kovacsPraeger`) is not
+needed. -/
 theorem lemma12_index_le {C : ℕ} (hC : JordanSectionBound.{u} C)
     {V : Type u} [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
     {G : Type w} [Group G] [Finite G] (ρ : G →* Module.End ℚ V) {m : ℕ}

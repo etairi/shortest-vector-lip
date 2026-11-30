@@ -76,13 +76,15 @@ exhibits `I₀` as an abelian section of `P`. Multiplying `[I : I₀]` by the bo
    `[G : ker α] = [G : U] [U : ker α] = [I : I₀] |U/V|` (`exists_abelianSection_index_ker_eq`).
 
 No fact about central simple algebras is assumed: steps 1–4 are proved from Mathlib. The only
-cited results used are Jordan's theorem in the form of [Col07] (step 5) and, for the sharp bound
-(22), Kovács–Praeger [KP89] (`KovacsPraeger`, through `ShortestVectorLIP.Groups.AbelianSections`).
-The statements that assume [KP89] (`card_quotient_cube_le_of_subgroup`,
-`index_ker_cube_le_of_field`, `index_ker_le_of_field`, `index_ker_le_of_numberField`) are not
-used by Theorem 1: Lemma 14 (`Halving.lemma12_index_le`) bounds the abelian section by the weak
-form `card_quotient_le_two_pow` of `ShortestVectorLIP.Groups.AbelianQuotientBound`, proved
-without [KP89].
+cited result used is Jordan's theorem in the form of [Col07] (step 5). The sharp bound (22) for
+the abelian section comes from Kovács–Praeger [KP89, Corollary], which is proved
+(`kovacsPraeger`, in `ShortestVectorLIP.Groups.KovacsPraeger.Corollary`; used through
+`card_quotient_cube_le_of_field` of `ShortestVectorLIP.Groups.AbelianSections`). The sharp
+statements (`card_quotient_cube_le_of_subgroup`, `index_ker_cube_le_of_field`,
+`index_ker_le_of_field`, `index_ker_le_of_numberField`) are not used by Theorem 1: Lemma 14
+(`Halving.lemma12_index_le`) bounds the abelian section by the weak form
+`card_quotient_le_two_pow` of `ShortestVectorLIP.Groups.AbelianQuotientBound`, which suffices
+there.
 
 ## Findings
 
@@ -123,7 +125,7 @@ All are in namespace `ShortestVectorLIP`.
 * `card_quotient_cube_le_of_subgroup`: (22) for every abelian section of `G` (cubed form).
 * `index_ker_cube_le_of_field`, `index_ker_le_of_field`, `index_ker_le_of_numberField`: the same
   with (22), i.e. `[G : ker α] ≤ (2r)^{Cr} · 2w² · 3^{m/3}` (cubed in `ℕ`, and in `ℝ`), given
-  [KP89] and [Col07]. These four are not used by Theorem 1.
+  [Col07] ([KP89] is proved). These four are not used by Theorem 1.
 
 ## References
 
@@ -136,7 +138,8 @@ All are in namespace `ShortestVectorLIP`.
 * [Col07] M. J. Collins, *On Jordan's theorem for complex linear groups*, J. Group Theory 10
   (2007), 411–423.
 * [KP89] L. G. Kovács and C. E. Praeger, *Finite permutation groups with large abelian
-  quotients*, Pacific J. Math. 136 (1989), 283–292.
+  quotients*, Pacific J. Math. 136 (1989), 283–292 (proved in
+  `ShortestVectorLIP.Groups.KovacsPraeger.Corollary`).
 -/
 
 universe u v w x
@@ -708,9 +711,9 @@ theorem index_ker_le_of_abelianSections (hA : CollinsTheoremA) (h3 : CollinsCoro
 /-- The bound (22) for every abelian section of `G`, in cubed form: if `σ : G →* Sym(m)` has a
 kernel embedding into the units of a field `F` of characteristic zero with `[F : ℚ] ≤ w`, then
 `|U/V|³ ≤ (2w²)³ 3^m` for `U ≤ G`, `V ⊴ U`, `U/V` abelian (from
-`card_quotient_cube_le_of_field`, applied to the restriction of `σ` to `U`), given [KP89]. Not
+`card_quotient_cube_le_of_field`, applied to the restriction of `σ` to `U`), by [KP89]. Not
 used by Theorem 1. -/
-theorem card_quotient_cube_le_of_subgroup (hKP : KovacsPraeger) {G : Type*} [Group G] [Finite G]
+theorem card_quotient_cube_le_of_subgroup {G : Type*} [Group G] [Finite G]
     {m w : ℕ} (σ : G →* Equiv.Perm (Fin m)) {F : Type*} [Field F] [CharZero F]
     [FiniteDimensional ℚ F] (hF : Module.finrank ℚ F ≤ w) (ρ : σ.ker →* Fˣ)
     (hρ : Function.Injective ρ) (U : Subgroup G) (V : Subgroup U) [V.Normal]
@@ -722,20 +725,19 @@ theorem card_quotient_cube_le_of_subgroup (hKP : KovacsPraeger) {G : Type*} [Gro
   have hιU : Function.Injective ιU := fun x y hxy => by
     have h := congrArg Subtype.val hxy
     exact Subtype.ext (Subtype.ext h)
-  exact card_quotient_cube_le_of_field hKP σU V hV hF (ρ.comp ιU) (hρ.comp hιU)
+  exact card_quotient_cube_le_of_field σU V hV hF (ρ.comp ιU) (hρ.comp hιU)
 
-/-- **Lemma 12, second part** (cubed form, as in `card_quotient_cube_le_of_field`). Given [KP89]
-and [Col07], there is `C` such that the following holds. Let `K` be a field with an embedding
-`K ↪ ℂ`, `J` a central simple `K`-algebra of degree `r`, and `G` a finite group acting on `J` by
-`K`-algebra automorphisms through `α`. Suppose `σ : G →* Sym(m)` is a permutation action whose
-kernel embeds into the units of a field `F` of characteristic zero with `[F : ℚ] ≤ w` (for the
-paper's `P' ≤ P`: `σ` is the permutation projection restricted to `P'`, and `ρ` the matrix
-projection on `ker σ`, with image in `C ≤ F^×`, as in (21)). Then the subgroup of `G`
-fixing `J` pointwise satisfies `[G : ker α]³ ≤ ((2r)^{Cr})³ (2w²)³ 3^m`, i.e.
+/-- **Lemma 12, second part** (cubed form, as in `card_quotient_cube_le_of_field`). Given [Col07]
+(and by [KP89], which is proved), there is `C` such that the following holds. Let `K` be a field
+with an embedding `K ↪ ℂ`, `J` a central simple `K`-algebra of degree `r`, and `G` a finite group
+acting on `J` by `K`-algebra automorphisms through `α`. Suppose `σ : G →* Sym(m)` is a permutation
+action whose kernel embeds into the units of a field `F` of characteristic zero with
+`[F : ℚ] ≤ w` (for the paper's `P' ≤ P`: `σ` is the permutation projection restricted to `P'`,
+and `ρ` the matrix projection on `ker σ`, with image in `C ≤ F^×`, as in (21)). Then the subgroup
+of `G` fixing `J` pointwise satisfies `[G : ker α]³ ≤ ((2r)^{Cr})³ (2w²)³ 3^m`, i.e.
 `[G : ker α] ≤ (2r)^{Cr} · 2w² · 3^{m/3}`. Not used by Theorem 1, whose Lemma 14 uses the weak
-form `Halving.lemma12_index_le` (no [KP89]). -/
-theorem index_ker_cube_le_of_field (hKP : KovacsPraeger) (hA : CollinsTheoremA)
-    (h3 : CollinsCorollary3) :
+form `Halving.lemma12_index_le` (with `2^m` in place of `3^{m/3}`). -/
+theorem index_ker_cube_le_of_field (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
     ∃ C : ℕ, ∀ {K : Type u} [Field K] (_ : K →+* ℂ) {J : Type v} [Ring J] [Algebra K J]
       [Algebra.IsCentral K J] [IsSimpleRing J] [FiniteDimensional K J] {r : ℕ},
       Module.finrank K J = r ^ 2 → ∀ {G : Type w} [Group G] [Finite G] (α : G →* (J ≃ₐ[K] J))
@@ -748,7 +750,7 @@ theorem index_ker_cube_le_of_field (hKP : KovacsPraeger) (hA : CollinsTheoremA)
   obtain ⟨U, V, _, hV, hU, hidx⟩ := hC ι hr α
   rw [hidx, mul_pow]
   exact Nat.mul_le_mul (Nat.pow_le_pow_left hU 3)
-    (card_quotient_cube_le_of_subgroup hKP σ hF ρ hρ U V hV)
+    (card_quotient_cube_le_of_subgroup σ hF ρ hρ U V hV)
 
 /-- Cube roots: `x³ ≤ y³ 3^m` implies `x ≤ y · 3^{m/3}` in `ℝ`. -/
 theorem le_mul_rpow_of_pow_three_le {x y m : ℕ} (h : x ^ 3 ≤ y ^ 3 * 3 ^ m) :
@@ -761,12 +763,11 @@ theorem le_mul_rpow_of_pow_three_le {x y m : ℕ} (h : x ^ 3 ≤ y ^ 3 * 3 ^ m) 
   rw [hcube]
   exact_mod_cast h
 
-/-- **Lemma 12, second part.** Given [KP89] and [Col07], there is `C` such that, in the setting of
-`index_ker_cube_le_of_field`, the subgroup of `G` fixing `J` pointwise has index
-`[G : ker α] ≤ (2r)^{Cr} · 2w² · 3^{m/3} = 2^{C r log₂(2r)} 2w² 3^{m/3}`. Not used by
+/-- **Lemma 12, second part.** Given [Col07] (and by [KP89], which is proved), there is `C` such
+that, in the setting of `index_ker_cube_le_of_field`, the subgroup of `G` fixing `J` pointwise has
+index `[G : ker α] ≤ (2r)^{Cr} · 2w² · 3^{m/3} = 2^{C r log₂(2r)} 2w² 3^{m/3}`. Not used by
 Theorem 1. -/
-theorem index_ker_le_of_field (hKP : KovacsPraeger) (hA : CollinsTheoremA)
-    (h3 : CollinsCorollary3) :
+theorem index_ker_le_of_field (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
     ∃ C : ℕ, ∀ {K : Type u} [Field K] (_ : K →+* ℂ) {J : Type v} [Ring J] [Algebra K J]
       [Algebra.IsCentral K J] [IsSimpleRing J] [FiniteDimensional K J] {r : ℕ},
       Module.finrank K J = r ^ 2 → ∀ {G : Type w} [Group G] [Finite G] (α : G →* (J ≃ₐ[K] J))
@@ -774,16 +775,15 @@ theorem index_ker_le_of_field (hKP : KovacsPraeger) (hA : CollinsTheoremA)
       [FiniteDimensional ℚ F], Module.finrank ℚ F ≤ w → ∀ ρ : σ.ker →* Fˣ,
         Function.Injective ρ →
           (α.ker.index : ℝ) ≤ ((2 * r) ^ (C * r) * (2 * w ^ 2) : ℕ) * (3 : ℝ) ^ ((m : ℝ) / 3) := by
-  obtain ⟨C, hC⟩ := index_ker_cube_le_of_field.{u, v, w, x} hKP hA h3
+  obtain ⟨C, hC⟩ := index_ker_cube_le_of_field.{u, v, w, x} hA h3
   refine ⟨C, fun {K} _ ι {J} _ _ _ _ _ r hr {G} _ _ α m w σ F _ _ _ hF ρ hρ => ?_⟩
   refine le_mul_rpow_of_pow_three_le ?_
   rw [mul_pow, mul_assoc]
   exact hC ι hr α σ hF ρ hρ
 
 /-- **Lemma 12, second part, for a number field `K`** (the paper's statement): the embedding
-`K ↪ ℂ` exists. Given [KP89] and [Col07]; not used by Theorem 1. -/
-theorem index_ker_le_of_numberField (hKP : KovacsPraeger) (hA : CollinsTheoremA)
-    (h3 : CollinsCorollary3) :
+`K ↪ ℂ` exists. Given [Col07] ([KP89] is proved); not used by Theorem 1. -/
+theorem index_ker_le_of_numberField (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
     ∃ C : ℕ, ∀ {K : Type u} [Field K] [NumberField K] {J : Type v} [Ring J] [Algebra K J]
       [Algebra.IsCentral K J] [IsSimpleRing J] [FiniteDimensional K J] {r : ℕ},
       Module.finrank K J = r ^ 2 → ∀ {G : Type w} [Group G] [Finite G] (α : G →* (J ≃ₐ[K] J))
@@ -791,7 +791,7 @@ theorem index_ker_le_of_numberField (hKP : KovacsPraeger) (hA : CollinsTheoremA)
       [FiniteDimensional ℚ F], Module.finrank ℚ F ≤ w → ∀ ρ : σ.ker →* Fˣ,
         Function.Injective ρ →
           (α.ker.index : ℝ) ≤ ((2 * r) ^ (C * r) * (2 * w ^ 2) : ℕ) * (3 : ℝ) ^ ((m : ℝ) / 3) := by
-  obtain ⟨C, hC⟩ := index_ker_le_of_field.{u, v, w, x} hKP hA h3
+  obtain ⟨C, hC⟩ := index_ker_le_of_field.{u, v, w, x} hA h3
   refine ⟨C, fun {K} _ _ {J} _ _ _ _ _ r hr {G} _ _ α m w σ F _ _ _ hF ρ hρ => ?_⟩
   obtain ⟨ι⟩ : Nonempty (K →+* ℂ) := inferInstance
   exact hC ι hr α σ hF ρ hρ

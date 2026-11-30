@@ -1,23 +1,28 @@
+import Mathlib.GroupTheory.Abelianization.Defs
 import Mathlib.GroupTheory.GroupAction.Quotient
+import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.IndexNormal
 import Mathlib.GroupTheory.Sylow
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Tactic.Group
-import ShortestVectorLIP.Groups.AbelianSections
 
 /-!
 # Abelian quotients of permutation groups: the bound `2^n`
 
 This module proves the bound on abelian sections that Lemma 14 (*Halving the permutation domain*,
 §5.1) of the paper *Lattice Isomorphism in Single-Exponential Time via the Geometry of Shortest
-Vectors* takes from Lemma 12 (*Indices controlled by the permutation action*, §5.1), without
-[KP89] and without the classification of finite simple groups.
+Vectors* takes from Lemma 12 (*Indices controlled by the permutation action*, §5.1), by an
+elementary argument that uses neither [KP89] nor the classification of finite simple groups.
 
 The paper's bound (22) is `|U/V| ≤ 2w² 3^{m/3}` for an abelian section `U/V` of the paired image,
-from the Kovács–Praeger bound `|G/G'| ≤ 3^{n/3}` for permutation groups of degree `n` [KP89]
-(`KovacsPraeger`, `card_quotient_cube_le`). Lemma 14 uses it only through `3^{m/3} ≤ 2^m`. This
-module proves the weaker bound `|G/G'| ≤ 2^n` and derives `|U/V| ≤ |ker σ| · 2^m`, which is all
-that Lemma 14 needs (`Halving.lemma12_index_le`).
+from the Kovács–Praeger bound `|G/G'| ≤ 3^{n/3}` for permutation groups of degree `n`
+[KP89, Corollary, p. 284]. That bound is proved in
+`ShortestVectorLIP.Groups.KovacsPraeger.Corollary` (`kovacsPraeger`), and (22) in its sharp form in
+`ShortestVectorLIP.Groups.AbelianSections` (`card_quotient_cube_le`). Lemma 14 uses (22) only
+through `3^{m/3} ≤ 2^m`, and Theorem 1 uses the weaker bound `|G/G'| ≤ 2^n` proved here, in the
+form `|U/V| ≤ |ker σ| · 2^m` (`card_quotient_le_two_pow`, used by `Halving.lemma12_index_le`).
+Steps 2–4 below are reused in the proof of [KP89, Corollary], with [KP89, (14)] in place of
+step 1.
 
 ## Proof
 
@@ -42,10 +47,14 @@ that Lemma 14 needs (`Halving.lemma12_index_le`).
      (`AbelianQuotientBound.sum_index_subgroupOf_sub_one_le`).
 3. *Nilpotent permutation groups* (`AbelianQuotientBound.card_le_two_pow_of_sylow_normal`). For
    `G ≤ Sym(α)` with normal Sylow subgroups, take for `S_i` the stabilizers of orbit
-   representatives: their cores fix every point, and `Σ_i [G : S_i] = |α|`. So `|G| ≤ 2^{|α|}`.
-4. *Frattini step* (`AbelianQuotientBound.card_abelianization_le_normalizer`). If `P` is a Sylow
-   subgroup of `G`, then `P G'` is normal and contains `P`, so `N_G(P) G' = G` by Frattini's
-   argument, and `G/G'` is a quotient of `N_G(P)/N_G(P)'`.
+   representatives: their cores fix every point
+   (`AbelianQuotientBound.iInf_normalCore_stabilizer_out_eq_bot`), and `Σ_i [G : S_i] = |α|`
+   (`AbelianQuotientBound.sum_index_stabilizer_out`). So `|G| ≤ 2^{|α|}`.
+4. *Frattini step* (`AbelianQuotientBound.surjective_map_normalizer_abelianization`). If `P` is a
+   Sylow subgroup of `G`, then `P G'` is normal and contains `P`, so `N_G(P) G' = G` by Frattini's
+   argument, and `G/G'` is a quotient of `N_G(P)/N_G(P)'`
+   (`AbelianQuotientBound.card_abelianization_le_normalizer`,
+   `AbelianQuotientBound.card_abelianization_dvd_normalizer`).
 5. *Induction on `|G|`* (`card_abelianization_le_two_pow`). If every Sylow subgroup of `G` is
    normal, then `|G/G'| ≤ |G| ≤ 2^{|α|}` by step 3. Otherwise some `N_G(P)` is a proper subgroup,
    and step 4 and the induction hypothesis give `|G/G'| ≤ |N_G(P)/N_G(P)'| ≤ 2^{|α|}`.
@@ -61,7 +70,8 @@ that Lemma 14 needs (`Halving.lemma12_index_le`).
 ## References
 
 * [KP89] L. G. Kovács and C. E. Praeger, *Finite permutation groups with large abelian
-  quotients*, Pacific J. Math. 136 (1989), 283–292 (the sharp bound, not used here).
+  quotients*, Pacific J. Math. 136 (1989), 283–292 (the sharp bound, proved in
+  `ShortestVectorLIP.Groups.KovacsPraeger.Corollary` and not used here).
 -/
 
 namespace ShortestVectorLIP
@@ -314,6 +324,36 @@ end SylowNormal
 
 /-! ## Permutation groups -/
 
+/-- The stabilizers of representatives of the orbits of a permutation group `G` have cores meeting
+trivially: an element of every core fixes every point. -/
+theorem iInf_normalCore_stabilizer_out_eq_bot {α : Type*} (G : Subgroup (Equiv.Perm α)) :
+    ⨅ ω : MulAction.orbitRel.Quotient G α, (MulAction.stabilizer G ω.out).normalCore = ⊥ := by
+  rw [eq_bot_iff]
+  intro g hg
+  rw [Subgroup.mem_iInf] at hg
+  rw [Subgroup.mem_bot]
+  apply Subtype.ext
+  apply Equiv.ext
+  intro y
+  obtain ⟨h, hh⟩ := MulAction.mem_orbit_iff.mp
+    (MulAction.orbitRel_apply.mp (Quotient.mk_out' (s₁ := MulAction.orbitRel G α) y))
+  have h1 := hg (Quotient.mk'' y) h
+  rw [MulAction.mem_stabilizer_iff, ← hh, mul_smul, mul_smul, inv_smul_smul] at h1
+  have h2 : g • y = y := smul_left_cancel h h1
+  simpa [Subgroup.smul_def, Equiv.Perm.smul_def] using h2
+
+/-- The indices of the stabilizers of orbit representatives are the orbit lengths, which sum to
+the degree. -/
+theorem sum_index_stabilizer_out {α : Type*} [Finite α] (G : Subgroup (Equiv.Perm α))
+    [Fintype (MulAction.orbitRel.Quotient G α)] :
+    ∑ ω : MulAction.orbitRel.Quotient G α, (MulAction.stabilizer G ω.out).index = Nat.card α := by
+  calc ∑ ω : MulAction.orbitRel.Quotient G α, (MulAction.stabilizer G ω.out).index
+      = ∑ ω : MulAction.orbitRel.Quotient G α, Nat.card (MulAction.orbit G ω.out) :=
+        Finset.sum_congr rfl fun ω _ => by
+          rw [MulAction.index_stabilizer, Nat.card_coe_set_eq]
+    _ = Nat.card α := by
+        rw [Nat.card_congr (MulAction.selfEquivSigmaOrbits G α), Nat.card_sigma]
+
 /-- **Permutation groups with normal Sylow subgroups.** If `G ≤ Sym(α)` and every Sylow
 subgroup of `G` is normal (that is, `G` is nilpotent), then `|G| ≤ 2^{|α|}`: the stabilizers of
 orbit representatives have cores meeting trivially, and their indices are the orbit lengths,
@@ -321,42 +361,23 @@ which sum to `|α|`. -/
 theorem card_le_two_pow_of_sylow_normal {α : Type*} [Fintype α] (G : Subgroup (Equiv.Perm α))
     (hG : ∀ (p : ℕ) [Fact p.Prime] (P : Sylow p G), (P : Subgroup G).Normal) :
     Nat.card G ≤ 2 ^ Fintype.card α := by
-  classical
   have : Fintype (MulAction.orbitRel.Quotient G α) := Fintype.ofFinite _
-  have hS : ⨅ ω : MulAction.orbitRel.Quotient G α,
-      (MulAction.stabilizer G ω.out).normalCore = ⊥ := by
-    rw [eq_bot_iff]
-    intro g hg
-    rw [Subgroup.mem_iInf] at hg
-    rw [Subgroup.mem_bot]
-    apply Subtype.ext
-    apply Equiv.ext
-    intro y
-    obtain ⟨h, hh⟩ := MulAction.mem_orbit_iff.mp
-      (MulAction.orbitRel_apply.mp (Quotient.mk_out' (s₁ := MulAction.orbitRel G α) y))
-    have h1 := hg (Quotient.mk'' y) h
-    rw [MulAction.mem_stabilizer_iff, ← hh, mul_smul, mul_smul, inv_smul_smul] at h1
-    have h2 : g • y = y := smul_left_cancel h h1
-    simpa [Subgroup.smul_def, Equiv.Perm.smul_def] using h2
   have hsum : ∑ ω : MulAction.orbitRel.Quotient G α,
       ((MulAction.stabilizer G ω.out).index - 1) ≤ Fintype.card α := by
     calc ∑ ω : MulAction.orbitRel.Quotient G α, ((MulAction.stabilizer G ω.out).index - 1)
         ≤ ∑ ω : MulAction.orbitRel.Quotient G α, (MulAction.stabilizer G ω.out).index :=
           Finset.sum_le_sum fun ω _ => Nat.sub_le _ _
-      _ = ∑ ω : MulAction.orbitRel.Quotient G α, Nat.card (MulAction.orbit G ω.out) :=
-          Finset.sum_congr rfl fun ω _ => by
-            rw [MulAction.index_stabilizer, Nat.card_coe_set_eq]
-      _ = Nat.card α := by
-          rw [Nat.card_congr (MulAction.selfEquivSigmaOrbits G α), Nat.card_sigma]
+      _ = Nat.card α := sum_index_stabilizer_out G
       _ = Fintype.card α := Nat.card_eq_fintype_card
-  exact (card_le_two_pow_sum_index hG _ hS).trans (Nat.pow_le_pow_right (by norm_num) hsum)
+  exact (card_le_two_pow_sum_index hG _ (iInf_normalCore_stabilizer_out_eq_bot G)).trans
+    (Nat.pow_le_pow_right (by norm_num) hsum)
 
 /-- **Frattini step.** If `P` is a Sylow subgroup of a finite group `G`, then `N_G(P) G' = G`
-(Frattini's argument for `P G' ⊴ G`), so `G/G'` is a quotient of `N_G(P)/N_G(P)'`. -/
-theorem card_abelianization_le_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ}
+(Frattini's argument for `P G' ⊴ G`), so `G/G'` is a quotient of `N_G(P)/N_G(P)'`: the map
+`N_G(P)/N_G(P)' → G/G'` induced by the inclusion is onto. -/
+theorem surjective_map_normalizer_abelianization {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] (P : Sylow p G) :
-    Nat.card (Group.Abelianization G) ≤
-      Nat.card (Group.Abelianization (Subgroup.normalizer (P : Set G))) := by
+    Function.Surjective (Group.Abelianization.map (Subgroup.normalizer (P : Set G)).subtype) := by
   set M := Subgroup.normalizer (P : Set G)
   have : ((P : Subgroup G) ⊔ commutator G).Normal :=
     Subgroup.Normal.of_commutator_le G le_sup_right
@@ -365,9 +386,7 @@ theorem card_abelianization_le_normalizer {G : Type*} [Group G] [Finite G] {p : 
   have hMG : M ⊔ commutator G = ⊤ := by
     have hPM : (P : Subgroup G) ≤ M := Subgroup.le_normalizer
     rw [← hF, ← sup_assoc, sup_eq_left.mpr hPM]
-  have : Finite (Group.Abelianization M) :=
-    Finite.of_surjective _ (Group.Abelianization.surjective_of M)
-  refine Nat.card_le_card_of_surjective (Group.Abelianization.map M.subtype) fun x => ?_
+  intro x
   obtain ⟨g, rfl⟩ := Group.Abelianization.surjective_of G x
   have hg : g ∈ ((M ⊔ commutator G : Subgroup G) : Set G) := by
     rw [hMG]
@@ -381,6 +400,22 @@ theorem card_abelianization_le_normalizer {G : Type*} [Group G] [Finite G] {p : 
   rw [Group.Abelianization.map_of, map_mul, hc', mul_one]
   rfl
 
+/-- **Frattini step**, order form: `|G/G'| ≤ |N_G(P)/N_G(P)'|`. -/
+theorem card_abelianization_le_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ}
+    [Fact p.Prime] (P : Sylow p G) :
+    Nat.card (Group.Abelianization G) ≤
+      Nat.card (Group.Abelianization (Subgroup.normalizer (P : Set G))) := by
+  have : Finite (Group.Abelianization (Subgroup.normalizer (P : Set G))) :=
+    Finite.of_surjective _ (Group.Abelianization.surjective_of _)
+  exact Nat.card_le_card_of_surjective _ (surjective_map_normalizer_abelianization P)
+
+/-- **Frattini step**, divisibility form: `|G/G'|` divides `|N_G(P)/N_G(P)'|`. -/
+theorem card_abelianization_dvd_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ}
+    [Fact p.Prime] (P : Sylow p G) :
+    Nat.card (Group.Abelianization G) ∣
+      Nat.card (Group.Abelianization (Subgroup.normalizer (P : Set G))) :=
+  Subgroup.card_dvd_of_surjective (surjective_map_normalizer_abelianization P)
+
 end AbelianQuotientBound
 
 /-- **Abelian quotients of permutation groups.** For every permutation group `G` of a finite
@@ -388,8 +423,10 @@ set `α`, `|G/G'| ≤ 2^{|α|}`. Elementary (no classification of finite simple 
 induction on `|G|`, either all Sylow subgroups of `G` are normal and
 `|G/G'| ≤ |G| ≤ 2^{|α|}` (`AbelianQuotientBound.card_le_two_pow_of_sylow_normal`), or some
 Sylow subgroup `P` is not, and `|G/G'| ≤ |N_G(P)/N_G(P)'|` with `N_G(P) < G`
-(`AbelianQuotientBound.card_abelianization_le_normalizer`). This is weaker than [KP89]
-(`KovacsPraeger`: `|G/G'| ≤ 3^{n/3}`) and suffices for Lemma 14. -/
+(`AbelianQuotientBound.card_abelianization_le_normalizer`). This is weaker than the sharp bound
+`|G/G'| ≤ 3^{n/3}` of [KP89, Corollary] (`kovacsPraeger`, proved in
+`ShortestVectorLIP.Groups.KovacsPraeger.Corollary`), and it is the form that Theorem 1 uses,
+through Lemma 14. -/
 theorem card_abelianization_le_two_pow {α : Type*} [Fintype α] [DecidableEq α]
     (G : Subgroup (Equiv.Perm α)) :
     Nat.card (Group.Abelianization G) ≤ 2 ^ Fintype.card α := by
@@ -418,9 +455,16 @@ theorem card_abelianization_le_two_pow {α : Type*} [Fintype α] [DecidableEq α
             Nat.card_congr e.abelianizationCongr.toEquiv
         _ ≤ 2 ^ Fintype.card α := ih _ hlt _ rfl
 
+/-- A normal subgroup with abelian quotient contains the commutator subgroup. -/
+theorem commutator_le_of_quotient_comm {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
+    (hN : ∀ a b : G ⧸ N, a * b = b * a) : commutator G ≤ N :=
+  Subgroup.Normal.quotient_commutative_iff_commutator_le.mp (isMulCommutative_iff.mpr hN)
+
 /-- **Lemma 12, abelian sections through a permutation action (weak form).** If
-`σ : U →* Perm (Fin m)`, `V ⊴ U` and `U/V` is abelian, then `|U/V| ≤ |ker σ| · 2^m`. The proof
-is that of `card_quotient_cube_le`, with `card_abelianization_le_two_pow` in place of [KP89]. -/
+`σ : U →* Perm (Fin m)`, `V ⊴ U` and `U/V` is abelian, then `|U/V| ≤ |ker σ| · 2^m`. The proof is
+that of the sharp `card_quotient_cube_le` (`ShortestVectorLIP.Groups.AbelianSections`), with
+`card_abelianization_le_two_pow` in place of [KP89, Corollary]. This is the form of (22) that
+Theorem 1 uses (through `Halving.lemma12_index_le`). -/
 theorem card_quotient_le_two_pow {U : Type*} [Group U] [Finite U] {m : ℕ}
     (σ : U →* Equiv.Perm (Fin m)) (V : Subgroup U) [V.Normal]
     (hV : ∀ a b : U ⧸ V, a * b = b * a) : Nat.card (U ⧸ V) ≤ Nat.card σ.ker * 2 ^ m := by
