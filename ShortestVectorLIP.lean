@@ -400,6 +400,11 @@ import ShortestVectorLIP.WordRAM.Lattice.HNFModW4
 import ShortestVectorLIP.WordRAM.Lattice.HNFModW5
 import ShortestVectorLIP.WordRAM.Lattice.HNFModW6
 import ShortestVectorLIP.Groups.KovacsPraeger.Degree8
+import ShortestVectorLIP.Groups.KovacsPraeger.Basic
+import ShortestVectorLIP.Groups.KovacsPraeger.Constituents
+import ShortestVectorLIP.Groups.KovacsPraeger.WreathP
+import ShortestVectorLIP.Groups.KovacsPraeger.Listed
+import ShortestVectorLIP.Groups.KovacsPraeger.PGroup
 
 /-!
 # ShortestVectorLIP
