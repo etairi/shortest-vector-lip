@@ -414,6 +414,11 @@ import ShortestVectorLIP.LLL.Steps
 import ShortestVectorLIP.LLL.Algorithm
 import ShortestVectorLIP.LLL.Integral
 import ShortestVectorLIP.LLL.Bounds
+import ShortestVectorLIP.Factoring.PolyList
+import ShortestVectorLIP.Factoring.SmallPrime
+import ShortestVectorLIP.Factoring.Resultant
+import ShortestVectorLIP.Factoring.Berlekamp
+import ShortestVectorLIP.Factoring.Hensel
 
 /-!
 # ShortestVectorLIP
