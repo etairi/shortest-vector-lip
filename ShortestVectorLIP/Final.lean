@@ -7,6 +7,7 @@ import ShortestVectorLIP.WordRAM.Groups.PointFilter5
 import ShortestVectorLIP.Cost.LatticeStepBounds
 import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW6
 import ShortestVectorLIP.WordRAM.Lattice.HNFModW6
+import ShortestVectorLIP.Groups.Jordan
 
 /-!
 # The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
@@ -15,8 +16,10 @@ This module pins down the statement of the end-to-end theorem of the formalizati
 Isomorphism in Single-Exponential Time via the Geometry of Shortest Vectors*: Theorem 1 on the word
 RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 
-* **the cited results** (`CitedResults`): the five structural results on finite groups of
-  `Cited/Structural.lean` that the proofs use, and, for each of the ten cited algorithms, a
+* **the cited results** (`CitedResults`): the four structural results on finite groups of
+  `Cited/Structural.lean` that the proofs use ([HM16], [GK00], [Rob24], [Col07] Theorem A; Jordan's
+  theorem [Col07, Corollary 3] is proved, with Müller's bound `25^{n²}`, in `Groups/Jordan.lean`,
+  and `CitedResults.collins3` gives it), and, for each of the ten cited algorithms, a
   Level-F oracle (function and specification) together with a word-RAM code meeting its contract
   (`WordRAM/OracleContracts.lean`); constructive membership and the Hermite normal form are
   implemented (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`);
@@ -54,14 +57,15 @@ valid data, and validity cannot be carried by the answers of the recursion (the 
 ## The cited results and the instantiation
 
 * `CitedResults` (fields documented with their citations); `nonempty_citedResults_iff`: an
-  element exists exactly when the five structural results hold and, for each cited algorithm, some
+  element exists exactly when the four structural results hold and, for each cited algorithm, some
   oracle has a code (`∃ O, Nonempty (…Code O)`).
 * Derived from `h : CitedResults`: the point filter `h.PF = guardedPF (pointFilterOf …)` (Corollary
   1, Level F; pruned and with valid outputs, `h.PF_pruned`, `h.PF_validOut`, as the cost analysis
   needs) with its total word-RAM code `h.P = PointFilterClosed.pointFilterCodeFixed …` (from the
-  Lemma 10 codes `h.lemma10Codes`); a Jordan constant `h.jordanConst` of [Col07]
-  (`exists_jordanSectionBound`, chosen by `Classical.choose`: this is the only noncomputable
-  ingredient, and it enters only the index constant `c` of the balanced split, never a program);
+  Lemma 10 codes `h.lemma10Codes`); a Jordan constant `h.jordanConst` from [Col07, Theorem A] and
+  Jordan's theorem `h.collins3` (`exists_jordanSectionBound`, chosen by `Classical.choose`: this is
+  the only noncomputable ingredient, and it enters only the index constant `c` of the balanced
+  split, never a program);
   the balanced split `h.BS = guardedBS (balancedSplitOf …)` (Lemma 16; `h.bsOf C hC` for any Jordan
   constant); the codes of the gluing `h.glueCodes` (Lemma 5).
 * `Step4Code h a`, `StepCodes h` (the codes of Steps 4 and 5, assembled per instance by
@@ -268,9 +272,12 @@ the Hermite normal form, which it cites from [KB79], are implemented instead: `C
 `CitedResults.CH` the modular Hermite normal form and its word-RAM code. An element exists exactly
 when every cited statement holds (`nonempty_citedResults_iff`). The
 structural results [HM16], [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
-[Col07] through Lemma 12 (Lemma 16 only). The abelian section bound of Lemma 12 is proved, in the
-weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
-`Groups/AbelianQuotientBound.lean`), so [KP89] is not a hypothesis. -/
+[Col07, Theorem A] through Lemma 12 (Lemma 16 only). Jordan's theorem [Col07, Corollary 3], which
+Lemma 12 uses with Theorem A, is proved with Müller's bound `25^{n²}` (`collinsCorollary3_holds`,
+`Groups/Jordan.lean`), so it is not a field: `CitedResults.collins3` supplies it. The abelian
+section bound of Lemma 12 is proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses
+(`card_quotient_le_two_pow`, `Groups/AbelianQuotientBound.lean`), so [KP89] is not a hypothesis.
+-/
 structure CitedResults where
   /-- **[HM16, Theorem 1.1]** (Halasi–Maróti, `HalasiMaroti`): a `p`-solvable completely reducible
   linear group over `𝔽_p` has a strong base of size at most `3` (at most `2` for `p ≥ 5`). Used in
@@ -284,11 +291,9 @@ structure CitedResults where
   normal subgroup of index at most `60^{n-1}`. Used in Lemma 10. -/
   robinson : RobinsonBound
   /-- **[Col07, Theorem A]** (Collins, `CollinsTheoremA`): Jordan's theorem with index at most
-  `(n + 1)!` for `n ≥ 71`. Used in Lemma 12 (`exists_jordanSectionBound`). -/
+  `(n + 1)!` for `n ≥ 71`. Used in Lemma 12 (`exists_jordanSectionBound`), with Jordan's theorem
+  for every `n` (`CitedResults.collins3`, proved). -/
   collinsA : CollinsTheoremA
-  /-- **[Col07, Corollary 3]** (`CollinsCorollary3`): Jordan's theorem with some bound `f(n)` for
-  every `n ≥ 1`. Used with Theorem A in Lemma 12. -/
-  collins3 : CollinsCorollary3
   /-- **[MV13, Sec. 2 and Thm. 4.10 of the full version]** (`VoronoiOracle`): the Voronoi-relevant
   vectors of a lattice given by an integer basis. Used in Lemma 2 and Theorem 2. -/
   VO : VoronoiOracle
@@ -341,11 +346,11 @@ structure CitedResults where
   /-- Its word-RAM code (`SimpleQuotientRepCode`, time `(c (s + 1))^c`). -/
   CQ : SimpleQuotientRepCode OL
 
-/-- **The cited results exist exactly when every cited statement holds**: the five structural
-results, and for each cited algorithm an oracle together with a word-RAM code meeting its
-contract. -/
+/-- **The cited results exist exactly when every cited statement holds**: the four structural
+results ([HM16], [GK00], [Rob24], [Col07] Theorem A), and for each cited algorithm an oracle
+together with a word-RAM code meeting its contract. -/
 theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
-    (HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA ∧ CollinsCorollary3) ∧
+    (HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA) ∧
     (∃ O : VoronoiOracle, Nonempty (VoronoiCode O)) ∧
     (∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O)) ∧
     (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) ∧
@@ -358,19 +363,25 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
     (∃ O : SimpleQuotientRepOracle, Nonempty (SimpleQuotientRepCode O)) := by
   constructor
   · rintro ⟨h⟩
-    exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.collinsA, h.collins3⟩,
+    exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.collinsA⟩,
       ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
       ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.FO, ⟨h.CF⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
       ⟨h.O11, ⟨h.C11⟩⟩, ⟨h.O6, ⟨h.C6⟩⟩, ⟨h.OL, ⟨h.CQ⟩⟩⟩
-  · rintro ⟨⟨h1, h2, h3, h4, h5⟩, ⟨VO, ⟨CV⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
+  · rintro ⟨⟨h1, h2, h3, h4⟩, ⟨VO, ⟨CV⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
       ⟨CL, ⟨CLC⟩⟩, ⟨FO, ⟨CF⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
       ⟨O6, ⟨C6⟩⟩, ⟨OL, ⟨CQ⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, h4, h5, VO, CV, SO, CS, GO, CG, CL, CLC, FO, CF, P16,
+    exact ⟨⟨h1, h2, h3, h4, VO, CV, SO, CS, GO, CG, CL, CLC, FO, CF, P16,
       CP, O15, C15, O11, C11, O6, C6, OL, CQ⟩⟩
 
 namespace CitedResults
 
 variable (h : CitedResults)
+
+/-- **Jordan's theorem is not a hypothesis**: [Col07, Corollary 3] (`CollinsCorollary3`) is
+proved, with Müller's bound `f(n) = 25^{n²}` (`collinsCorollary3_holds`, `Groups/Jordan.lean`).
+This theorem keeps the former field name, so `h.collins3` still provides it. -/
+theorem collins3 (_h : CitedResults) : CollinsCorollary3 :=
+  collinsCorollary3_holds
 
 /-- **Constructive membership is not a hypothesis**: the Schreier–Sims oracle of
 `Algorithm/SchreierSims.lean` (an iterative form of Sims's algorithm after Knuth), used in
@@ -457,9 +468,9 @@ theorem bsOf_run (C : ℕ) (hC : JordanSectionBound.{0} C) {w : ℕ} (Q : Matrix
       BalancedSplitF.balancedSplitF h.MO h.P16 h.O15 h.O11 h.O6 h.OL h.FO Q S else ([], [], []) :=
   rfl
 
-/-- **A Jordan constant** from [Col07, Theorem A and Corollary 3] (`exists_jordanSectionBound`),
-chosen by `Classical.choose`. It enters only the index constant `c` of the balanced split
-`h.BS`, never a function or a program. -/
+/-- **A Jordan constant** from [Col07, Theorem A] and Jordan's theorem `h.collins3` ([Col07,
+Corollary 3], proved) (`exists_jordanSectionBound`), chosen by `Classical.choose`. It enters only
+the index constant `c` of the balanced split `h.BS`, never a function or a program. -/
 noncomputable def jordanConst : ℕ :=
   Classical.choose (exists_jordanSectionBound.{0} h.collinsA h.collins3)
 
@@ -660,8 +671,8 @@ end RemainingCodes
 /-! ### The final theorem -/
 
 /-- **Theorem 1 on the word RAM from the cited results and the remaining codes.** Given the cited
-results `h` (the structural results [HM16], [GK00], [Rob24], [Col07], and the oracles of
-[MV13], [FSG23], [Bab16], [KL90], [SW19], [LLL82], [LST26] with their word-RAM codes) and
+results `h` (the structural results [HM16], [GK00], [Rob24], [Col07] Theorem A, and the oracles
+of [MV13], [FSG23], [Bab16], [KL90], [SW19], [LLL82], [LST26] with their word-RAM codes) and
 the remaining pieces `R` (the codes of Steps 4 and 5 with instance-independent code parts, and the
 cost bound on the instances with `n = n'`), `CompactLatticeIsomorphismTheorem` holds, with the one
 program `R.program` (`RemainingCodes.program_spec`). Proof:

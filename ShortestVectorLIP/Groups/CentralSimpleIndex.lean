@@ -76,7 +76,9 @@ exhibits `I₀` as an abelian section of `P`. Multiplying `[I : I₀]` by the bo
    `[G : ker α] = [G : U] [U : ker α] = [I : I₀] |U/V|` (`exists_abelianSection_index_ker_eq`).
 
 No fact about central simple algebras is assumed: steps 1–4 are proved from Mathlib. The only
-cited result used is Jordan's theorem in the form of [Col07] (step 5). The sharp bound (22) for
+cited result used is Jordan's theorem in the form of [Col07] (step 5). Its part
+`CollinsCorollary3` is proved, with Müller's bound `25^{n²}` (`collinsCorollary3_holds`,
+`ShortestVectorLIP.Groups.Jordan`); only `CollinsTheoremA` remains cited. The sharp bound (22) for
 the abelian section comes from Kovács–Praeger [KP89, Corollary], which is proved
 (`kovacsPraeger`, in `ShortestVectorLIP.Groups.KovacsPraeger.Corollary`; used through
 `card_quotient_cube_le_of_field` of `ShortestVectorLIP.Groups.AbelianSections`). The sharp

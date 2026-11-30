@@ -38,6 +38,9 @@ source. Every hypothesis is a consequence of the quoted statement, never stronge
 * `CollinsTheoremA`, `CollinsCorollary3` ([Col07, Theorem A and Corollary 3]): Jordan's theorem,
   with index at most `(n + 1)!` for `n ≥ 71`, and with some bound `f n` for every `n`. Used in
   Lemma 12 through the uniform bound `(2n)^{Cn} = 2^{C n log₂(2n)}` of `collins_uniform`.
+  `CollinsCorollary3` is proved, with `f n = 25^{n²}` after Müller [Mul26], in
+  `ShortestVectorLIP.Groups.Jordan` (`collinsCorollary3_holds`), so it is not a hypothesis of the
+  final theorem; the lemmas of this module still take it as an argument.
 * `RobinsonBound` ([Rob24, Theorem 1.2 and Corollary 1.7]): a finite subgroup of `GL(n, ℂ)` none
   of whose composition factors is an alternating group of degree greater than `151` has an
   abelian normal subgroup of index at most `60^{n-1}`. Used in Lemma 10.
@@ -95,6 +98,9 @@ source. Every hypothesis is a consequence of the quoted statement, never stronge
   J. Algebra 234 (2000), 743–792.
 * [Col07] M. J. Collins, *On Jordan's theorem for complex linear groups*, J. Group Theory 10
   (2007), 411–423.
+* [Mul26] P. Müller, *A note about Jordan's bound on the size of finite linear groups*,
+  arXiv:2603.15813v1 (2026) (the proof of `CollinsCorollary3` in
+  `ShortestVectorLIP.Groups.Jordan`).
 * [Rob24] G. R. Robinson, *Bounding the order of complex linear groups and permutation groups
   with selected composition factors*, Trans. Amer. Math. Soc. 377 (2024), 2205–2230; full
   version arXiv:2303.06011v7 (statements quoted from it).
@@ -618,7 +624,12 @@ def CollinsTheoremA : Prop :=
 `20 ≤ n ≤ 70` and Theorem D for `n ≤ 19`; only their finiteness is needed.)
 
 **Specialization.** Stated for `n ≥ 1` (for `n = 0` the trivial group needs no citation, and
-the source's `f(0)` is not specified). -/
+the source's `f(0)` is not specified).
+
+**Proved** in `ShortestVectorLIP.Groups.Jordan` (`collinsCorollary3_holds`), with
+`f(n) = 25^{n²}`, following Müller [Mul26] (a variant of Frobenius's argument that does not use the
+classification of finite simple groups). That module imports this one, so the lemmas below keep
+`CollinsCorollary3` as an argument. -/
 def CollinsCorollary3 : Prop :=
   ∃ f : ℕ → ℕ, ∀ n : ℕ, 0 < n → ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
     HasAbelianNormalOfIndexLE G (f n)

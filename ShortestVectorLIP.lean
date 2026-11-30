@@ -407,6 +407,7 @@ import ShortestVectorLIP.Groups.KovacsPraeger.Listed
 import ShortestVectorLIP.Groups.KovacsPraeger.PGroup
 import ShortestVectorLIP.Groups.KovacsPraeger.Theorem
 import ShortestVectorLIP.Groups.KovacsPraeger.Corollary
+import ShortestVectorLIP.Groups.Jordan
 
 /-!
 # ShortestVectorLIP

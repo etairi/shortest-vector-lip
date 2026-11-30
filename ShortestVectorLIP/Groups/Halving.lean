@@ -87,13 +87,15 @@ It follows the paper.
 
 Only that of Lemma 12: Jordan's theorem `CollinsTheoremA`, `CollinsCorollary3` [Col07] (through
 `exists_abelianSection_index_ker_eq` of `ShortestVectorLIP.Groups.CentralSimpleIndex`), as
-hypotheses. The abelian section bound (22) of Lemma 12 is used in the weak form
-`|U/V| ≤ |ker σ| · 2^m` (`card_quotient_le_two_pow`, proved by an elementary argument in
-`ShortestVectorLIP.Groups.AbelianQuotientBound`): Lemma 14 uses the paper's `3^{m/3}` only through
-`3^{m/3} ≤ 2^m`. The sharp form of (22), from Kovács–Praeger [KP89, Corollary], is also proved
-(`kovacsPraeger`, `card_quotient_cube_le_of_field`) but not needed here. Everything else (Maschke,
-the double centralizer theorem and (25), Lemma 13, the cyclotomic bounds, `|Aut(F)| ≤ [F : ℚ]`,
-the abelian section bound) is proved.
+hypotheses. Of the two, `CollinsCorollary3` is proved, with Müller's bound `25^{n²}`
+(`collinsCorollary3_holds`, `ShortestVectorLIP.Groups.Jordan`), and the final theorem takes it from
+there; only `CollinsTheoremA` remains cited. The abelian section bound (22) of Lemma 12 is used in
+the weak form `|U/V| ≤ |ker σ| · 2^m` (`card_quotient_le_two_pow`, proved by an elementary
+argument in `ShortestVectorLIP.Groups.AbelianQuotientBound`): Lemma 14 uses the paper's `3^{m/3}`
+only through `3^{m/3} ≤ 2^m`. The sharp form of (22), from Kovács–Praeger [KP89, Corollary], is
+also proved (`kovacsPraeger`, `card_quotient_cube_le_of_field`) but not needed here. Everything
+else (Maschke, the double centralizer theorem and (25), Lemma 13, the cyclotomic bounds,
+`|Aut(F)| ≤ [F : ℚ]`, the abelian section bound) is proved.
 
 ## Findings
 

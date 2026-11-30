@@ -12,10 +12,12 @@ every word size `w ≥ k (n + ⌊log₂ b⌋ + 1)`, a correct compact answer for
 within `2^{c n} (b + 1)^c` instructions.
 
 The only hypotheses are the cited results of the paper, bundled in `CitedResults` (`Final.lean`):
-five structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A and Corollary 3) and, for
-each of the ten cited algorithms, an oracle with its specification and a word-RAM code meeting
-its contract ([MV13], [FSG23], [Bab16], [SW19], [LLL82], the four [KL90] quotient algorithms and
-[LST26]). `nonempty_citedResults_iff` unbundles them. Two algorithms the paper cites are
+four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the ten
+cited algorithms, an oracle with its specification and a word-RAM code meeting its contract
+([MV13], [FSG23], [Bab16], [SW19], [LLL82], the four [KL90] quotient algorithms and [LST26]).
+`nonempty_citedResults_iff` unbundles them. Jordan's theorem [Col07, Corollary 3], which Lemma 12
+uses with [Col07, Theorem A], is proved with Müller's bound `25^{n²}` (`collinsCorollary3_holds`,
+`Groups/Jordan.lean`), so it is not among them. Two algorithms the paper cites are
 implemented instead, so they are not among them either: constructive membership in permutation
 groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its word-RAM code
 `WordRAM/Groups/SchreierSimsW*.lean`) and the Hermite normal form of [KB79]
@@ -63,12 +65,13 @@ theorem compactLatticeIsomorphismTheorem_of_nonempty_citedResults (h : Nonempty 
   h.elim compactLatticeIsomorphismTheorem_of_citedResults
 
 /-- **Theorem 1 of the paper on the word RAM, with the cited results as separate hypotheses**: the
-five structural theorems and, for each of the ten cited algorithms, an oracle together with a
-word-RAM code meeting its contract. Constructive membership and the Hermite normal form are
-implemented, not assumed (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`,
-`CitedResults.CH`). -/
+four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the ten
+cited algorithms, an oracle together with a word-RAM code meeting its contract. Constructive
+membership and the Hermite normal form are implemented, not assumed (`CitedResults.MO`,
+`CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`), and Jordan's theorem [Col07, Corollary 3]
+is proved (`collinsCorollary3_holds`, with Müller's bound `25^{n²}`). -/
 theorem compactLatticeIsomorphismTheorem_of_cited_unbundled
-    (hS : HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA ∧ CollinsCorollary3)
+    (hS : HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA)
     (hV : ∃ O : VoronoiOracle, Nonempty (VoronoiCode O))
     (hF : ∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O))
     (hB : ∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O))
