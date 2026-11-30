@@ -13,11 +13,14 @@ within `2^{c n} (b + 1)^c` instructions.
 
 The only hypotheses are the cited results of the paper, bundled in `CitedResults` (`Final.lean`):
 five structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A and Corollary 3) and, for
-each of the eleven cited algorithms, an oracle with its specification and a word-RAM code
-meeting its contract ([MV13], [KB79], [FSG23], [Bab16], [SW19], [LLL82], the four [KL90] quotient
-algorithms and [LST26]). `nonempty_citedResults_iff` unbundles them. Constructive membership in
-permutation groups is implemented (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, and
-its word-RAM code `WordRAM/Groups/SchreierSimsW*.lean`), so it is not among them either.
+each of the ten cited algorithms, an oracle with its specification and a word-RAM code meeting
+its contract ([MV13], [FSG23], [Bab16], [SW19], [LLL82], the four [KL90] quotient algorithms and
+[LST26]). `nonempty_citedResults_iff` unbundles them. Two algorithms the paper cites are
+implemented instead, so they are not among them either: constructive membership in permutation
+groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its word-RAM code
+`WordRAM/Groups/SchreierSimsW*.lean`) and the Hermite normal form of [KB79]
+(`Algorithm/HNFMod.lean`, computed modulo the determinant, with its word-RAM code
+`WordRAM/Lattice/HNFModW*.lean`).
 The Kovács–Praeger bound [KP89] is not among them: the abelian-section bound of Lemma 12 is
 proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
 `Groups/AbelianQuotientBound.lean`).
@@ -59,13 +62,13 @@ theorem compactLatticeIsomorphismTheorem_of_nonempty_citedResults (h : Nonempty 
   h.elim compactLatticeIsomorphismTheorem_of_citedResults
 
 /-- **Theorem 1 of the paper on the word RAM, with the cited results as separate hypotheses**: the
-five structural theorems and, for each of the eleven cited algorithms, an oracle together with a
-word-RAM code meeting its contract. Constructive membership is implemented, not assumed
-(`CitedResults.MO`, `CitedResults.MC`). -/
+five structural theorems and, for each of the ten cited algorithms, an oracle together with a
+word-RAM code meeting its contract. Constructive membership and the Hermite normal form are
+implemented, not assumed (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`,
+`CitedResults.CH`). -/
 theorem compactLatticeIsomorphismTheorem_of_cited_unbundled
     (hS : HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA ∧ CollinsCorollary3)
     (hV : ∃ O : VoronoiOracle, Nonempty (VoronoiCode O))
-    (hH : ∃ O : SquareHNFOracle, Nonempty (SquareHNFCode O))
     (hF : ∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O))
     (hB : ∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O))
     (hC : ∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O))
@@ -78,6 +81,6 @@ theorem compactLatticeIsomorphismTheorem_of_cited_unbundled
     CompactLatticeIsomorphismTheorem :=
   compactLatticeIsomorphismTheorem_of_nonempty_citedResults
     (nonempty_citedResults_iff.2
-      ⟨hS, hV, hH, hF, hB, hC, hL, hP16, hP15, hP11, hP6, hQ⟩)
+      ⟨hS, hV, hF, hB, hC, hL, hP16, hP15, hP11, hP6, hQ⟩)
 
 end ShortestVectorLIP

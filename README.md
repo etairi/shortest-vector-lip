@@ -26,11 +26,10 @@ paper cites rather than proves, each stated as close to its source as possible:
   [Bab16], [KL90] and [LST26] below. So does the proof of [HM16] as stated, through its case of
   almost quasisimple groups; the formalization applies [HM16] only to solvable groups, where that
   case does not arise. [Col07] Corollary 3, Jordan's theorem, also has classical proofs;
-- for each of eleven cited algorithms, an executable oracle with its specification together with a
-  word-RAM code meeting a contract with the cited running time: [MV13] (Voronoi cells), [KB79]
-  (Hermite normal form), [FSG23] (shrunk subspaces), [Bab16] (graph isomorphism), [SW19]
-  (canonical labeling), [LLL82] (factoring over ℚ), four quotient-group algorithms of [KL90] (P16,
-  P15, P11, P6) and [LST26].
+- for each of ten cited algorithms, an executable oracle with its specification together with a
+  word-RAM code meeting a contract with the cited running time: [MV13] (Voronoi cells), [FSG23]
+  (shrunk subspaces), [Bab16] (graph isomorphism), [SW19] (canonical labeling), [LLL82]
+  (factoring over ℚ), four quotient-group algorithms of [KL90] (P16, P15, P11, P6) and [LST26].
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
 (`nonempty_citedResults_iff`). The paper also cites [KP89] (abelian quotients of permutation groups
@@ -42,7 +41,11 @@ that assume it. Likewise, constructive membership in permutation groups, which t
 from [KL90], is implemented: [`SchreierSims.lean`](ShortestVectorLIP/Algorithm/SchreierSims.lean)
 runs an iterative form of Sims's algorithm after Knuth, with a proof of correctness and a bound of
 `N^3 + N^2` steps, and `WordRAM/Groups/SchreierSimsW*.lean` runs it on the word RAM within
-`2000 (N + |S| + 1)^9` instructions. Everything else is proved:
+`2000 (N + |S| + 1)^9` instructions. The Hermite normal form, which the paper cites from [KB79], is
+implemented too: [`HNFMod.lean`](ShortestVectorLIP/Algorithm/HNFMod.lean) computes it modulo
+`|det A|`, with the determinant from Bareiss elimination, so that every stored number is at most
+`|det A|`, and `WordRAM/Lattice/HNFModW*.lean` runs it on the word RAM in time polynomial in the
+bit size of the input. Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
@@ -158,6 +161,7 @@ and `Quot.sound`.
 | [Groups/AbelianSections.lean](ShortestVectorLIP/Groups/AbelianSections.lean) | Lemma 12, first part, in the paper's form with the Kovács–Praeger bound as a hypothesis (not used by Theorem 1) |
 | [Groups/AbelianQuotientBound.lean](ShortestVectorLIP/Groups/AbelianQuotientBound.lean) | Abelian quotients of permutation groups of degree `n` have order at most `2^n`; Lemma 12's abelian section bound in the form Lemma 14 uses |
 | [Algorithm/SchreierSims.lean](ShortestVectorLIP/Algorithm/SchreierSims.lean), [WordRAM/Groups/](ShortestVectorLIP/WordRAM/Groups/) `SchreierSimsW1`–`SchreierSimsW6` | Constructive membership in permutation groups (Schreier–Sims after Knuth): correctness, the `N^3 + N^2` step bound, and the word-RAM code within `2000 (N + s + 1)^9` instructions for `s` generators |
+| [Algorithm/HNFMod.lean](ShortestVectorLIP/Algorithm/HNFMod.lean), [WordRAM/Lattice/](ShortestVectorLIP/WordRAM/Lattice/) `HNFModW1`–`HNFModW6` | The Hermite normal form of a nonsingular integer matrix modulo its determinant: correctness (the [KB79] normal form, `A K` with `K` unimodular), entry and step bounds, and the word-RAM code within `(12 (s + 1))^12` instructions |
 | [WordRAM/Bignum/Basic.lean](ShortestVectorLIP/WordRAM/Bignum/Basic.lean) | Canonical multi-word blocks (`Nat.digits` in base `2^{⌊w/2⌋}`), frame lemmas, conventions |
 | [WordRAM/Numbers.lean](ShortestVectorLIP/WordRAM/Numbers.lean) | Memory representation of integers, rationals, vectors and matrices |
 | [WordRAM/Bignum/](ShortestVectorLIP/WordRAM/Bignum/) `Compare`, `Add`, `Sub`, `Shift`, `Mul`, `DivMod`, `Gcd`, `Int`, `IntDiv` | Word-RAM routines with `ExecWithin` contracts and explicit instruction bounds |

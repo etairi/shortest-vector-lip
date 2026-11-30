@@ -6,6 +6,7 @@ import ShortestVectorLIP.WordRAM.Groups.PointFilter4
 import ShortestVectorLIP.WordRAM.Groups.PointFilter5
 import ShortestVectorLIP.Cost.LatticeStepBounds
 import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW6
+import ShortestVectorLIP.WordRAM.Lattice.HNFModW6
 
 /-!
 # The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
@@ -15,10 +16,10 @@ Isomorphism in Single-Exponential Time via the Geometry of Shortest Vectors*: Th
 RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 
 * **the cited results** (`CitedResults`): the five structural results on finite groups of
-  `Cited/Structural.lean` that the proofs use, and, for each of the eleven cited algorithms, a
+  `Cited/Structural.lean` that the proofs use, and, for each of the ten cited algorithms, a
   Level-F oracle (function and specification) together with a word-RAM code meeting its contract
-  (`WordRAM/OracleContracts.lean`); constructive membership is implemented
-  (`CitedResults.MO`, `CitedResults.MC`);
+  (`WordRAM/OracleContracts.lean`); constructive membership and the Hermite normal form are
+  implemented (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`);
 * **the remaining word-RAM pieces** (`RemainingCodes`; built in `FinalCompose.lean`,
   `FinalCompose2.lean` and `Cost/`, from which `Main.lean` concludes): the codes of Step 4 (one per
   instance, with the same code part on all instances), the code parts and per-instance contracts of
@@ -261,10 +262,11 @@ open Algorithm WordRAM
 finite groups used by the proofs (`Cited/Structural.lean`), and, for each algorithm the paper
 cites, a Level-F oracle (`Algorithm/Oracles.lean`, `Algorithm/CitedOracles.lean`: a function with
 its specification) together with a word-RAM code computing that function within the cited bound
-(`WordRAM/OracleContracts.lean`). Constructive membership, which the paper cites from [KL90], is
-implemented instead: `CitedResults.MO` and `CitedResults.MC` are the Schreier–Sims oracle and its
-word-RAM code. An element exists exactly when every cited statement holds
-(`nonempty_citedResults_iff`). The
+(`WordRAM/OracleContracts.lean`). Constructive membership, which the paper cites from [KL90], and
+the Hermite normal form, which it cites from [KB79], are implemented instead: `CitedResults.MO`,
+`CitedResults.MC` are the Schreier–Sims oracle and its word-RAM code, and `CitedResults.O`,
+`CitedResults.CH` the modular Hermite normal form and its word-RAM code. An element exists exactly
+when every cited statement holds (`nonempty_citedResults_iff`). The
 structural results [HM16], [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
 [Col07] through Lemma 12 (Lemma 16 only). The abelian section bound of Lemma 12 is proved, in the
 weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
@@ -292,11 +294,6 @@ structure CitedResults where
   VO : VoronoiOracle
   /-- Its word-RAM code (`VoronoiCode`, time `2^{c k} (c (s + 1))^c` for rank `k` and size `s`). -/
   CV : VoronoiCode VO
-  /-- **[KB79, Thms. 1–2]** (Kannan–Bachem, `SquareHNFOracle`): the Hermite normal form of a
-  nonsingular square integer matrix. Used in Lemma 1, through `LatticeCoW.hermiteOf`. -/
-  O : SquareHNFOracle
-  /-- Its word-RAM code (`SquareHNFCode`, time `(c (s + 1))^c`). -/
-  CH : SquareHNFCode O
   /-- **[FSG23, Thms. 3.14–3.15]** (RoundSubspaces, `ShrunkSubspaceOracle`): the smallest shrunk
   subspace of a space of integer matrices, by its rational orthogonal projector. Used in Lemma 7. -/
   SO : ShrunkSubspaceOracle
@@ -350,7 +347,6 @@ contract. -/
 theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
     (HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA ∧ CollinsCorollary3) ∧
     (∃ O : VoronoiOracle, Nonempty (VoronoiCode O)) ∧
-    (∃ O : SquareHNFOracle, Nonempty (SquareHNFCode O)) ∧
     (∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O)) ∧
     (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) ∧
     (∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O)) ∧
@@ -363,13 +359,13 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
   constructor
   · rintro ⟨h⟩
     exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.collinsA, h.collins3⟩,
-      ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.O, ⟨h.CH⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
+      ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
       ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.FO, ⟨h.CF⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
       ⟨h.O11, ⟨h.C11⟩⟩, ⟨h.O6, ⟨h.C6⟩⟩, ⟨h.OL, ⟨h.CQ⟩⟩⟩
-  · rintro ⟨⟨h1, h2, h3, h4, h5⟩, ⟨VO, ⟨CV⟩⟩, ⟨O, ⟨CH⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
+  · rintro ⟨⟨h1, h2, h3, h4, h5⟩, ⟨VO, ⟨CV⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
       ⟨CL, ⟨CLC⟩⟩, ⟨FO, ⟨CF⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
       ⟨O6, ⟨C6⟩⟩, ⟨OL, ⟨CQ⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, h4, h5, VO, CV, O, CH, SO, CS, GO, CG, CL, CLC, FO, CF, P16,
+    exact ⟨⟨h1, h2, h3, h4, h5, VO, CV, SO, CS, GO, CG, CL, CLC, FO, CF, P16,
       CP, O15, C15, O11, C11, O6, C6, OL, CQ⟩⟩
 
 namespace CitedResults
@@ -393,6 +389,22 @@ theorem MO_eq (h : CitedResults) : h.MO = Algorithm.schreierSimsOracle := by
 `(10 (N + |S| + 1))^10` instructions, transported along `MO_eq`. -/
 def MC (h : CitedResults) : MembershipCode h.MO :=
   cast (congrArg MembershipCode (MO_eq h).symm) WordRAM.schreierSimsCode
+
+/-- **The Hermite normal form is not a hypothesis**: the modular algorithm of
+`Algorithm/HNFMod.lean` (the normal form of the column lattice computed modulo `|det A|`, with the
+determinant from Bareiss elimination), which the paper cites from [KB79]. Used in Lemma 1, through
+`LatticeCoW.hermiteOf`. Irreducible like `MO`; `O_eq` gives its value. -/
+@[irreducible] def O (_h : CitedResults) : SquareHNFOracle := Algorithm.hnfModOracle
+
+/-- The value of `CitedResults.O`. -/
+theorem O_eq (h : CitedResults) : h.O = Algorithm.hnfModOracle := by
+  unfold O
+  rfl
+
+/-- The word-RAM code of the Hermite normal form (`WordRAM/Lattice/HNFModW6.lean`), within
+`(12 (s + 1))^12` instructions for an input of size `s`, transported along `O_eq`. -/
+def CH (h : CitedResults) : SquareHNFCode h.O :=
+  cast (congrArg SquareHNFCode (O_eq h).symm) WordRAM.hnfModCode
 
 /-- **The point filter of the final theorem** (Corollary 1, Level F): `pointFilterOf` (Lemma 10
 from [HM16], [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of [SW19])
@@ -649,7 +661,7 @@ end RemainingCodes
 
 /-- **Theorem 1 on the word RAM from the cited results and the remaining codes.** Given the cited
 results `h` (the structural results [HM16], [GK00], [Rob24], [Col07], and the oracles of
-[MV13], [KB79], [FSG23], [Bab16], [KL90], [SW19], [LLL82], [LST26] with their word-RAM codes) and
+[MV13], [FSG23], [Bab16], [KL90], [SW19], [LLL82], [LST26] with their word-RAM codes) and
 the remaining pieces `R` (the codes of Steps 4 and 5 with instance-independent code parts, and the
 cost bound on the instances with `n = n'`), `CompactLatticeIsomorphismTheorem` holds, with the one
 program `R.program` (`RemainingCodes.program_spec`). Proof:
