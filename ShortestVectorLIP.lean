@@ -399,6 +399,7 @@ import ShortestVectorLIP.WordRAM.Lattice.HNFModW3
 import ShortestVectorLIP.WordRAM.Lattice.HNFModW4
 import ShortestVectorLIP.WordRAM.Lattice.HNFModW5
 import ShortestVectorLIP.WordRAM.Lattice.HNFModW6
+import ShortestVectorLIP.Groups.KovacsPraeger.Degree8
 
 /-!
 # ShortestVectorLIP
