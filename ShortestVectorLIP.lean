@@ -408,6 +408,12 @@ import ShortestVectorLIP.Groups.KovacsPraeger.PGroup
 import ShortestVectorLIP.Groups.KovacsPraeger.Theorem
 import ShortestVectorLIP.Groups.KovacsPraeger.Corollary
 import ShortestVectorLIP.Groups.Jordan
+import ShortestVectorLIP.LLL.GramSchmidt
+import ShortestVectorLIP.LLL.Reduced
+import ShortestVectorLIP.LLL.Steps
+import ShortestVectorLIP.LLL.Algorithm
+import ShortestVectorLIP.LLL.Integral
+import ShortestVectorLIP.LLL.Bounds
 
 /-!
 # ShortestVectorLIP

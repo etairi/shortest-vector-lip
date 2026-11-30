@@ -339,6 +339,12 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Groups.KovacsPraeger.Theorem,
     `ShortestVectorLIP.Groups.KovacsPraeger.Corollary,
     `ShortestVectorLIP.Groups.Jordan,
+    `ShortestVectorLIP.LLL.GramSchmidt,
+    `ShortestVectorLIP.LLL.Reduced,
+    `ShortestVectorLIP.LLL.Steps,
+    `ShortestVectorLIP.LLL.Algorithm,
+    `ShortestVectorLIP.LLL.Integral,
+    `ShortestVectorLIP.LLL.Bounds,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
