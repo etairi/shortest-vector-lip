@@ -427,6 +427,18 @@ import ShortestVectorLIP.Factoring.Correct
 import ShortestVectorLIP.Factoring.Calls
 import ShortestVectorLIP.Algorithm.FactorLLL82
 import ShortestVectorLIP.Factoring.Sizes
+import ShortestVectorLIP.WordRAM.LLL.LLLW1
+import ShortestVectorLIP.WordRAM.LLL.LLLW2
+import ShortestVectorLIP.WordRAM.LLL.LLLW3
+import ShortestVectorLIP.WordRAM.LLL.LLLW4
+import ShortestVectorLIP.WordRAM.LLL.LLLW5
+import ShortestVectorLIP.WordRAM.LLL.LLLW6
+import ShortestVectorLIP.WordRAM.LLL.LLLW7
+import ShortestVectorLIP.WordRAM.LLL.LLLW8
+import ShortestVectorLIP.WordRAM.LLL.LLLW9
+import ShortestVectorLIP.WordRAM.LLL.LLLW10
+import ShortestVectorLIP.WordRAM.LLL.LLLW11
+import ShortestVectorLIP.WordRAM.LLL.LLLW12
 import ShortestVectorLIP.Factoring.Gcd
 
 /-!

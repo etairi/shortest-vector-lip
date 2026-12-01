@@ -358,6 +358,18 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Factoring.Calls,
     `ShortestVectorLIP.Algorithm.FactorLLL82,
     `ShortestVectorLIP.Factoring.Sizes,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW1,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW2,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW3,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW4,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW5,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW6,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW7,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW8,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW9,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW10,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW11,
+    `ShortestVectorLIP.WordRAM.LLL.LLLW12,
     `ShortestVectorLIP.Factoring.Gcd,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
