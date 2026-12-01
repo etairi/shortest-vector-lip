@@ -26,10 +26,10 @@ paper cites rather than proves, each stated as close to its source as possible:
   finite simple groups, as do [Bab16], [KL90] and [LST26] below. So does the proof of [HM16] as
   stated, through its case of almost quasisimple groups; the formalization applies [HM16] only to
   solvable groups, where that case does not arise;
-- for each of ten cited algorithms, an executable oracle with its specification together with a
+- for each of nine cited algorithms, an executable oracle with its specification together with a
   word-RAM code meeting a contract with the cited running time: [MV13] (Voronoi cells), [FSG23]
-  (shrunk subspaces), [Bab16] (graph isomorphism), [SW19] (canonical labeling), [LLL82]
-  (factoring over ℚ), four quotient-group algorithms of [KL90] (P16, P15, P11, P6) and [LST26].
+  (shrunk subspaces), [Bab16] (graph isomorphism), [SW19] (canonical labeling), four
+  quotient-group algorithms of [KL90] (P16, P15, P11, P6) and [LST26].
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
 (`nonempty_citedResults_iff`). Jordan's theorem in its original form, [Col07] Corollary 3, which
@@ -61,7 +61,14 @@ runs an iterative form of Sims's algorithm after Knuth, with a proof of correctn
 implemented too: [`HNFMod.lean`](ShortestVectorLIP/Algorithm/HNFMod.lean) computes it modulo
 `|det A|`, with the determinant from Bareiss elimination, so that every stored number is at most
 `|det A|`, and `WordRAM/Lattice/HNFModW*.lean` runs it on the word RAM in time polynomial in the
-bit size of the input. Everything else is proved:
+bit size of the input. Factoring over ℚ, which the paper cites from [LLL82], is implemented by
+LLL82's own algorithm: [`LLL/`](ShortestVectorLIP/LLL/) formalizes their §1 (reduced bases and the
+basis reduction algorithm), [`Factoring/`](ShortestVectorLIP/Factoring/) their §§2–3 (the
+resultant and the least prime not dividing it, Berlekamp's algorithm, Hensel lifting, the lattice
+of (2.6), Propositions (2.5)–(2.16), the algorithms (3.1), (3.3), (3.5) and Theorem (3.6)), with
+gcds by fraction-free elimination instead of the subresultant algorithm, and
+`WordRAM/FactorLLL82/` runs it on the word RAM within `(33 (s + 1))^33` instructions for an input
+of size `s`. Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
@@ -183,8 +190,11 @@ and `Quot.sound`.
 | [LLL/](ShortestVectorLIP/LLL/) `GramSchmidt`, `Reduced`, `Steps`, `Algorithm`, `Integral`, `Bounds` | §1 of [LLL82], as a library importing only Mathlib: Gram–Schmidt and the determinants `d_i`, reduced bases and (1.6)–(1.13), the basis reduction algorithm (1.15)–(1.22) with its integral implementation `lllInt` (proved to compute LLL82's sequence of bases), termination within `n + 3n(n−1)(⌊log₂ B⌋ + 1)` passes, and the bounds (1.26) on every stored integer |
 | [WordRAM/LLL/](ShortestVectorLIP/WordRAM/LLL/) `LLLW1`–`LLLW12` | The integral LLL algorithm `lllInt` on the word RAM (`LLLIntW.exec`): exactly LLL82's sequence of bases, within `2^20 (n + m + L + 1)^9` instructions and `2^14 (n + m + L + 1)^8` cells for an `n × m` basis with `L = ⌊log₂ max ‖b_i‖²⌋ + 1` |
 | [Factoring/](ShortestVectorLIP/Factoring/) `PolyList`, `SmallPrime`, `Resultant`, `Berlekamp`, `Hensel` | Polynomial tools for the factoring algorithm (3.5) of [LLL82], importing only Mathlib and cslib-frontier's Bareiss elimination: polynomial arithmetic on coefficient lists, Mignotte's bound, the resultant `R(f, f′)` and the squarefree decomposition, the least prime not dividing `R(f, f′)` with a bound polynomial in `n` and `log ‖f‖`, Berlekamp's algorithm over `𝔽_p`, and Hensel lifting with uniqueness |
-| [Factoring/](ShortestVectorLIP/Factoring/) `Lattice`, `Prop27`, `ShortVectors`, `Algorithm`, `Correct`, `Calls`, `Sizes` | §§2–3 of [LLL82] with LLL82's proofs: (2.5), the lattice `L` of (2.6) with `d(L) = p^{kl}`, (2.7), Mignotte's bound `|g|² ≤ C(2m, m)·|f|²`, (2.13) and (2.16) for reduced bases, each real condition with an equivalent integer test; the algorithms (3.1), (3.3) and (3.5), Theorem (3.6) (`factor35_spec`: irreducible factors with product `±f`), and explicit bounds, polynomial in `n` and `log ‖f‖₁`, on every subroutine call |
-| [Algorithm/FactorLLL82.lean](ShortestVectorLIP/Algorithm/FactorLLL82.lean) | The factoring oracle `lll82FactorOracle` implemented by algorithm (3.5) of [LLL82], with the output-size bound of its word-RAM contract; [LLL82] stays a cited result until the word-RAM code is done |
+| [Factoring/](ShortestVectorLIP/Factoring/) `Lattice`, `Prop27`, `ShortVectors`, `Algorithm`, `Correct`, `Calls`, `Sizes` | §§2–3 of [LLL82] with LLL82's proofs: (2.5), the lattice `L` of (2.6) with `d(L) = p^{kl}`, (2.7), Mignotte's bound `‖g‖² ≤ C(2m, m)·‖f‖²`, (2.13) and (2.16) for reduced bases, each real condition with an equivalent integer test; the algorithms (3.1), (3.3) and (3.5), Theorem (3.6) (`factor35_spec`: irreducible factors with product `±f`), and explicit bounds, polynomial in `n` and `log ‖f‖₁`, on every subroutine call |
+| [Algorithm/FactorLLL82.lean](ShortestVectorLIP/Algorithm/FactorLLL82.lean) | The factoring oracle `lll82FactorOracle` implemented by algorithm (3.5) of [LLL82], with the output-size bound of its word-RAM contract; `CitedResults.FO` |
+| [WordRAM/Factoring/](ShortestVectorLIP/WordRAM/Factoring/) `PolyW1`–`PolyW6`, `IntPolyW1`–`IntPolyW6`, `SmallPrimeW`, `BerlekampW1`–`BerlekampW13`, `HenselW1`–`HenselW7`, `FactorGlueW1`–`FactorGlueW2` | The polynomial tools on the word RAM: arithmetic over `ℤ` and over `𝔽_p`, the least prime not dividing a given integer, Berlekamp's algorithm and Hensel lifting, each with an explicit polynomial time bound |
+| [WordRAM/FactorLA/](ShortestVectorLIP/WordRAM/FactorLA/) `DerivW`, `PickW`, `SylTableW`, `SylvesterW`, `GcdTableW`, `GcdRowW` | The derivative, the absolute value of the resultant `R(f, f′)` and the gcd row on the word RAM, by Bareiss elimination |
+| [WordRAM/FactorLLL82/](ShortestVectorLIP/WordRAM/FactorLLL82/) (30 files, `Top`) | The algorithms (3.1), (3.3), (3.5) and the oracle on the word RAM: `lll82FactorCode : FactorCode lll82FactorOracle`, within `(33 (s + 1))^33` instructions; `CitedResults.CF` |
 | [WordRAM/Bignum/Basic.lean](ShortestVectorLIP/WordRAM/Bignum/Basic.lean) | Canonical multi-word blocks (`Nat.digits` in base `2^{⌊w/2⌋}`), frame lemmas, conventions |
 | [WordRAM/Numbers.lean](ShortestVectorLIP/WordRAM/Numbers.lean) | Memory representation of integers, rationals, vectors and matrices |
 | [WordRAM/Bignum/](ShortestVectorLIP/WordRAM/Bignum/) `Compare`, `Add`, `Sub`, `Shift`, `Mul`, `DivMod`, `Gcd`, `Int`, `IntDiv` | Word-RAM routines with `ExecWithin` contracts and explicit instruction bounds |

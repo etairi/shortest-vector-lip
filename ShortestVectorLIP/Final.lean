@@ -8,6 +8,7 @@ import ShortestVectorLIP.Cost.LatticeStepBounds
 import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW6
 import ShortestVectorLIP.WordRAM.Lattice.HNFModW6
 import ShortestVectorLIP.Groups.Jordan
+import ShortestVectorLIP.WordRAM.FactorLLL82.Top
 
 /-!
 # The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
@@ -19,10 +20,11 @@ RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 * **the cited results** (`CitedResults`): the four structural results on finite groups of
   `Cited/Structural.lean` that the proofs use ([HM16], [GK00], [Rob24], [Col07] Theorem A; Jordan's
   theorem [Col07, Corollary 3] is proved, with Müller's bound `25^{n²}`, in `Groups/Jordan.lean`,
-  and `CitedResults.collins3` gives it), and, for each of the ten cited algorithms, a
+  and `CitedResults.collins3` gives it), and, for each of the nine cited algorithms, a
   Level-F oracle (function and specification) together with a word-RAM code meeting its contract
-  (`WordRAM/OracleContracts.lean`); constructive membership and the Hermite normal form are
-  implemented (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`);
+  (`WordRAM/OracleContracts.lean`); constructive membership, the Hermite normal form and factoring
+  over `ℚ` are implemented (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`,
+  `CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`);
 * **the remaining word-RAM pieces** (`RemainingCodes`; built in `FinalCompose.lean`,
   `FinalCompose2.lean` and `Cost/`, from which `Main.lean` concludes): the codes of Step 4 (one per
   instance, with the same code part on all instances), the code parts and per-instance contracts of
@@ -266,10 +268,12 @@ open Algorithm WordRAM
 finite groups used by the proofs (`Cited/Structural.lean`), and, for each algorithm the paper
 cites, a Level-F oracle (`Algorithm/Oracles.lean`, `Algorithm/CitedOracles.lean`: a function with
 its specification) together with a word-RAM code computing that function within the cited bound
-(`WordRAM/OracleContracts.lean`). Constructive membership, which the paper cites from [KL90], and
-the Hermite normal form, which it cites from [KB79], are implemented instead: `CitedResults.MO`,
-`CitedResults.MC` are the Schreier–Sims oracle and its word-RAM code, and `CitedResults.O`,
-`CitedResults.CH` the modular Hermite normal form and its word-RAM code. An element exists exactly
+(`WordRAM/OracleContracts.lean`). Constructive membership, which the paper cites from [KL90], the
+Hermite normal form, which it cites from [KB79], and factoring over `ℚ`, which it cites from
+[LLL82], are implemented instead: `CitedResults.MO`, `CitedResults.MC` are the Schreier–Sims oracle
+and its word-RAM code, `CitedResults.O`, `CitedResults.CH` the modular Hermite normal form and its
+word-RAM code, and `CitedResults.FO`, `CitedResults.CF` the factoring algorithm (3.5) of [LLL82]
+and its word-RAM code. An element exists exactly
 when every cited statement holds (`nonempty_citedResults_iff`). The
 structural results [HM16], [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
 [Col07, Theorem A] through Lemma 12 (Lemma 16 only). Jordan's theorem [Col07, Corollary 3], which
@@ -314,13 +318,6 @@ structure CitedResults where
   CL : CanonLabelingOracle
   /-- Its word-RAM code (`CanonLabelingCode`, time `2^{c N} (c (s + 1))^c`). -/
   CLC : CanonLabelingCode CL
-  /-- **[LLL82]** (Lenstra–Lenstra–Lovász, `FactorOracle`): the irreducible factors of an integer
-  polynomial. Used in Lemma 15, hence in Lemma 16. -/
-  FO : FactorOracle
-  /-- Its word-RAM code (`FactorCode`, time `(c (s + 1))^c`). It is not used by the reduction
-  `compactLatticeIsomorphismTheorem_of_cited`: it is needed by the word-RAM code of Lemma 16,
-  inside the remaining codes of Step 4. -/
-  CF : FactorCode FO
   /-- **[KL90, P16(i)]** (`QuotientSolvableRadicalOracle`): the solvable radical of a quotient of
   permutation groups. Used in Lemma 9. -/
   P16 : QuotientSolvableRadicalOracle
@@ -355,7 +352,6 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
     (∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O)) ∧
     (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) ∧
     (∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O)) ∧
-    (∃ O : FactorOracle, Nonempty (FactorCode O)) ∧
     (∃ O : QuotientSolvableRadicalOracle, Nonempty (QuotientSolvableRadicalCode O)) ∧
     (∃ O : QuotientSocleOracle, Nonempty (QuotientSocleCode O)) ∧
     (∃ O : QuotientChiefSeriesOracle, Nonempty (QuotientChiefSeriesCode O)) ∧
@@ -365,12 +361,12 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
   · rintro ⟨h⟩
     exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.collinsA⟩,
       ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
-      ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.FO, ⟨h.CF⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
+      ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
       ⟨h.O11, ⟨h.C11⟩⟩, ⟨h.O6, ⟨h.C6⟩⟩, ⟨h.OL, ⟨h.CQ⟩⟩⟩
   · rintro ⟨⟨h1, h2, h3, h4⟩, ⟨VO, ⟨CV⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
-      ⟨CL, ⟨CLC⟩⟩, ⟨FO, ⟨CF⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
+      ⟨CL, ⟨CLC⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
       ⟨O6, ⟨C6⟩⟩, ⟨OL, ⟨CQ⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, h4, VO, CV, SO, CS, GO, CG, CL, CLC, FO, CF, P16,
+    exact ⟨⟨h1, h2, h3, h4, VO, CV, SO, CS, GO, CG, CL, CLC, P16,
       CP, O15, C15, O11, C11, O6, C6, OL, CQ⟩⟩
 
 namespace CitedResults
@@ -416,6 +412,24 @@ theorem O_eq (h : CitedResults) : h.O = Algorithm.hnfModOracle := by
 `(12 (s + 1))^12` instructions for an input of size `s`, transported along `O_eq`. -/
 def CH (h : CitedResults) : SquareHNFCode h.O :=
   cast (congrArg SquareHNFCode (O_eq h).symm) WordRAM.hnfModCode
+
+/-- **Factoring over `ℚ` is not a hypothesis**: the factoring algorithm (3.5) of [LLL82]
+(`Algorithm/FactorLLL82.lean`, `Algorithm.lll82FactorOracle`: Berlekamp modulo the least prime not
+dividing `R(f, f′)`, Hensel lifting, lattice basis reduction, Theorem (3.6)), which the paper cites
+for Lemma 15, hence Lemma 16. Irreducible like `MO`; `FO_eq` gives its value. -/
+@[irreducible] def FO (_h : CitedResults) : FactorOracle := Algorithm.lll82FactorOracle
+
+/-- The value of `CitedResults.FO`. -/
+theorem FO_eq (h : CitedResults) : h.FO = Algorithm.lll82FactorOracle := by
+  unfold FO
+  rfl
+
+/-- The word-RAM code of factoring (`WordRAM/FactorLLL82/Top.lean`), within `(33 (s + 1))^33`
+instructions for an input of size `s`, transported along `FO_eq`. It is not used by the reduction
+`compactLatticeIsomorphismTheorem_of_cited`: it is needed by the word-RAM code of Lemma 16, inside
+the remaining codes of Step 4. -/
+def CF (h : CitedResults) : FactorCode h.FO :=
+  cast (congrArg FactorCode (FO_eq h).symm) WordRAM.lll82FactorCode
 
 /-- **The point filter of the final theorem** (Corollary 1, Level F): `pointFilterOf` (Lemma 10
 from [HM16], [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of [SW19])
