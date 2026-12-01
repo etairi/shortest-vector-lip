@@ -419,6 +419,14 @@ import ShortestVectorLIP.Factoring.SmallPrime
 import ShortestVectorLIP.Factoring.Resultant
 import ShortestVectorLIP.Factoring.Berlekamp
 import ShortestVectorLIP.Factoring.Hensel
+import ShortestVectorLIP.Factoring.Lattice
+import ShortestVectorLIP.Factoring.Algorithm
+import ShortestVectorLIP.Factoring.Prop27
+import ShortestVectorLIP.Factoring.ShortVectors
+import ShortestVectorLIP.Factoring.Correct
+import ShortestVectorLIP.Factoring.Calls
+import ShortestVectorLIP.Algorithm.FactorLLL82
+import ShortestVectorLIP.Factoring.Sizes
 
 /-!
 # ShortestVectorLIP
