@@ -11,11 +11,12 @@ fixes the explicit bounds that `ShortestVectorLIP.Factoring.Sizes` proves for th
 
 `LLLCall` records one call of a component with its input: `discrResAbs` (the resultant
 `|R(f, f′)|`, `Resultant.lean`), `sqfDecomp`, `smallPrime`, `berlekamp`, `henselLift`, the
-reduction algorithm `LLL.lllInt`, `gcdF` (over `ℚ`) and `divExactZ`. `calls35 f` is the list of
-calls made by `factor35 f`, in order, defined from the algorithm's own intermediate values:
+reduction algorithm `LLL.lllInt`, cslib-frontier's fraction-free Bareiss–Jordan elimination
+`bareissElim` (the gcd of (3.1): `gcdRow`) and `divExactZ`. `calls35 f` is the list of calls made
+by `factor35 f`, in order, defined from the algorithm's own intermediate values:
 
-* `calls31 p k f h m`: the reduction of the basis of `L` (`latBasis`), then, if (2.15) holds, the
-  `gcdF` calls of `gcdFoldQ` (`gcdCalls`, with the running gcd as first argument);
+* `calls31 p k f h m`: the reduction of the basis of `L` (`latBasis`), then, if (2.15) holds, one
+  elimination `bareissElim` of the integer matrix `gcdTable [b_1, …, b_t]` of the gcd;
 * `calls33 p f h`: if `l < n`, the Hensel lift, then `calls31` for the values of `m` tried, up to
   and including the first success (`calls31Seq`, the same stopping rule as `List.findSome?` in
   `alg33`);
@@ -28,14 +29,15 @@ calls made by `factor35 f`, in order, defined from the algorithm's own intermedi
   the trial divisions of `g`.
 
 Other work of the algorithm (the tests (2.15)/(2.17), the search for `k`, the sequence of `m`,
-the Hensel cofactor and the divisibility tests modulo `p`, the primitive part in `gcdPrim`, list
-bookkeeping) is linear algebra or arithmetic on the same data and is not recorded.
+the Hensel cofactor and the divisibility tests modulo `p`, the choice of the row of the last pivot
+in the final table and the primitive part in `gcdPrim`, list bookkeeping) is linear algebra or
+arithmetic on the same data and is not recorded.
 
 ## The bounds
 
 With `n = deg f`, `λ = ⌊log₂ ‖f‖₁⌋` (`‖f‖₁ = normOne f`) and `L` the length of the input list,
 `CallBound n λ L c` states, for each kind of call, bounds on the dimensions and on the bit lengths
-`⌊log₂ |x|⌋` of all integers in the input (numerators and denominators for rationals):
+`⌊log₂ |x|⌋` of all integers in the input:
 * divisors of `f` (inputs of `discrResAbs`, `sqfDecomp`, `berlekamp`, `henselLift`,
   `divExactZ`): coefficients `≤ 2^n ‖f‖₁` (Mignotte), `coeffBits n λ = n + λ`;
 * the prime: `p ≤ pBound n λ = 291 + 10n² + 4nλ + 4n` ([LLL82, (3.9)]); the argument of
@@ -43,9 +45,18 @@ With `n = deg f`, `λ = ⌊log₂ ‖f‖₁⌋` (`‖f‖₁ = normOne f`) and 
 * the exponent `k ≤ kBound n λ = 7n² + 4nλ + 4n + 1` and `⌊log₂ p^k⌋ ≤ pkBits n λ`
   (`O(n² + n log ‖f‖₁)`, as in the proof of [LLL82, (3.4)]); entries of the lattice basis are at
   most `p^k`, its dimension at most `n`;
-* the inputs of `gcdF`: the rows `b_1, …, b_t` satisfy (2.17), so their entries are below `p^{kl}`
-  (`rowBits n λ = n (pkBits n λ + 1)`), and the running gcd is a monic divisor of `b_1` over `ℚ`
-  (`gcdBits n λ = 2n + rowBits n λ`);
+* the input of `bareissElim`: the integer matrix `gcdTable [b_1, …, b_t]` (rectangular,
+  `gcdTable_wellFormed`) has `t m′` rows and `2m′` columns (`gcdTable_numRows`,
+  `gcdTable_numCols`), with `t ≤ m + 1 ≤ n` and `m′ = max(1, max_j deg b_j) ≤ max(1, m) ≤ n`, so
+  at most `n²` rows and `2n` columns; its entries are entries of the rows `b_1, …, b_t`, integers
+  below `p^k` (by (2.16) and (2.17)), so of absolute value at most
+  `bareissEntryBound n λ = 2^{pkBits n λ + 1} − 1`. Every entry and the pivot determinant of
+  every intermediate table of the elimination (after each column; the gcd row is a row of the
+  final table) are at most `S = stageEntryBound R C (bareissEntryBound n λ)`, cslib-frontier's
+  Hadamard/factorial bound, and `⌊log₂ S⌋ + 1 ≤ bareissBits n λ`, so `S < 2^{bareissBits n λ}`,
+  with `bareissBits n λ = (2n + 1)(2n + pkBits n λ + 3) + 1`. The entry bound
+  `bareissEntryBound n λ` and the digit count `⌊log₂ S⌋ + 1` are the parameters of the word-RAM
+  elimination `BareissElimColsW.exec` (`WordRAM/LinAlg/Bareiss.lean`);
 * the integers stored by the reduction algorithm (`lllBits n λ`), from [LLL82, (1.26)]
   (`LLL.natAbs_lt_of_storedBound`): `O(n³ + n² log ‖f‖₁)` bits, the shape of [LLL82, (3.4),
   (3.6)].
@@ -74,28 +85,23 @@ inductive LLLCall where
   | hensel (p : ℕ) (f h g : List ℤ) (k : ℕ)
   /-- `LLL.lllInt z` on an `(m + 1) × (m + 1)` integer basis. -/
   | lll (m : ℕ) (z : Fin (m + 1) → Fin (m + 1) → ℤ)
-  /-- `gcdF a b` over `ℚ`. -/
-  | gcd (a b : List ℚ)
+  /-- cslib-frontier's fraction-free Bareiss–Jordan elimination `bareissElim T` of an integer
+  table (the gcd of (3.1), `gcdRow`). -/
+  | bareiss (T : Cslib.LinearAlgebra.IntTable)
   /-- `divExactZ f g`. -/
   | divExact (f g : List ℤ)
 
 /-! ### The calls -/
 
-/-- The calls of `gcdF` made by `gcdFoldQ bs`: `gcdF G (ratList b)` for each `b`, with `G` the
-running gcd. -/
-def gcdCalls (bs : List (List ℤ)) : List LLLCall :=
-  (bs.foldl (fun acc b => (gcdF acc.1 (ratList b), acc.2 ++ [LLLCall.gcd acc.1 (ratList b)]))
-    (([] : List ℚ), ([] : List LLLCall))).2
-
-/-- The calls made by `alg31 p k f h m`: the reduction of the basis of `L`, and the `gcdF` calls if
-the test (2.15) succeeds. -/
+/-- The calls made by `alg31 p k f h m`: the reduction of the basis of `L`, and, if the test (2.15)
+succeeds, the elimination `bareissElim` of the gcd matrix of the rows `b_1, …, b_t`. -/
 def calls31 (p k : ℕ) (f h : List ℤ) (m : ℕ) : List LLLCall :=
   LLLCall.lll m (latBasis ((p : ℤ) ^ k) h (deg h) m) ::
     if test217 (listNormSq f) m (deg f) ((p ^ k) ^ (2 * deg h))
         (LLL.lllInt (latBasis ((p : ℤ) ^ k) h (deg h) m)) 0 then
-      gcdCalls (firstRows (LLL.lllInt (latBasis ((p : ℤ) ^ k) h (deg h) m))
+      [LLLCall.bareiss (gcdTable (firstRows (LLL.lllInt (latBasis ((p : ℤ) ^ k) h (deg h) m))
         (lastIdx (test217 (listNormSq f) m (deg f) ((p ^ k) ^ (2 * deg h))
-          (LLL.lllInt (latBasis ((p : ℤ) ^ k) h (deg h) m))) (m + 1)))
+          (LLL.lllInt (latBasis ((p : ℤ) ^ k) h (deg h) m))) (m + 1))))]
     else []
 
 /-- The calls of algorithm (3.1) for a sequence of values of `m`, up to and including the first
@@ -179,11 +185,15 @@ def kBound (n lam : ℕ) : ℕ := 7 * n ^ 2 + 4 * n * lam + 4 * n + 1
 /-- The bound on `⌊log₂ p^k⌋`: `⌊log₂ pBound⌋ + 7n² + 4nλ + 4n + 1`. -/
 def pkBits (n lam : ℕ) : ℕ := Nat.log 2 (pBound n lam) + 7 * n ^ 2 + 4 * n * lam + 4 * n + 1
 
-/-- The bound on the bit lengths of the entries of the rows `b_1, …, b_t` passed to `gcdF`. -/
-def rowBits (n lam : ℕ) : ℕ := n * (pkBits n lam + 1)
+/-- The bound on the absolute values of the entries of the gcd matrix: `2^{pkBits + 1} − 1` (its
+entries are below `p^k`, and `⌊log₂ p^k⌋ ≤ pkBits`). -/
+def bareissEntryBound (n lam : ℕ) : ℕ := 2 ^ (pkBits n lam + 1) - 1
 
-/-- The bound on the bit lengths of the numerators and denominators of the running gcd. -/
-def gcdBits (n lam : ℕ) : ℕ := 2 * n + rowBits n lam
+/-- The bound on the bit lengths of the integers of the elimination `bareissElim` of the gcd matrix
+(the entries and pivot determinants of every intermediate table): `(2n + 1)(2n + pkBits + 3) + 1`,
+from `stageEntryBound` with at most `2n` columns and entries of absolute value at most
+`bareissEntryBound`. -/
+def bareissBits (n lam : ℕ) : ℕ := (2 * n + 1) * (2 * n + pkBits n lam + 3) + 1
 
 /-- The bound on the bit lengths of the integers stored by the reduction algorithm on a basis of
 `L` ([LLL82, (1.26)]): `4n(⌊log₂ n⌋ + 2 pkBits + 3)`. -/
@@ -205,9 +215,19 @@ def CallBound (n lam L : ℕ) : LLLCall → Prop
         (∀ i j : Fin (m + 1), j < i → ((LLL.iRun F (LLL.iInit z)).lam i j).natAbs <
           2 ^ lllBits n lam) ∧
         (∀ i c, ((LLL.iRun F (LLL.iInit z)).b i c).natAbs < 2 ^ lllBits n lam)
-  | .gcd a b => a.length ≤ n ∧ b.length ≤ n ∧
-      (∀ x ∈ a, Nat.log 2 x.num.natAbs ≤ gcdBits n lam ∧ Nat.log 2 x.den ≤ gcdBits n lam) ∧
-      (∀ x ∈ b, x.den = 1 ∧ Nat.log 2 x.num.natAbs ≤ rowBits n lam)
+  | .bareiss T => T.WellFormed ∧ T.numRows ≤ n ^ 2 ∧ T.numCols ≤ 2 * n ∧
+      (∀ i : Fin T.numRows, ∀ j : Fin T.numCols,
+        |T.toMatrix i j| ≤ (bareissEntryBound n lam : ℤ)) ∧
+      Nat.log 2 (Cslib.LinearAlgebra.stageEntryBound T.numRows T.numCols
+        (bareissEntryBound n lam)) + 1 ≤ bareissBits n lam ∧
+      Cslib.LinearAlgebra.stageEntryBound T.numRows T.numCols (bareissEntryBound n lam) <
+        2 ^ bareissBits n lam ∧
+      ∀ c ≤ T.numCols,
+        (∀ i : Fin T.numRows, ∀ j : Fin T.numCols,
+          ((Cslib.LinearAlgebra.bareissElimCols T c).table.entry i j).natAbs ≤
+            Cslib.LinearAlgebra.stageEntryBound T.numRows T.numCols (bareissEntryBound n lam)) ∧
+        ((Cslib.LinearAlgebra.bareissElimCols T c).pivotDet).natAbs ≤
+          Cslib.LinearAlgebra.stageEntryBound T.numRows T.numCols (bareissEntryBound n lam)
   | .divExact F G => F.length ≤ L ∧ G.length ≤ L ∧
       (∀ a ∈ F, Nat.log 2 a.natAbs ≤ coeffBits n lam) ∧
       (∀ a ∈ G, Nat.log 2 a.natAbs ≤ coeffBits n lam)
