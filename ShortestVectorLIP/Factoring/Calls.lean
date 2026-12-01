@@ -10,10 +10,10 @@ fixes the explicit bounds that `ShortestVectorLIP.Factoring.Sizes` proves for th
 ## The calls
 
 `LLLCall` records one call of a component with its input: `discrResAbs` (the resultant
-`|R(f, f′)|`, `Resultant.lean`), `sqfDecomp`, `smallPrime`, `berlekamp`, `henselLift`, the
-reduction algorithm `LLL.lllInt`, cslib-frontier's fraction-free Bareiss–Jordan elimination
-`bareissElim` (the gcd of (3.1): `gcdRow`) and `divExactZ`. `calls35 f` is the list of calls made
-by `factor35 f`, in order, defined from the algorithm's own intermediate values:
+`|R(f, f′)|`, `Resultant.lean`), `smallPrime`, `berlekamp`, `henselLift`, the reduction algorithm
+`LLL.lllInt`, cslib-frontier's fraction-free Bareiss–Jordan elimination `bareissElim` (the gcds of
+(3.1) and of the first step of (3.5): `gcdRow`) and `divExactZ`. `calls35 f` is the list of calls
+made by `factor35 f`, in order, defined from the algorithm's own intermediate values:
 
 * `calls31 p k f h m`: the reduction of the basis of `L` (`latBasis`), then, if (2.15) holds, one
   elimination `bareissElim` of the integer matrix `gcdTable [b_1, …, b_t]` of the gcd;
@@ -25,21 +25,22 @@ by `factor35 f`, in order, defined from the algorithm's own intermediate values:
 * `callsSqf f`: the resultant, the prime, Berlekamp's algorithm, and the `deg f` passes;
 * `callsTrial F g`: the trial divisions (`dvdZTest` divides exactly once; each successful test
   divides again for the next cofactor);
-* `calls35 f`: the resultant of `f`, then either `callsSqf f` or `sqfDecomp f`, `callsSqf f₀` and
-  the trial divisions of `g`.
+* `calls35 f`: the resultant of `f`, then either `callsSqf f`, or the first step `sqfDecomp f`
+  (the elimination of the gcd matrix `gcdTable [f, f′]` and the exact division `f / g` by
+  `g = gcdPrim [f, f′]`), `callsSqf f₀` and the trial divisions of `g`.
 
 Other work of the algorithm (the tests (2.15)/(2.17), the search for `k`, the sequence of `m`,
-the Hensel cofactor and the divisibility tests modulo `p`, the choice of the row of the last pivot
-in the final table and the primitive part in `gcdPrim`, list bookkeeping) is linear algebra or
-arithmetic on the same data and is not recorded.
+the Hensel cofactor and the divisibility tests modulo `p`, the derivative `f′`, the choice of the
+row of the last pivot in the final table and the primitive part in `gcdPrim`, list bookkeeping) is
+linear algebra or arithmetic on the same data and is not recorded.
 
 ## The bounds
 
 With `n = deg f`, `λ = ⌊log₂ ‖f‖₁⌋` (`‖f‖₁ = normOne f`) and `L` the length of the input list,
 `CallBound n λ L c` states, for each kind of call, bounds on the dimensions and on the bit lengths
 `⌊log₂ |x|⌋` of all integers in the input:
-* divisors of `f` (inputs of `discrResAbs`, `sqfDecomp`, `berlekamp`, `henselLift`,
-  `divExactZ`): coefficients `≤ 2^n ‖f‖₁` (Mignotte), `coeffBits n λ = n + λ`;
+* divisors of `f` (inputs of `discrResAbs`, `berlekamp`, `henselLift`, `divExactZ`): coefficients
+  `≤ 2^n ‖f‖₁` (Mignotte), `coeffBits n λ = n + λ`;
 * the prime: `p ≤ pBound n λ = 291 + 10n² + 4nλ + 4n` ([LLL82, (3.9)]); the argument of
   `smallPrime`: `⌊log₂ |R(f₀, f₀′)|⌋ ≤ primeArgBits n λ = 5n² + 2nλ + 2n`;
 * the exponent `k ≤ kBound n λ = 7n² + 4nλ + 4n + 1` and `⌊log₂ p^k⌋ ≤ pkBits n λ`
@@ -50,7 +51,9 @@ With `n = deg f`, `λ = ⌊log₂ ‖f‖₁⌋` (`‖f‖₁ = normOne f`) and 
   `gcdTable_numCols`), with `t ≤ m + 1 ≤ n` and `m′ = max(1, max_j deg b_j) ≤ max(1, m) ≤ n`, so
   at most `n²` rows and `2n` columns; its entries are entries of the rows `b_1, …, b_t`, integers
   below `p^k` (by (2.16) and (2.17)), so of absolute value at most
-  `bareissEntryBound n λ = 2^{pkBits n λ + 1} − 1`. Every entry and the pivot determinant of
+  `bareissEntryBound n λ = 2^{pkBits n λ + 1} − 1`. For the first step, `gcdTable [f, f′]` has
+  `2n ≤ n²` rows (`n ≥ 2` when `R(f, f′) = 0`) and `2n` columns, and its entries, coefficients of
+  `f` and `f′`, are at most `n ‖f‖₁ < 2^{n + λ + 1}`, within the same bound. Every entry and the pivot determinant of
   every intermediate table of the elimination (after each column; the gcd row is a row of the
   final table) are at most `S = stageEntryBound R C (bareissEntryBound n λ)`, cslib-frontier's
   Hadamard/factorial bound, and `⌊log₂ S⌋ + 1 ≤ bareissBits n λ`, so `S < 2^{bareissBits n λ}`,
@@ -75,8 +78,6 @@ open Polynomial
 inductive LLLCall where
   /-- `discrResAbs f`, `|R(f, f′)|`. -/
   | resultant (f : List ℤ)
-  /-- `sqfDecomp f`. -/
-  | sqf (f : List ℤ)
   /-- `smallPrime N`. -/
   | prime (N : ℕ)
   /-- `berlekamp p (toZMod p f)`. -/
@@ -86,7 +87,7 @@ inductive LLLCall where
   /-- `LLL.lllInt z` on an `(m + 1) × (m + 1)` integer basis. -/
   | lll (m : ℕ) (z : Fin (m + 1) → Fin (m + 1) → ℤ)
   /-- cslib-frontier's fraction-free Bareiss–Jordan elimination `bareissElim T` of an integer
-  table (the gcd of (3.1), `gcdRow`). -/
+  table (the gcds of (3.1) and of the first step of (3.5), `gcdRow`). -/
   | bareiss (T : Cslib.LinearAlgebra.IntTable)
   /-- `divExactZ f g`. -/
   | divExact (f g : List ℤ)
@@ -160,12 +161,14 @@ def callsTrial (F : List (List ℤ)) (g : List ℤ) : List LLLCall :=
     ((([] : List (List ℤ)), g), ([] : List LLLCall))).2
 
 /-- **The calls made by algorithm (3.5)**, in order: the resultant `|R(f, f′)|`; then, if it is
-nonzero, `callsSqf f`; otherwise `sqfDecomp f`, `callsSqf f₀` and the trial divisions of `g`. -/
+nonzero, `callsSqf f`; otherwise the first step `sqfDecomp f = (f₀, g)`, that is, the elimination
+`bareissElim` of the gcd matrix `gcdTable [f, f′]` (`g = gcdPrim [f, f′]`) and the exact division
+`f / g`, then `callsSqf f₀` and the trial divisions of `g`. -/
 def calls35 (f : List ℤ) : List LLLCall :=
   LLLCall.resultant f ::
     if discrResAbs f = 0 then
-      LLLCall.sqf f :: (callsSqf (sqfDecomp f).1 ++
-        callsTrial (factorSqf (sqfDecomp f).1) (sqfDecomp f).2)
+      LLLCall.bareiss (gcdTable [f, derivL f]) :: LLLCall.divExact f (gcdPrim [f, derivL f]) ::
+        (callsSqf (sqfDecomp f).1 ++ callsTrial (factorSqf (sqfDecomp f).1) (sqfDecomp f).2)
     else callsSqf f
 
 /-! ### The explicit bounds -/
@@ -203,7 +206,6 @@ def lllBits (n lam : ℕ) : ℕ := 4 * n * (Nat.log 2 n + 2 * pkBits n lam + 3)
 `λ = ⌊log₂ ‖f‖₁⌋` and `L` entries: dimensions and bit lengths `⌊log₂ |x|⌋` of all integers. -/
 def CallBound (n lam L : ℕ) : LLLCall → Prop
   | .resultant g => g.length ≤ L ∧ ∀ a ∈ g, Nat.log 2 a.natAbs ≤ coeffBits n lam
-  | .sqf g => g.length ≤ L ∧ ∀ a ∈ g, Nat.log 2 a.natAbs ≤ coeffBits n lam
   | .prime N => Nat.log 2 N ≤ primeArgBits n lam
   | .berl p g => p ≤ pBound n lam ∧ g.length ≤ L ∧ ∀ a ∈ g, Nat.log 2 a.natAbs ≤ coeffBits n lam
   | .hensel p F H G k => p ≤ pBound n lam ∧ k ≤ kBound n lam ∧ Nat.log 2 (p ^ k) ≤ pkBits n lam ∧

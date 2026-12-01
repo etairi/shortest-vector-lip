@@ -19,7 +19,7 @@ All bounds of `Calls.lean` hold as stated; none of its constants had to be chang
 * `calls35_bound`: `∀ c ∈ calls35 f, CallBound n λ L c`.
 * The numbers of calls (kinds: the Boolean tests `LLLCall.isResultant`, …, `LLLCall.isDivExact`;
   all counts are collected in `sz_calls35_count`): `calls35_countP_resultant` (`≤ 2`),
-  `calls35_countP_sqf`, `calls35_countP_prime`, `calls35_countP_berl` (`≤ 1` each),
+  `calls35_countP_prime`, `calls35_countP_berl` (`≤ 1` each),
   `calls35_countP_hensel` (`≤ n`), `calls35_countP_lll` (`≤ n (⌊log₂ n⌋ + 1)`),
   `calls35_countP_bareiss` (`≤ n`), `calls35_countP_divExact` (`≤ n + 2n²`), and in total
   `calls35_length_le`: `(calls35 f).length ≤ 5 (n + 1)²`.
@@ -42,8 +42,9 @@ All bounds of `Calls.lean` hold as stated; none of its constants had to be chang
   (`polyNormSq_le_of_dvd`). The divisors occurring are `f₀` and `g` of the first step
   (`sqfDecomp_spec`), every `f₂` of the third step (`Inv35`), the outputs `±h₀` of (3.3)
   (`alg33_spec`), the factors found (`factorSqf_spec`) and the cofactors of the trial divisions.
-* **Lengths**: `f₂` and the trial cofactors only shrink (`length_divExactZ_le`); `f₀` has
-  `sqfDeg f + 1 ≤ n + 1` entries; the outputs of (3.1) are trimmed, hence not longer than `f₂`
+* **Lengths**: `f₂` and the trial cofactors only shrink (`length_divExactZ_le`); `f₀` and `g` of
+  the first step are trimmed divisors of `f`, so they have at most `n + 1` entries
+  (`sz_length_trim_le`); the outputs of (3.1) are trimmed, hence not longer than `f₂`
   (`sz_alg33_length_le`); the modular factors have at most `n + 1` entries
   (`berlekamp_factor_length_le`, kept by the deletions). `SzInv` carries this along the third
   step.
@@ -74,6 +75,11 @@ All bounds of `Calls.lean` hold as stated; none of its constants had to be chang
   `S = stageEntryBound R C B ≤ (2n + 1)! (B + 1)^{2n+1} < 2^{bareissBits n λ}`
   (`sz_bareiss_bounds`, `sz_stageEntryBound_lt`); `⌊log₂ S⌋ + 1 ≤ bareissBits n λ` bounds the
   digit count with which the word-RAM elimination `BareissElimColsW.exec` is costed.
+* **The elimination of the first step** (when `R(f, f′) = 0`; then `n ≥ 2`,
+  `two_le_deg_of_discrResAbs_eq_zero`): `gcdTable [f, f′]` has `2n ≤ n²` rows and `2n` columns,
+  and its entries, coefficients of `f` and of `f′`, are at most `n ‖f‖₁ < 2^{n + λ + 1}`, below
+  `bareissEntryBound n λ` (`sz_sqf_gcdTable_bound`); the exact division `f / g` has the inputs `f`
+  and the divisor `g` (`sz_coeffBits`).
 * **The Hensel lifts**: the inputs are `f₂`, the lift `h` of a modular factor (entries in
   `[0, p)`, at most `n + 1` of them) and `henselCofactor` (entries in `[0, p)`, not longer than
   `f₂`).
@@ -81,7 +87,9 @@ All bounds of `Calls.lean` hold as stated; none of its constants had to be chang
   exact division, `|mSeq| = ⌊log₂ ⌊(n₂ − 1)/l⌋⌋ + 1 ≤ ⌊log₂ n⌋ + 1` reductions, and one
   elimination `bareissElim`, only for the first value of `m` that succeeds (the stopping rule of
   `calls31Seq`); the trial divisions make at most `2 deg(cofactor) ≤ 2n` exact divisions
-  per factor of `f₀`, of which there are at most `deg f₀ ≤ n`.
+  per factor of `f₀`, of which there are at most `deg f₀ ≤ n`. When `R(f, f′) = 0` the first step
+  adds one elimination and one exact division, and `deg f₀ ≤ n − 1` (`deg_sqfDecomp_fst_lt`: `g`
+  has positive degree), so the totals are unchanged.
 
 ## References
 
@@ -100,11 +108,6 @@ namespace LLLCall
 /-- The call is `discrResAbs`. -/
 def isResultant : LLLCall → Bool
   | .resultant _ => true
-  | _ => false
-
-/-- The call is `sqfDecomp`. -/
-def isSqf : LLLCall → Bool
-  | .sqf _ => true
   | _ => false
 
 /-- The call is `smallPrime`. -/
@@ -127,7 +130,7 @@ def isLll : LLLCall → Bool
   | .lll _ _ => true
   | _ => false
 
-/-- The call is the elimination `bareissElim` (the gcd of (3.1)). -/
+/-- The call is the elimination `bareissElim` (the gcds of (3.1) and of the first step). -/
 def isBareiss : LLLCall → Bool
   | .bareiss _ => true
   | _ => false
@@ -141,14 +144,14 @@ end LLLCall
 
 /-- Every call has exactly one kind: the length of a list of calls is the sum of the counts. -/
 theorem sz_length_eq_sum_countP (l : List LLLCall) :
-    l.length = l.countP LLLCall.isResultant + l.countP LLLCall.isSqf + l.countP LLLCall.isPrime +
+    l.length = l.countP LLLCall.isResultant + l.countP LLLCall.isPrime +
       l.countP LLLCall.isBerl + l.countP LLLCall.isHensel + l.countP LLLCall.isLll +
       l.countP LLLCall.isBareiss + l.countP LLLCall.isDivExact := by
   induction l with
   | nil => simp
   | cons c l ih =>
     simp only [List.length_cons, List.countP_cons]
-    cases c <;> simp [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl,
+    cases c <;> simp [LLLCall.isResultant, LLLCall.isPrime, LLLCall.isBerl,
       LLLCall.isHensel, LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] <;> omega
 
 /-! ### Arithmetic of bit lengths -/
@@ -862,6 +865,72 @@ theorem sz_stageEntryBound_lt {n lam R C B : ℕ} (hC : C ≤ 2 * n)
         Nat.pow_lt_pow_right (by norm_num) (by omega)
 
 open Cslib.LinearAlgebra in
+/-- **The elimination of a gcd matrix**: if `gcdDeg bs ≤ n`, the matrix `gcdTable bs` has at most
+`n²` rows, and every entry of the lists `bs` has absolute value at most `bareissEntryBound n λ`,
+then the elimination of `gcdTable bs` satisfies the bounds `CallBound`: the matrix is rectangular,
+has at most `n²` rows and `2n` columns and entries of absolute value at most
+`bareissEntryBound n λ`, and all integers of its elimination are at most
+`stageEntryBound R C (bareissEntryBound n λ)`, which is below `2^{bareissBits n λ}`. -/
+theorem sz_gcdTable_bound_of {n lam L : ℕ} {bs : List (List ℤ)} (hdeg : gcdDeg bs ≤ n)
+    (hNR : bs.length * gcdDeg bs ≤ n ^ 2)
+    (hent : ∀ b ∈ bs, ∀ x ∈ b, x.natAbs ≤ bareissEntryBound n lam) :
+    CallBound n lam L (LLLCall.bareiss (gcdTable bs)) := by
+  have hm1 := one_le_gcdDeg bs
+  have hentry : ∀ (i : Fin (gcdTable bs).numRows) (j : Fin (gcdTable bs).numCols),
+      ((gcdTable bs).toMatrix i j).natAbs ≤ bareissEntryBound n lam := by
+    intro i j
+    have hi : (i : ℕ) < bs.length * gcdDeg bs := i.isLt
+    have hj : (j : ℕ) < 2 * gcdDeg bs := j.isLt
+    have hq : (i : ℕ) / gcdDeg bs < bs.length := (Nat.div_lt_iff_lt_mul (by omega)).2 hi
+    show ((gcdTable bs).entry i j).natAbs ≤ bareissEntryBound n lam
+    rw [gcdTable_entry hi hj, gcdEntry]
+    split_ifs
+    · have hbmem : bs.getD ((i : ℕ) / gcdDeg bs) [] ∈ bs := by
+        rw [List.getD_eq_getElem _ _ hq]
+        exact List.getElem_mem _
+      rcases lt_or_ge (2 * gcdDeg bs - 1 - (j : ℕ) - (i : ℕ) % gcdDeg bs)
+          (bs.getD ((i : ℕ) / gcdDeg bs) []).length with hlt | hge
+      · rw [List.getD_eq_getElem _ _ hlt]
+        exact hent _ hbmem _ (List.getElem_mem _)
+      · rw [List.getD_eq_default _ _ hge]
+        simp
+    · simp
+  have hNC : (gcdTable bs).numCols ≤ 2 * n := by
+    show 2 * gcdDeg bs ≤ 2 * n
+    omega
+  have hB : ∀ (i : Fin (gcdTable bs).numRows) (j : Fin (gcdTable bs).numCols),
+      |(gcdTable bs).toMatrix i j| ≤ (bareissEntryBound n lam : ℤ) := fun i j => by
+    rw [← Int.natCast_natAbs]
+    exact_mod_cast hentry i j
+  have hpow : 1 ≤ 2 ^ (pkBits n lam + 1) := Nat.one_le_two_pow
+  have hlogB : Nat.log 2 (bareissEntryBound n lam) ≤ pkBits n lam := by
+    by_contra hcon
+    push Not at hcon
+    have hB0 : bareissEntryBound n lam ≠ 0 := by
+      intro h0
+      rw [h0, Nat.log_zero_right] at hcon
+      omega
+    have h1 := Nat.pow_log_le_self 2 hB0
+    have h2 : 2 ^ (pkBits n lam + 1) ≤ 2 ^ Nat.log 2 (bareissEntryBound n lam) :=
+      Nat.pow_le_pow_right (by norm_num) hcon
+    unfold bareissEntryBound at h1 h2
+    omega
+  have hlt := sz_stageEntryBound_lt (R := (gcdTable bs).numRows) hNC hlogB
+  have hK : Nat.log 2 (stageEntryBound (gcdTable bs).numRows (gcdTable bs).numCols
+      (bareissEntryBound n lam)) + 1 ≤ bareissBits n lam := by
+    by_contra hcon
+    push Not at hcon
+    have hS0 := one_le_stageEntryBound (gcdTable bs).numRows (gcdTable bs).numCols
+      (bareissEntryBound n lam)
+    have h1 := Nat.pow_log_le_self 2 (show stageEntryBound (gcdTable bs).numRows
+      (gcdTable bs).numCols (bareissEntryBound n lam) ≠ 0 by omega)
+    have h2 : 2 ^ bareissBits n lam ≤ 2 ^ Nat.log 2 (stageEntryBound (gcdTable bs).numRows
+        (gcdTable bs).numCols (bareissEntryBound n lam)) :=
+      Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+  exact ⟨gcdTable_wellFormed bs, hNR, hNC, hB, hK, hlt,
+    sz_bareiss_bounds (gcdTable_wellFormed bs) hB⟩
+
 /-- **The elimination of the gcd matrix in algorithm (3.1)**: for at most `m + 1` rows of length
 `m + 1` (`m + 1 ≤ n`) with entries below `p^k`, the integer matrix `gcdTable` is rectangular, has at
 most `n²` rows and `2n` columns and entries of absolute value at most `bareissEntryBound n λ`, and
@@ -890,73 +959,81 @@ theorem sz_gcdTable_bound {n lam L m p k : ℕ} {bs : List (List ℤ)} (hmn : m 
     have h1 := key bs fun b hb => (hrows b hb).1
     unfold gcdDeg
     omega
-  have hentry : ∀ (i : Fin (gcdTable bs).numRows) (j : Fin (gcdTable bs).numCols),
-      ((gcdTable bs).toMatrix i j).natAbs < p ^ k := by
-    intro i j
-    have hi : (i : ℕ) < bs.length * gcdDeg bs := i.isLt
-    have hj : (j : ℕ) < 2 * gcdDeg bs := j.isLt
-    have hq : (i : ℕ) / gcdDeg bs < bs.length := (Nat.div_lt_iff_lt_mul (by omega)).2 hi
-    show ((gcdTable bs).entry i j).natAbs < p ^ k
-    rw [gcdTable_entry hi hj, gcdEntry]
-    split_ifs
-    · have hbmem : bs.getD ((i : ℕ) / gcdDeg bs) [] ∈ bs := by
-        rw [List.getD_eq_getElem _ _ hq]
-        exact List.getElem_mem _
-      rcases lt_or_ge (2 * gcdDeg bs - 1 - (j : ℕ) - (i : ℕ) % gcdDeg bs)
-          (bs.getD ((i : ℕ) / gcdDeg bs) []).length with hlt | hge
-      · rw [List.getD_eq_getElem _ _ hlt]
-        exact (hrows _ hbmem).2 _ (List.getElem_mem _)
-      · rw [List.getD_eq_default _ _ hge]
-        simpa using (show 0 < p ^ k by omega)
-    · simpa using (show 0 < p ^ k by omega)
-  have hNR : (gcdTable bs).numRows ≤ n ^ 2 := by
-    show bs.length * gcdDeg bs ≤ n ^ 2
-    rw [sq]
-    exact Nat.mul_le_mul (by omega) hdeg
-  have hNC : (gcdTable bs).numCols ≤ 2 * n := by
-    show 2 * gcdDeg bs ≤ 2 * n
-    omega
-  have hpow : 1 ≤ 2 ^ (pkBits n lam + 1) := Nat.one_le_two_pow
   have hpkB : p ^ k ≤ bareissEntryBound n lam + 1 := by
     have h1 := sz_lt_pow_log (p ^ k)
     have h2 : 2 ^ (Nat.log 2 (p ^ k) + 1) ≤ 2 ^ (pkBits n lam + 1) :=
       Nat.pow_le_pow_right (by norm_num) (by omega)
     unfold bareissEntryBound
     omega
-  have hB : ∀ (i : Fin (gcdTable bs).numRows) (j : Fin (gcdTable bs).numCols),
-      |(gcdTable bs).toMatrix i j| ≤ (bareissEntryBound n lam : ℤ) := fun i j => by
-    have h1 : ((gcdTable bs).toMatrix i j).natAbs ≤ bareissEntryBound n lam := by
-      have := hentry i j
-      omega
-    rw [← Int.natCast_natAbs]
-    exact_mod_cast h1
-  have hlogB : Nat.log 2 (bareissEntryBound n lam) ≤ pkBits n lam := by
-    by_contra hcon
-    push Not at hcon
-    have hB0 : bareissEntryBound n lam ≠ 0 := by
-      intro h0
-      rw [h0, Nat.log_zero_right] at hcon
-      omega
-    have h1 := Nat.pow_log_le_self 2 hB0
-    have h2 : 2 ^ (pkBits n lam + 1) ≤ 2 ^ Nat.log 2 (bareissEntryBound n lam) :=
-      Nat.pow_le_pow_right (by norm_num) hcon
-    unfold bareissEntryBound at h1 h2
+  refine sz_gcdTable_bound_of hdeg ?_ fun b hb x hx => ?_
+  · rw [sq]
+    exact Nat.mul_le_mul (by omega) hdeg
+  · have := (hrows b hb).2 x hx
     omega
-  have hlt := sz_stageEntryBound_lt (R := (gcdTable bs).numRows) hNC hlogB
-  have hK : Nat.log 2 (stageEntryBound (gcdTable bs).numRows (gcdTable bs).numCols
-      (bareissEntryBound n lam)) + 1 ≤ bareissBits n lam := by
-    by_contra hcon
-    push Not at hcon
-    have hS0 := one_le_stageEntryBound (gcdTable bs).numRows (gcdTable bs).numCols
-      (bareissEntryBound n lam)
-    have h1 := Nat.pow_log_le_self 2 (show stageEntryBound (gcdTable bs).numRows
-      (gcdTable bs).numCols (bareissEntryBound n lam) ≠ 0 by omega)
-    have h2 : 2 ^ bareissBits n lam ≤ 2 ^ Nat.log 2 (stageEntryBound (gcdTable bs).numRows
-        (gcdTable bs).numCols (bareissEntryBound n lam)) :=
-      Nat.pow_le_pow_right (by norm_num) (by omega)
+
+/-- **The elimination of the gcd matrix of the first step of (3.5)**: if `R(f, f′) = 0` (so
+`n ≥ 2`, `two_le_deg_of_discrResAbs_eq_zero`), the integer matrix `gcdTable [f, f′]` has
+`2n ≤ n²` rows and `2n` columns, and its entries, coefficients of `f` and of `f′`, are at most
+`n ‖f‖₁ < 2^{n + λ + 1} ≤ bareissEntryBound n λ`. -/
+theorem sz_sqf_gcdTable_bound {f : List ℤ} (hn : 0 < deg f) (hR : discrResAbs f = 0) :
+    CallBound (deg f) (Nat.log 2 (normOne f)) f.length
+      (LLLCall.bareiss (gcdTable [f, derivL f])) := by
+  have hn2 := two_le_deg_of_discrResAbs_eq_zero hn hR
+  set n := deg f with hnd
+  set lam := Nat.log 2 (normOne f) with hlam
+  have hd' : deg (derivL f) ≤ n := by
+    rw [hnd, deg_eq, deg_eq, toPoly_derivL]
+    exact (natDegree_derivative_le _).trans (Nat.sub_le _ _)
+  have hdeg : gcdDeg [f, derivL f] = n := by
+    unfold gcdDeg
+    simp only [List.foldr_cons, List.foldr_nil]
+    rw [Nat.max_eq_left (Nat.zero_le _), Nat.max_eq_left hd', Nat.max_eq_right (by omega)]
+  -- every coefficient of `f` and of `f′` is at most `n ‖f‖₁`
+  have hcoeff : ∀ i, ((toPoly f).coeff i).natAbs ≤ normOne f := by
+    intro i
+    have h1 := sz_sum_coeff_le_normOne f (i + 1)
+    rw [Finset.sum_range_succ] at h1
     omega
-  exact ⟨gcdTable_wellFormed bs, hNR, hNC, hB, hK, hlt,
-    sz_bareiss_bounds (gcdTable_wellFormed bs) hB⟩
+  have hpk : n + lam + 1 ≤ pkBits n lam := by
+    unfold pkBits
+    have : lam ≤ 4 * n * lam := by
+      have := Nat.mul_le_mul_right lam (show 1 ≤ 4 * n by omega)
+      omega
+    omega
+  have hbound : n * normOne f ≤ bareissEntryBound n lam := by
+    have h1 : n * normOne f ≤ 2 ^ n * 2 ^ (lam + 1) :=
+      Nat.mul_le_mul Nat.lt_two_pow_self.le (sz_lt_pow_log _).le
+    have h2 : 2 ^ n * 2 ^ (lam + 1) ≤ 2 ^ pkBits n lam := by
+      rw [← pow_add]
+      exact Nat.pow_le_pow_right (by norm_num) (by omega)
+    have h3 : 2 ^ pkBits n lam + 1 ≤ 2 ^ (pkBits n lam + 1) := by
+      rw [pow_succ]
+      have := Nat.one_le_two_pow (n := pkBits n lam)
+      omega
+    unfold bareissEntryBound
+    omega
+  refine sz_gcdTable_bound_of (le_of_eq hdeg) ?_ fun b hb x hx => ?_
+  · rw [hdeg, sq]
+    simp only [List.length_cons, List.length_nil]
+    exact Nat.mul_le_mul_right n (by omega)
+  · refine le_trans ?_ hbound
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hb
+    obtain ⟨i, rfl⟩ := sz_exists_coeff_eq hx
+    rcases hb with rfl | rfl
+    · exact (hcoeff i).trans (Nat.le_mul_of_pos_left _ (by omega))
+    · rw [toPoly_derivL, coeff_derivative, Int.natAbs_mul]
+      by_cases h0 : (toPoly f).coeff (i + 1) = 0
+      · rw [h0]
+        simp
+      · have hi : i + 1 ≤ n := by
+          rw [hnd, deg_eq]
+          exact le_natDegree_of_ne_zero h0
+        have e : (((i : ℤ) + 1) : ℤ).natAbs = i + 1 := by omega
+        rw [show ((i : ℤ) + 1 : ℤ) = ((i : ℕ) : ℤ) + 1 from rfl] at *
+        calc ((toPoly f).coeff (i + 1)).natAbs * (((i : ℕ) : ℤ) + 1).natAbs
+            ≤ normOne f * (i + 1) := Nat.mul_le_mul (hcoeff _) (by omega)
+          _ ≤ normOne f * n := Nat.mul_le_mul_left _ hi
+          _ = n * normOne f := Nat.mul_comm _ _
 
 /-- **The calls of algorithm (3.1)** for the lift `H` of (3.3): the reduction, and the elimination
 of the gcd matrix on success. -/
@@ -1220,19 +1297,14 @@ theorem sz_factorSqf_mem {f' : List ℤ} (hf' : (toPoly f').IsPrimitive) (hn' : 
   rw [dite_eq_left hpt] at hq
   exact hinv.len₁ q hq
 
-/-- `f₀ = sqfPart f` has `sqfDeg f + 1` entries. -/
-theorem sz_length_sqfPart (f : List ℤ) : (sqfPart f).length = sqfDeg f + 1 := by
-  simp [sqfPart, length_primPartZ, Cslib.LinearAlgebra.clearRow, sqfTList]
-
-/-- `sqfDeg f ≤ deg f`. -/
-theorem sz_sqfDeg_le (f : List ℤ) : sqfDeg f ≤ deg f := by
-  unfold sqfDeg
-  cases h : (List.range' 1 (deg f)).find? (fun k => !(sqfKer f k).isEmpty) with
-  | none => simp
-  | some k =>
-    have hk := List.mem_of_find?_eq_some h
-    rw [List.mem_range'_1] at hk
-    rw [Option.getD_some]
+/-- **A trimmed divisor of `f` has at most `n + 1` entries**, `n = deg f`. -/
+theorem sz_length_trim_le {f l : List ℤ} (hf0 : toPoly f ≠ 0) (hl : toPoly l ∣ toPoly f) :
+    (trim l).length ≤ deg f + 1 := by
+  rw [length_trim]
+  split_ifs
+  · omega
+  · rw [deg_eq]
+    have := natDegree_le_of_dvd hl hf0
     omega
 
 /-! ### Every call is bounded -/
@@ -1252,17 +1324,25 @@ theorem calls35_bound {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < deg
   · rw [ite_eq_left hR] at hc
     obtain ⟨hdec, hf₀prim, hdeg₀, -, hR₀, hgf, -, -⟩ := sqfDecomp_spec hf hn
     have hf₀f : toPoly (sqfDecomp f).1 ∣ toPoly f := Dvd.intro _ hdec.symm
-    have hsd : sqfDecomp f = (sqfPart f, divExactZ f (sqfPart f)) := by
+    have hsd₁ : (sqfDecomp f).1 = trim (divExactZ f (gcdPrim [f, derivL f])) := by
+      rw [sqfDecomp, ite_eq_left hR]
+    have hsd₂ : (sqfDecomp f).2 = gcdPrim [f, derivL f] := by
       rw [sqfDecomp, ite_eq_left hR]
     have hlen₀ : (sqfDecomp f).1.length ≤ deg f + 1 := by
-      rw [hsd, sz_length_sqfPart]
-      have := sz_sqfDeg_le f
-      omega
+      rw [hsd₁]
+      refine sz_length_trim_le hf0 ?_
+      rw [← toPoly_trim, ← hsd₁]
+      exact hf₀f
     have hglen : (sqfDecomp f).2.length ≤ f.length := by
-      rw [hsd]
-      exact (length_divExactZ_le _ _).trans (Nat.sub_le _ _)
+      rw [hsd₂, gcdPrim]
+      refine (sz_length_trim_le hf0 ?_).trans hnL
+      rw [← toPoly_trim, ← gcdPrim, ← hsd₂]
+      exact hgf
     rcases List.mem_cons.1 hc with rfl | hc
-    · exact ⟨le_rfl, sz_coeffBits hf0 dvd_rfl⟩
+    · exact sz_sqf_gcdTable_bound hn hR
+    rcases List.mem_cons.1 hc with rfl | hc
+    · rw [← hsd₂]
+      exact ⟨le_rfl, hglen, sz_coeffBits hf0 dvd_rfl, sz_coeffBits hf0 hgf⟩
     rcases List.mem_append.1 hc with hc | hc
     · exact sz_callsSqf_bound hf hn hf₀prim hdeg₀ hR₀ hf₀f (hlen₀.trans hnL)
         (sz_normOne_le hf0 hf₀f hlen₀) c hc
@@ -1277,13 +1357,11 @@ theorem calls35_bound {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < deg
 
 /-! ### The number of calls -/
 
-/-- Upper bounds on the numbers of calls of each kind in a list of calls: resultants, `sqfDecomp`,
-`smallPrime`, Berlekamp, Hensel lifts, reductions, eliminations `bareissElim`, exact divisions. -/
-structure SzCount (l : List LLLCall) (nr ns np nb nh nl ng nd : ℕ) : Prop where
+/-- Upper bounds on the numbers of calls of each kind in a list of calls: resultants, `smallPrime`,
+Berlekamp, Hensel lifts, reductions, eliminations `bareissElim`, exact divisions. -/
+structure SzCount (l : List LLLCall) (nr np nb nh nl ng nd : ℕ) : Prop where
   /-- Resultants. -/
   res : l.countP LLLCall.isResultant ≤ nr
-  /-- Calls of `sqfDecomp`. -/
-  sqf : l.countP LLLCall.isSqf ≤ ns
   /-- Calls of `smallPrime`. -/
   prime : l.countP LLLCall.isPrime ≤ np
   /-- Calls of Berlekamp's algorithm. -/
@@ -1292,34 +1370,33 @@ structure SzCount (l : List LLLCall) (nr ns np nb nh nl ng nd : ℕ) : Prop wher
   hensel : l.countP LLLCall.isHensel ≤ nh
   /-- Reductions. -/
   lll : l.countP LLLCall.isLll ≤ nl
-  /-- Eliminations `bareissElim` (the gcd of (3.1)). -/
+  /-- Eliminations `bareissElim` (the gcds of (3.1) and of the first step). -/
   bareiss : l.countP LLLCall.isBareiss ≤ ng
   /-- Exact divisions. -/
   div : l.countP LLLCall.isDivExact ≤ nd
 
 namespace SzCount
 
-variable {l l' : List LLLCall} {nr ns np nb nh nl ng nd nr' ns' np' nb' nh' nl' ng' nd' : ℕ}
+variable {l l' : List LLLCall} {nr np nb nh nl ng nd nr' np' nb' nh' nl' ng' nd' : ℕ}
 
 /-- The empty list. -/
-theorem nil : SzCount [] nr ns np nb nh nl ng nd :=
-  ⟨by simp, by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
+theorem nil : SzCount [] nr np nb nh nl ng nd :=
+  ⟨by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
 
 /-- Weakening the bounds. -/
-theorem mono (h : SzCount l nr ns np nb nh nl ng nd) (h1 : nr ≤ nr') (h2 : ns ≤ ns')
+theorem mono (h : SzCount l nr np nb nh nl ng nd) (h1 : nr ≤ nr')
     (h3 : np ≤ np') (h4 : nb ≤ nb') (h5 : nh ≤ nh') (h6 : nl ≤ nl') (h7 : ng ≤ ng')
-    (h8 : nd ≤ nd') : SzCount l nr' ns' np' nb' nh' nl' ng' nd' :=
-  ⟨h.res.trans h1, h.sqf.trans h2, h.prime.trans h3, h.berl.trans h4, h.hensel.trans h5,
+    (h8 : nd ≤ nd') : SzCount l nr' np' nb' nh' nl' ng' nd' :=
+  ⟨h.res.trans h1, h.prime.trans h3, h.berl.trans h4, h.hensel.trans h5,
     h.lll.trans h6, h.bareiss.trans h7, h.div.trans h8⟩
 
 /-- The counts add up over `++`. -/
-theorem append (h : SzCount l nr ns np nb nh nl ng nd)
-    (h' : SzCount l' nr' ns' np' nb' nh' nl' ng' nd') :
-    SzCount (l ++ l') (nr + nr') (ns + ns') (np + np') (nb + nb') (nh + nh') (nl + nl')
+theorem append (h : SzCount l nr np nb nh nl ng nd)
+    (h' : SzCount l' nr' np' nb' nh' nl' ng' nd') :
+    SzCount (l ++ l') (nr + nr') (np + np') (nb + nb') (nh + nh') (nl + nl')
       (ng + ng') (nd + nd') := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [List.countP_append]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [List.countP_append]
   · exact Nat.add_le_add h.res h'.res
-  · exact Nat.add_le_add h.sqf h'.sqf
   · exact Nat.add_le_add h.prime h'.prime
   · exact Nat.add_le_add h.berl h'.berl
   · exact Nat.add_le_add h.hensel h'.hensel
@@ -1328,14 +1405,13 @@ theorem append (h : SzCount l nr ns np nb nh nl ng nd)
   · exact Nat.add_le_add h.div h'.div
 
 /-- The counts of `c :: l`. -/
-theorem cons (c : LLLCall) (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (c :: l) (nr + if c.isResultant then 1 else 0) (ns + if c.isSqf then 1 else 0)
+theorem cons (c : LLLCall) (h : SzCount l nr np nb nh nl ng nd) :
+    SzCount (c :: l) (nr + if c.isResultant then 1 else 0)
       (np + if c.isPrime then 1 else 0) (nb + if c.isBerl then 1 else 0)
       (nh + if c.isHensel then 1 else 0) (nl + if c.isLll then 1 else 0)
       (ng + if c.isBareiss then 1 else 0) (nd + if c.isDivExact then 1 else 0) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [List.countP_cons]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [List.countP_cons]
   · exact Nat.add_le_add_right h.res _
-  · exact Nat.add_le_add_right h.sqf _
   · exact Nat.add_le_add_right h.prime _
   · exact Nat.add_le_add_right h.berl _
   · exact Nat.add_le_add_right h.hensel _
@@ -1344,57 +1420,51 @@ theorem cons (c : LLLCall) (h : SzCount l nr ns np nb nh nl ng nd) :
   · exact Nat.add_le_add_right h.div _
 
 /-- Prepending a resultant. -/
-theorem cons_resultant (g : List ℤ) (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (LLLCall.resultant g :: l) (nr + 1) ns np nb nh nl ng nd := by
-  simpa [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
+theorem cons_resultant (g : List ℤ) (h : SzCount l nr np nb nh nl ng nd) :
+    SzCount (LLLCall.resultant g :: l) (nr + 1) np nb nh nl ng nd := by
+  simpa [LLLCall.isResultant, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
     LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] using h.cons (LLLCall.resultant g)
 
-/-- Prepending a call of `sqfDecomp`. -/
-theorem cons_sqf (g : List ℤ) (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (LLLCall.sqf g :: l) nr (ns + 1) np nb nh nl ng nd := by
-  simpa [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
-    LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] using h.cons (LLLCall.sqf g)
-
 /-- Prepending a call of `smallPrime`. -/
-theorem cons_prime (N : ℕ) (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (LLLCall.prime N :: l) nr ns (np + 1) nb nh nl ng nd := by
-  simpa [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
+theorem cons_prime (N : ℕ) (h : SzCount l nr np nb nh nl ng nd) :
+    SzCount (LLLCall.prime N :: l) nr (np + 1) nb nh nl ng nd := by
+  simpa [LLLCall.isResultant, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
     LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] using h.cons (LLLCall.prime N)
 
 /-- Prepending a call of Berlekamp's algorithm. -/
-theorem cons_berl (p : ℕ) (g : List ℤ) (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (LLLCall.berl p g :: l) nr ns np (nb + 1) nh nl ng nd := by
-  simpa [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
+theorem cons_berl (p : ℕ) (g : List ℤ) (h : SzCount l nr np nb nh nl ng nd) :
+    SzCount (LLLCall.berl p g :: l) nr np (nb + 1) nh nl ng nd := by
+  simpa [LLLCall.isResultant, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
     LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] using h.cons (LLLCall.berl p g)
 
 /-- Prepending a Hensel lift. -/
-theorem cons_hensel (p : ℕ) (F H G : List ℤ) (k : ℕ) (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (LLLCall.hensel p F H G k :: l) nr ns np nb (nh + 1) nl ng nd := by
-  simpa [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
+theorem cons_hensel (p : ℕ) (F H G : List ℤ) (k : ℕ) (h : SzCount l nr np nb nh nl ng nd) :
+    SzCount (LLLCall.hensel p F H G k :: l) nr np nb (nh + 1) nl ng nd := by
+  simpa [LLLCall.isResultant, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
     LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] using h.cons (LLLCall.hensel p F H G k)
 
 /-- Prepending a reduction. -/
 theorem cons_lll (m : ℕ) (z : Fin (m + 1) → Fin (m + 1) → ℤ)
-    (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (LLLCall.lll m z :: l) nr ns np nb nh (nl + 1) ng nd := by
-  simpa [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
+    (h : SzCount l nr np nb nh nl ng nd) :
+    SzCount (LLLCall.lll m z :: l) nr np nb nh (nl + 1) ng nd := by
+  simpa [LLLCall.isResultant, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
     LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] using h.cons (LLLCall.lll m z)
 
 /-- Prepending an elimination `bareissElim`. -/
-theorem cons_bareiss (T : Cslib.LinearAlgebra.IntTable) (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (LLLCall.bareiss T :: l) nr ns np nb nh nl (ng + 1) nd := by
-  simpa [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
+theorem cons_bareiss (T : Cslib.LinearAlgebra.IntTable) (h : SzCount l nr np nb nh nl ng nd) :
+    SzCount (LLLCall.bareiss T :: l) nr np nb nh nl (ng + 1) nd := by
+  simpa [LLLCall.isResultant, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
     LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] using h.cons (LLLCall.bareiss T)
 
 /-- Prepending an exact division. -/
-theorem cons_divExact (F G : List ℤ) (h : SzCount l nr ns np nb nh nl ng nd) :
-    SzCount (LLLCall.divExact F G :: l) nr ns np nb nh nl ng (nd + 1) := by
-  simpa [LLLCall.isResultant, LLLCall.isSqf, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
+theorem cons_divExact (F G : List ℤ) (h : SzCount l nr np nb nh nl ng nd) :
+    SzCount (LLLCall.divExact F G :: l) nr np nb nh nl ng (nd + 1) := by
+  simpa [LLLCall.isResultant, LLLCall.isPrime, LLLCall.isBerl, LLLCall.isHensel,
     LLLCall.isLll, LLLCall.isBareiss, LLLCall.isDivExact] using h.cons (LLLCall.divExact F G)
 
 /-- The counts of a `flatMap` over `range d`. -/
-theorem flatMap_range {g : ℕ → List LLLCall} (h : ∀ i, SzCount (g i) nr ns np nb nh nl ng nd) :
-    ∀ d : ℕ, SzCount ((List.range d).flatMap g) (d * nr) (d * ns) (d * np) (d * nb) (d * nh)
+theorem flatMap_range {g : ℕ → List LLLCall} (h : ∀ i, SzCount (g i) nr np nb nh nl ng nd) :
+    ∀ d : ℕ, SzCount ((List.range d).flatMap g) (d * nr) (d * np) (d * nb) (d * nh)
       (d * nl) (d * ng) (d * nd)
   | 0 => nil
   | d + 1 => by
@@ -1403,14 +1473,13 @@ theorem flatMap_range {g : ℕ → List LLLCall} (h : ∀ i, SzCount (g i) nr ns
       (le_of_eq (Nat.succ_mul _ _).symm) (le_of_eq (Nat.succ_mul _ _).symm)
       (le_of_eq (Nat.succ_mul _ _).symm) (le_of_eq (Nat.succ_mul _ _).symm)
       (le_of_eq (Nat.succ_mul _ _).symm) (le_of_eq (Nat.succ_mul _ _).symm)
-      (le_of_eq (Nat.succ_mul _ _).symm)
 
 end SzCount
 
 /-- The calls of algorithm (3.1): one reduction, and one elimination `bareissElim`, only on
 success. -/
 theorem sz_calls31_count (p k : ℕ) (f H : List ℤ) (m : ℕ) :
-    SzCount (calls31 p k f H m) 0 0 0 0 0 1 (if (alg31 p k f H m).isSome then 1 else 0) 0 := by
+    SzCount (calls31 p k f H m) 0 0 0 0 1 (if (alg31 p k f H m).isSome then 1 else 0) 0 := by
   rw [sz_alg31_isSome, calls31]
   refine SzCount.cons_lll _ _ ?_
   generalize LLL.lllInt (latBasis ((p : ℤ) ^ k) H (deg H) m) = b
@@ -1419,12 +1488,12 @@ theorem sz_calls31_count (p k : ℕ) (f H : List ℤ) (m : ℕ) :
   · simp only [Bool.false_eq_true, ↓reduceIte]
     exact SzCount.nil
   · simp only [↓reduceIte]
-    exact (SzCount.nil : SzCount [] 0 0 0 0 0 0 0 0).cons_bareiss _
+    exact (SzCount.nil : SzCount [] 0 0 0 0 0 0 0).cons_bareiss _
 
 /-- The calls of (3.1) for a sequence of values of `m`, up to the first success: one reduction
 per value, and the elimination of the successful value only. -/
 theorem sz_calls31Seq_count (p k : ℕ) (f H : List ℤ) :
-    ∀ ms : List ℕ, SzCount (calls31Seq p k f H ms) 0 0 0 0 0 ms.length 1 0
+    ∀ ms : List ℕ, SzCount (calls31Seq p k f H ms) 0 0 0 0 ms.length 1 0
   | [] => SzCount.nil
   | m :: ms => by
     have h1 := sz_calls31_count p k f H m
@@ -1432,16 +1501,16 @@ theorem sz_calls31Seq_count (p k : ℕ) (f H : List ℤ) :
     rw [calls31Seq, List.length_cons]
     by_cases hs : (alg31 p k f H m).isSome = true
     · rw [ite_eq_left hs] at h1 ⊢
-      exact (h1.append (SzCount.nil : SzCount [] 0 0 0 0 0 0 0 0)).mono (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      exact (h1.append (SzCount.nil : SzCount [] 0 0 0 0 0 0 0)).mono (by omega) (by omega)
+        (by omega) (by omega) (by omega) (by omega) (by omega)
     · rw [ite_eq_right hs] at h1 ⊢
       exact (h1.append h2).mono (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega)
+        (by omega)
 
 /-- The calls of algorithm (3.3): at most one Hensel lift, `⌊log₂ n⌋ + 1` reductions and one
 elimination. -/
 theorem sz_calls33_count {p : ℕ} [Fact p.Prime] (f₂ h : List ℤ) {n : ℕ} (_hn : 1 ≤ n)
-    (hdeg : deg f₂ ≤ n) : SzCount (calls33 p f₂ h) 0 0 0 0 1 (Nat.log 2 n + 1) 1 0 := by
+    (hdeg : deg f₂ ≤ n) : SzCount (calls33 p f₂ h) 0 0 0 1 (Nat.log 2 n + 1) 1 0 := by
   by_cases hl : deg h = deg f₂
   · rw [calls33, ite_eq_left hl]
     exact SzCount.nil
@@ -1452,20 +1521,19 @@ theorem sz_calls33_count {p : ℕ} [Fact p.Prime] (f₂ h : List ℤ) {n : ℕ} 
     have h2 := Nat.log_mono_right (b := 2) h1
     omega
   refine SzCount.cons_hensel _ _ _ _ _ ?_
-  exact (sz_calls31Seq_count p _ f₂ _ _).mono le_rfl le_rfl le_rfl le_rfl le_rfl hlen le_rfl
-    le_rfl
+  exact (sz_calls31Seq_count p _ f₂ _ _).mono le_rfl le_rfl le_rfl le_rfl hlen le_rfl le_rfl
 
 /-- The calls of one pass of the third step. -/
 theorem sz_step_count {p : ℕ} [Fact p.Prime] (s : List (List ℤ) × List ℤ × List (List (ZMod p)))
     {n : ℕ} (hn : 1 ≤ n) (hdeg : deg s.2.1 ≤ n) :
-    SzCount (calls35Step p s) 0 0 0 0 1 (Nat.log 2 n + 1) 1 1 := by
+    SzCount (calls35Step p s) 0 0 0 1 (Nat.log 2 n + 1) 1 1 := by
   rcases sz_step_cases p s with ⟨-, h2⟩ | ⟨hb, rest, -, -, -, h2⟩
   · rw [h2]
     exact SzCount.nil
   · rw [h2]
     exact ((sz_calls33_count _ _ hn hdeg).append
-      ((SzCount.nil : SzCount [] 0 0 0 0 0 0 0 0).cons_divExact _ _)).mono (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      ((SzCount.nil : SzCount [] 0 0 0 0 0 0 0).cons_divExact _ _)).mono (by omega) (by omega)
+        (by omega) (by omega) (by omega) (by omega) (by omega)
 
 /-- The counts of Berlekamp's algorithm and of the passes of the third step. -/
 theorem sz_callsSqf_count_core {f' : List ℤ} {p : ℕ} [Fact p.Prime]
@@ -1474,7 +1542,7 @@ theorem sz_callsSqf_count_core {f' : List ℤ} {p : ℕ} [Fact p.Prime]
     (hsqp : Squarefree (polyMod p (toPoly f'))) {n : ℕ} (hn'n : deg f' ≤ n) :
     SzCount (LLLCall.berl p f' :: (List.range (deg f')).flatMap (fun i => calls35Step p
       ((step35 p)^[i] ([], f', berlekamp p (toZMod p f')))))
-      0 0 0 1 (deg f') (deg f' * (Nat.log 2 n + 1)) (deg f') (deg f') := by
+      0 0 1 (deg f') (deg f' * (Nat.log 2 n + 1)) (deg f') (deg f') := by
   have hlc : (Int.castRingHom (ZMod p)) (toPoly f').leadingCoeff ≠ 0 :=
     leadingCoeff_map_ne_zero_of_natDegree (by rw [← deg_eq]; exact hn') (by rw [hdegp, deg_eq])
   have hinv := sz_inv_iterate hf' hlc hsqp (sz_inv_init hn' hdegp hsqp)
@@ -1485,12 +1553,12 @@ theorem sz_callsSqf_count_core {f' : List ℤ} {p : ℕ} [Fact p.Prime]
     exact (natDegree_le_of_dvd h1 hf'.ne_zero).trans (by rw [← deg_eq]; exact hn'n)
   refine SzCount.cons_berl _ _ ?_
   exact (SzCount.flatMap_range (fun i => sz_step_count _ (by omega) (hdeg i)) (deg f')).mono
-    (by omega) (by omega) (by omega) (by omega) (by omega) le_rfl (by omega) (by omega)
+    (by omega) (by omega) (by omega) (by omega) le_rfl (by omega) (by omega)
 
 /-- The calls of steps 2–3 of (3.5) on `f'` of degree `≤ n`. -/
 theorem sz_callsSqf_count {f' : List ℤ} (hf' : (toPoly f').IsPrimitive) (hn' : 0 < deg f')
     (hR : discrResAbs f' ≠ 0) {n : ℕ} (hn'n : deg f' ≤ n) :
-    SzCount (callsSqf f') 1 0 1 1 (deg f') (deg f' * (Nat.log 2 n + 1)) (deg f')
+    SzCount (callsSqf f') 1 1 1 (deg f') (deg f' * (Nat.log 2 n + 1)) (deg f')
       (deg f') := by
   obtain ⟨hpp, hdegp, hsqp, -⟩ := smallPrime_discrResAbs_spec hn' hR
   have hpt : primeTest (smallPrime (discrResAbs f')) = true := (primeTest_iff _).2 hpp
@@ -1502,21 +1570,21 @@ theorem sz_callsSqf_count {f' : List ℤ} (hf' : (toPoly f').IsPrimitive) (hn' :
 
 /-- The trial divisions by one factor with fuel `F`: at most `2F` exact divisions. -/
 theorem sz_callsTrialOne_count (q : List ℤ) : ∀ (fuel : ℕ) (g : List ℤ),
-    SzCount (callsTrialOne q fuel g) 0 0 0 0 0 0 0 (2 * fuel)
+    SzCount (callsTrialOne q fuel g) 0 0 0 0 0 0 (2 * fuel)
   | 0, _ => SzCount.nil
   | fuel + 1, g => by
     rw [callsTrialOne]
     by_cases hd : dvdZTest q g = true
     · rw [ite_eq_left hd]
       exact (((sz_callsTrialOne_count q fuel _).cons_divExact _ _).cons_divExact _ _).mono
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     · rw [ite_eq_right hd]
-      exact ((SzCount.nil : SzCount [] 0 0 0 0 0 0 0 0).cons_divExact _ _).mono
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      exact ((SzCount.nil : SzCount [] 0 0 0 0 0 0 0).cons_divExact _ _).mono
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 private theorem trialCalls_count {f : List ℤ} (hf0 : toPoly f ≠ 0) :
     ∀ (F : List (List ℤ)), (∀ q ∈ F, toPoly q ≠ 0) → ∀ g : List ℤ, toPoly g ∣ toPoly f →
-      SzCount (trialCalls F g) 0 0 0 0 0 0 0 (2 * (deg f * F.length))
+      SzCount (trialCalls F g) 0 0 0 0 0 0 (2 * (deg f * F.length))
   | [], _, _, _ => SzCount.nil
   | q :: F, hF, g, hg => by
     rw [trialCalls]
@@ -1528,7 +1596,7 @@ private theorem trialCalls_count {f : List ℤ} (hf0 : toPoly f ≠ 0) :
     have ih := trialCalls_count hf0 F (fun q' hq' => hF q' (List.mem_cons_of_mem _ hq')) _
       (h1.trans hg)
     refine ((sz_callsTrialOne_count q (deg g) g).append ih).mono (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by omega) (by omega) ?_
+      (by omega) (by omega) (by omega) ?_
     rw [List.length_cons, Nat.mul_succ]
     omega
 
@@ -1563,10 +1631,12 @@ theorem sz_factorSqf_length (f : List ℤ) : (factorSqf f).length ≤ deg f := b
   · simp
 
 /-- **The numbers of calls of each kind made by algorithm (3.5)**, for a primitive `f` of degree
-`n > 0`: `2` resultants, at most one `sqfDecomp`, one `smallPrime`, one Berlekamp, `n` Hensel lifts,
-`n (⌊log₂ n⌋ + 1)` reductions, `n` eliminations `bareissElim` and `n + 2n²` exact divisions. -/
+`n > 0`: `2` resultants, one `smallPrime`, one Berlekamp, `n` Hensel lifts, `n (⌊log₂ n⌋ + 1)`
+reductions, `n` eliminations `bareissElim` and `n + 2n²` exact divisions. When `R(f, f′) = 0`, the
+first step adds one elimination and one exact division, and `deg f₀ ≤ n − 1`
+(`deg_sqfDecomp_fst_lt`). -/
 theorem sz_calls35_count {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < deg f) :
-    SzCount (calls35 f) 2 1 1 1 (deg f) (deg f * (Nat.log 2 (deg f) + 1)) (deg f)
+    SzCount (calls35 f) 2 1 1 (deg f) (deg f * (Nat.log 2 (deg f) + 1)) (deg f)
       (deg f + 2 * deg f ^ 2) := by
   have hf0 : toPoly f ≠ 0 := hf.ne_zero
   rw [calls35]
@@ -1580,9 +1650,10 @@ theorem sz_calls35_count {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < 
     have hS := sz_callsSqf_count hf₀prim hdeg₀ hR₀ hn₀
     have hT := trialCalls_count hf0 (factorSqf (sqfDecomp f).1)
       (fun q hq => (sz_factorSqf_mem hf₀prim hdeg₀ hR₀ q hq).2.2) _ hgf
+    have hlt₀ := deg_sqfDecomp_fst_lt hf hn hR
     have hFl := (sz_factorSqf_length (sqfDecomp f).1).trans hn₀
-    refine (((hS.append hT).cons_sqf _).cons_resultant _).mono (by omega) (by omega) (by omega)
-      (by omega) (by omega) ?_ ?_ ?_
+    refine ((((hS.append hT).cons_divExact _ _).cons_bareiss _).cons_resultant _).mono (by omega)
+      (by omega) (by omega) (by omega) ?_ ?_ ?_
     · have := Nat.mul_le_mul_right (Nat.log 2 (deg f) + 1) hn₀
       omega
     · omega
@@ -1591,7 +1662,7 @@ theorem sz_calls35_count {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < 
       omega
   · rw [ite_eq_right hR]
     have hS := sz_callsSqf_count hf hn hR (le_refl (deg f))
-    refine (hS.cons_resultant _).mono (by omega) (by omega) (by omega) (by omega) (by omega)
+    refine (hS.cons_resultant _).mono (by omega) (by omega) (by omega) (by omega)
       le_rfl le_rfl (by omega)
 
 /-- **The number of reductions**: at most `n (⌊log₂ n⌋ + 1)`. -/
@@ -1604,7 +1675,8 @@ theorem calls35_countP_hensel {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn :
     (calls35 f).countP LLLCall.isHensel ≤ deg f :=
   (sz_calls35_count hf hn).hensel
 
-/-- **The number of eliminations `bareissElim`** (one per factor found by (3.1)): at most `n`. -/
+/-- **The number of eliminations `bareissElim`** (one per factor found by (3.1), and one in the
+first step if `R(f, f′) = 0`): at most `n`. -/
 theorem calls35_countP_bareiss {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < deg f) :
     (calls35 f).countP LLLCall.isBareiss ≤ deg f :=
   (sz_calls35_count hf hn).bareiss
@@ -1618,11 +1690,6 @@ theorem calls35_countP_divExact {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn
 theorem calls35_countP_resultant {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < deg f) :
     (calls35 f).countP LLLCall.isResultant ≤ 2 :=
   (sz_calls35_count hf hn).res
-
-/-- **`sqfDecomp` is called at most once.** -/
-theorem calls35_countP_sqf {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < deg f) :
-    (calls35 f).countP LLLCall.isSqf ≤ 1 :=
-  (sz_calls35_count hf hn).sqf
 
 /-- **`smallPrime` is called at most once.** -/
 theorem calls35_countP_prime {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < deg f) :
@@ -1639,7 +1706,6 @@ theorem calls35_length_le {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 <
     (calls35 f).length ≤ 5 * (deg f + 1) ^ 2 := by
   have h := sz_calls35_count hf hn
   have h1 := h.res
-  have h2 := h.sqf
   have h3 := h.prime
   have h4 := h.berl
   have h5 := h.hensel

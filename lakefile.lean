@@ -358,6 +358,7 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Factoring.Calls,
     `ShortestVectorLIP.Algorithm.FactorLLL82,
     `ShortestVectorLIP.Factoring.Sizes,
+    `ShortestVectorLIP.Factoring.Gcd,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

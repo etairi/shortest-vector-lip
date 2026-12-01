@@ -1,4 +1,4 @@
-import ShortestVectorLIP.Factoring.PolyList
+import ShortestVectorLIP.Factoring.Gcd
 import ShortestVectorLIP.Factoring.SmallPrime
 import CslibFrontier.Algorithms.LinearAlgebra.BareissElimination
 
@@ -14,7 +14,7 @@ if it is `0`, compute `g = gcd(f, f′)` in `ℤ[X]` and `f₀ = f/g`; otherwise
 
 LLL82 use the subresultant algorithm [Knuth, Sect. 4.6.1]. We compute the same values by linear
 algebra, with cslib-frontier's fraction-free Bareiss elimination
-(`Cslib.LinearAlgebra.bareissElim`, `rationalElim`), whose intermediate entries are bounded by the
+(`Cslib.LinearAlgebra.bareissElim`), whose intermediate entries are bounded by the
 Hadamard/factorial bound `stageEntryBound`:
 
 * **The resultant** ([vzGG, Sect. 6.3]): `R(f, g)` is the determinant of Mathlib's Sylvester matrix
@@ -23,13 +23,12 @@ Hadamard/factorial bound `stageEntryBound`:
   only needs `|R(f, f′)|` (the test `R = 0` and the primes dividing `R`), so the sign is not
   computed. `discrResAbs f` is `|R(f, f′)|` with the formal degrees `n` and `n − 1` of [LLL82],
   and equals `|lc(f) · disc(f)|` (`discrResAbs_eq_discr`, from Mathlib's `resultant_deriv`).
-* **The squarefree part and the gcd** (the linear combination map `(s, t) ↦ s f + t f′` of
-  [vzGG, Lemma 6.13, Thm. 6.14], with the degree bounds of the subresultant matrices of
-  [vzGG, Sect. 6.10, Cor. 6.49]): for `k = 1, 2, …` the kernel of the map on `deg s < k`,
-  `deg t ≤ k` (`sqfMatrix f k`, computed by `rationalElim`) is nonzero for the first time at
-  `k = deg(f / gcd(f, f′))`, and then every kernel vector has `t = c · f/gcd(f, f′)` with
-  `c ∈ ℚˣ` (`sqfDeg_spec`). Clearing denominators and taking the primitive part gives `f₀`
-  (`sqfPart`), and `g = f / f₀` by exact division (`sqfDecomp`).
+* **The gcd and the squarefree part**: `g = gcd(f, f′)` is computed by fraction-free elimination,
+  as the gcd of algorithm (3.1) (`gcdPrim [f, f′]`, `Gcd.lean`: Bareiss elimination of the integer
+  matrix with rows `X^i f` and `X^i f′`, the row of the last pivot, its primitive part), instead of
+  the subresultant algorithm, and `f₀ = f / g` by exact division (`divExactZ`), trimmed
+  (`sqfDecomp`). Over `ℚ`, `g` is associated to `gcd(f, f′)` (`gcdRow_spec`), so `f₀` is
+  associated to `f / gcd(f, f′)`, which is squarefree (`squarefree_div_gcd_derivative`).
 
 ## Main results
 
@@ -51,8 +50,9 @@ Hadamard/factorial bound `stageEntryBound`:
 * `sqfDecomp_spec` (the first step of (3.5)): for primitive `f` of degree `n > 0`,
   `sqfDecomp f = (f₀, g)` with `f = f₀ g`, `f₀` primitive of positive degree and squarefree over
   `ℚ` (so `R(f₀, f₀′) ≠ 0`), and `g` a gcd of `f` and `f′` in `ℤ[X]`; `sqfDecomp_coeff_le`
-  (Mignotte): the coefficients of `f₀` and `g` are at most `2^n ‖f‖₁`; `sqfKer_entry_bound`: the
-  entries of the kernel vectors; `sqfDecompOps_le`: `O((n + |f|)⁴)` operations.
+  (Mignotte): the coefficients of `f₀` and `g` are at most `2^n ‖f‖₁`;
+  `two_le_deg_of_discrResAbs_eq_zero`, `deg_sqfDecomp_fst_lt`: if `R(f, f′) = 0`, then `n ≥ 2` and
+  `deg f₀ < n`.
 
 ## References
 
@@ -564,441 +564,30 @@ theorem squarefree_div_gcd_derivative {K : Type*} [Field K] [DecidableEq K] {F :
   have hq1 : 0 < q.natDegree := natDegree_pos_iff_degree_pos.2 (degree_pos_of_irreducible hq)
   nlinarith
 
-/-- Solutions of `s F + t F′ = 0` (`F ≠ 0`, `(s, t) ≠ 0`): `t ≠ 0` and `F / gcd(F, F′)` divides
-`t`. -/
-theorem sqf_t_ne_zero_and_dvd {K : Type*} [Field K] [DecidableEq K] [CharZero K] {F : K[X]}
-    (hn : 0 < F.natDegree) {s t : K[X]} (h : s * F + t * derivative F = 0) (hst : s ≠ 0 ∨ t ≠ 0) :
-    t ≠ 0 ∧ F / gcd F (derivative F) ∣ t := by
-  have hF : F ≠ 0 := ne_zero_of_natDegree_gt hn
-  have hF' : derivative F ≠ 0 := by
-    intro h0
-    have := natDegree_derivative_eq_of_charZero hn
-    rw [h0, natDegree_zero] at this
-    have h1 : (derivative F).coeff (F.natDegree - 1) ≠ 0 := by
-      rw [coeff_derivative, Nat.sub_add_cancel hn]
-      exact mul_ne_zero (by rw [← leadingCoeff]; exact leadingCoeff_ne_zero.2 hF)
-        (Nat.cast_add_one_ne_zero _)
-    rw [h0, coeff_zero] at h1
-    exact h1 rfl
-  have ht : t ≠ 0 := by
-    intro ht0
-    rw [ht0, zero_mul, add_zero] at h
-    rcases mul_eq_zero.1 h with hs | hs
-    · rcases hst with hst | hst
-      · exact hst hs
-      · exact hst ht0
-    · exact hF hs
-  refine ⟨ht, ?_⟩
-  set G := gcd F (derivative F)
-  have hG0 : G ≠ 0 := fun h => hF ((gcd_eq_zero_iff _ _).1 h).1
-  have h1 : G * (F / G) = F := EuclideanDomain.mul_div_cancel' hG0 (gcd_dvd_left _ _)
-  have h2 : G * (derivative F / G) = derivative F :=
-    EuclideanDomain.mul_div_cancel' hG0 (gcd_dvd_right _ _)
-  have hcop : IsCoprime (F / G) (derivative F / G) := isCoprime_div_gcd_div_gcd hF'
-  have h3 : G * (s * (F / G) + t * (derivative F / G)) = 0 := by
-    rw [← h] at *
-    calc G * (s * (F / G) + t * (derivative F / G)) = s * (G * (F / G)) + t * (G * (derivative F / G)) := by
-          ring
-      _ = s * F + t * derivative F := by rw [h1, h2]
-  have h4 : s * (F / G) + t * (derivative F / G) = 0 := (mul_eq_zero.1 h3).resolve_left hG0
-  have h5 : F / G ∣ t * (derivative F / G) :=
-    ⟨-s, by linear_combination h4⟩
-  exact hcop.dvd_of_dvd_mul_right h5
-
-/-- The pair `(F′/G, −F/G)` solves `s F + t F′ = 0`, with `deg(F′/G) + 1 = deg(F/G)`. -/
-theorem sqf_solution {K : Type*} [Field K] [DecidableEq K] [CharZero K] {F : K[X]} (hn : 0 < F.natDegree) :
-    derivative F / gcd F (derivative F) * F + -(F / gcd F (derivative F)) * derivative F = 0 ∧
-      (derivative F / gcd F (derivative F)).natDegree + 1 =
-        (F / gcd F (derivative F)).natDegree := by
-  have hF : F ≠ 0 := ne_zero_of_natDegree_gt hn
-  set G := gcd F (derivative F)
-  have hG0 : G ≠ 0 := fun h => hF ((gcd_eq_zero_iff _ _).1 h).1
-  have h1 : G * (F / G) = F := EuclideanDomain.mul_div_cancel' hG0 (gcd_dvd_left _ _)
-  have h2 : G * (derivative F / G) = derivative F :=
-    EuclideanDomain.mul_div_cancel' hG0 (gcd_dvd_right _ _)
-  refine ⟨?_, ?_⟩
-  · calc derivative F / G * F + -(F / G) * derivative F
-        = derivative F / G * (G * (F / G)) - F / G * (G * (derivative F / G)) := by
-          rw [h1, h2]; ring
-      _ = 0 := by ring
-  · have hd := natDegree_derivative_eq_of_charZero hn
-    have hF0 : F / G ≠ 0 := fun h => hF (by rw [← h1, h, mul_zero])
-    have hF'0 : derivative F / G ≠ 0 := by
-      intro h
-      have : derivative F = 0 := by rw [← h2, h, mul_zero]
-      rw [this, natDegree_zero] at hd
-      have h1' : (derivative F).coeff (F.natDegree - 1) ≠ 0 := by
-        rw [coeff_derivative, Nat.sub_add_cancel hn]
-        exact mul_ne_zero (by rw [← leadingCoeff]; exact leadingCoeff_ne_zero.2 hF)
-          (Nat.cast_add_one_ne_zero _)
-      rw [this, coeff_zero] at h1'
-      exact h1' rfl
-    have e1 := congrArg natDegree h1
-    have e2 := congrArg natDegree h2
-    rw [natDegree_mul hG0 hF0] at e1
-    rw [natDegree_mul hG0 hF'0, hd] at e2
-    omega
-
-/-- Entry `(i, j)` of the matrix of the map `(s, t) ↦ s f + t f′` on `deg s < k`, `deg t ≤ k`:
-column `j < k` holds the coefficients of `X^j f`, column `k + j` those of `X^j f′`. -/
-def sqfEntry (f : List ℤ) (k i j : ℕ) : ℚ :=
-  if j < k then (if j ≤ i then ((f.getD (i - j) 0 : ℤ) : ℚ) else 0)
-  else (if j - k ≤ i then (((derivL f).getD (i - (j - k)) 0 : ℤ) : ℚ) else 0)
-
-/-- The `(deg f + k) × (k + (k + 1))` matrix of `(s, t) ↦ s f + t f′`, as a rational table. -/
-def sqfMatrix (f : List ℤ) (k : ℕ) : RatTable :=
-  ⟨deg f + k, k + (k + 1), (List.range (deg f + k)).map fun i =>
-    (List.range (k + (k + 1))).map fun j => sqfEntry f k i j⟩
-
-theorem sqfMatrix_apply (f : List ℤ) (k : ℕ) (i : Fin (deg f + k)) (j : Fin (k + (k + 1))) :
-    (sqfMatrix f k).toMatrix i j = sqfEntry f k i j := by
-  simp [RatTable.toMatrix_apply, RatTable.entry, sqfMatrix, List.getD_eq_getElem?_getD]
-
-/-- The polynomial `s` of a vector `x`: its first `k` entries. -/
-noncomputable def sqfS (k : ℕ) (x : Fin (k + (k + 1)) → ℚ) : ℚ[X] :=
-  ∑ j : Fin k, C (x (Fin.castAdd (k + 1) j)) * X ^ (j : ℕ)
-
-/-- The polynomial `t` of a vector `x`: its last `k + 1` entries. -/
-noncomputable def sqfT (k : ℕ) (x : Fin (k + (k + 1)) → ℚ) : ℚ[X] :=
-  ∑ j : Fin (k + 1), C (x (Fin.natAdd k j)) * X ^ (j : ℕ)
-
 /-- The rational polynomial of an integer list. -/
 noncomputable abbrev toPolyQ (f : List ℤ) : ℚ[X] := (toPoly f).map (Int.castRingHom ℚ)
-
-theorem coeff_sqfS_mul_add (k : ℕ) (x : Fin (k + (k + 1)) → ℚ) (P Q : ℚ[X]) (i : ℕ) :
-    (sqfS k x * P + sqfT k x * Q).coeff i =
-      ∑ j : Fin k, x (Fin.castAdd (k + 1) j) * (if (j : ℕ) ≤ i then P.coeff (i - j) else 0) +
-        ∑ j : Fin (k + 1), x (Fin.natAdd k j) * (if (j : ℕ) ≤ i then Q.coeff (i - j) else 0) := by
-  rw [coeff_add, sqfS, sqfT, Finset.sum_mul, Finset.sum_mul, finsetSum_coeff, finsetSum_coeff]
-  congr 1
-  · refine Finset.sum_congr rfl fun j _ => ?_
-    rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul']
-  · refine Finset.sum_congr rfl fun j _ => ?_
-    rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul']
-
-/-- The matrix of `sqfMatrix f k` computes the coefficients of `s f + t f′`. -/
-theorem sqfMatrix_mulVec (f : List ℤ) (k : ℕ) (x : Fin (k + (k + 1)) → ℚ) (i : Fin (deg f + k)) :
-    ((sqfMatrix f k).toMatrix *ᵥ x) i =
-      (sqfS k x * toPolyQ f + sqfT k x * derivative (toPolyQ f)).coeff i := by
-  rw [coeff_sqfS_mul_add]
-  simp only [Matrix.mulVec, dotProduct]
-  show ∑ j : Fin (k + (k + 1)), (sqfMatrix f k).toMatrix i j * x j = _
-  rw [Fin.sum_univ_add]
-  congr 1
-  · refine Finset.sum_congr rfl fun j _ => ?_
-    rw [sqfMatrix_apply, mul_comm, sqfEntry, Fin.val_castAdd, ite_eq_left j.isLt]
-    congr 1
-    split_ifs
-    · rw [toPolyQ, coeff_map, coeff_toPoly, eq_intCast]
-    · rfl
-  · refine Finset.sum_congr rfl fun j _ => ?_
-    have h1 : ¬ (k + (j : ℕ) < k) := by omega
-    rw [sqfMatrix_apply, mul_comm, sqfEntry, Fin.val_natAdd, ite_eq_right h1,
-      Nat.add_sub_cancel_left]
-    congr 1
-    split_ifs
-    · rw [toPolyQ, derivative_map, coeff_map, ← toPoly_derivL, coeff_toPoly, eq_intCast]
-    · rfl
-
-theorem natDegree_toPolyQ (f : List ℤ) : (toPolyQ f).natDegree = deg f := by
-  rw [toPolyQ, natDegree_map_eq_of_injective (RingHom.injective_int _), deg_eq]
-
-/-- **The kernel of `sqfMatrix f k`** is the set of `(s, t)` with `s f + t f′ = 0`. -/
-theorem sqfMatrix_mulVec_eq_zero_iff {f : List ℤ} (hn : 0 < deg f) (k : ℕ)
-    (x : Fin (k + (k + 1)) → ℚ) :
-    (sqfMatrix f k).toMatrix *ᵥ x = 0 ↔
-      sqfS k x * toPolyQ f + sqfT k x * derivative (toPolyQ f) = 0 := by
-  constructor
-  · intro h
-    ext i
-    rw [coeff_zero]
-    by_cases hi : i < deg f + k
-    · rw [← sqfMatrix_mulVec f k x ⟨i, hi⟩, h]
-      rfl
-    · rw [coeff_sqfS_mul_add]
-      have hdeg := natDegree_toPolyQ f
-      have hdeg' := natDegree_derivative_le (toPolyQ f)
-      rw [hdeg] at hdeg'
-      have e1 : ∑ j : Fin k, x (Fin.castAdd (k + 1) j) *
-          (if (j : ℕ) ≤ i then (toPolyQ f).coeff (i - j) else 0) = 0 := by
-        refine Finset.sum_eq_zero fun j _ => ?_
-        have : (j : ℕ) < k := j.isLt
-        rw [ite_eq_left (by omega), coeff_eq_zero_of_natDegree_lt (by rw [hdeg]; omega), mul_zero]
-      have e2 : ∑ j : Fin (k + 1), x (Fin.natAdd k j) *
-          (if (j : ℕ) ≤ i then (derivative (toPolyQ f)).coeff (i - j) else 0) = 0 := by
-        refine Finset.sum_eq_zero fun j _ => ?_
-        have : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
-        rw [ite_eq_left (by omega), coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
-      rw [e1, e2, add_zero]
-  · intro h
-    funext i
-    have := sqfMatrix_mulVec f k x i
-    rw [h, coeff_zero] at this
-    exact this
-
-/-- A polynomial of degree below `k` is the sum of its first `k` monomials. -/
-theorem sum_fin_C_coeff_mul_X_pow {K : Type*} [Semiring K] {P : K[X]} {k : ℕ}
-    (hP : P.natDegree < k) : ∑ j : Fin k, C (P.coeff j) * X ^ (j : ℕ) = P := by
-  ext i
-  rw [finsetSum_coeff]
-  simp only [coeff_C_mul_X_pow]
-  rw [Fin.sum_univ_eq_sum_range (fun j => if i = j then P.coeff j else 0) k, Finset.sum_ite_eq]
-  split_ifs with h
-  · rfl
-  · rw [Finset.mem_range, not_lt] at h
-    rw [coeff_eq_zero_of_natDegree_lt (by omega)]
-
-theorem coeff_sqfS (k : ℕ) (x : Fin (k + (k + 1)) → ℚ) (j : Fin k) :
-    (sqfS k x).coeff j = x (Fin.castAdd (k + 1) j) := by
-  rw [sqfS, finsetSum_coeff]
-  simp only [coeff_C_mul_X_pow]
-  rw [Finset.sum_eq_single j (fun b _ hb => ite_eq_right (fun h => hb (Fin.ext h.symm)))
-    (fun h => absurd (Finset.mem_univ j) h), ite_eq_left rfl]
-
-theorem coeff_sqfT (k : ℕ) (x : Fin (k + (k + 1)) → ℚ) (j : Fin (k + 1)) :
-    (sqfT k x).coeff j = x (Fin.natAdd k j) := by
-  rw [sqfT, finsetSum_coeff]
-  simp only [coeff_C_mul_X_pow]
-  rw [Finset.sum_eq_single j (fun b _ hb => ite_eq_right (fun h => hb (Fin.ext h.symm)))
-    (fun h => absurd (Finset.mem_univ j) h), ite_eq_left rfl]
-
-/-- A vector with `s = 0` and `t = 0` is zero. -/
-theorem sqf_eq_zero_of {k : ℕ} {x : Fin (k + (k + 1)) → ℚ} (hs : sqfS k x = 0) (ht : sqfT k x = 0) :
-    x = 0 := by
-  funext j
-  induction j using Fin.addCases with
-  | left j =>
-    have := coeff_sqfS k x j
-    rw [hs, coeff_zero] at this
-    exact this.symm
-  | right j =>
-    have := coeff_sqfT k x j
-    rw [ht, coeff_zero] at this
-    exact this.symm
-
-theorem natDegree_sqfT_le (k : ℕ) (x : Fin (k + (k + 1)) → ℚ) : (sqfT k x).natDegree ≤ k := by
-  have := degree_sum_fin_lt (fun j : Fin (k + 1) => x (Fin.natAdd k j))
-  rw [← sqfT] at this
-  exact natDegree_le_of_degree_le (Order.le_of_lt_succ (by exact_mod_cast this))
-
-/-- The kernel basis of `sqfMatrix f k` (cslib-frontier's `ratKernelBasis`, by Bareiss
-elimination over `ℚ`). -/
-def sqfKer (f : List ℤ) (k : ℕ) : List (List ℚ) := ratKernelBasis (sqfMatrix f k)
-
-/-- The vectors of `sqfKer f k` are nonzero kernel vectors, and if there are none the kernel is
-zero (cslib-frontier's `rationalElim_spec`). -/
-theorem sqfKer_spec (f : List ℤ) (k : ℕ) :
-    (∀ v ∈ sqfKer f k, (sqfMatrix f k).toMatrix *ᵥ (fun j => v.getD j 0) = 0 ∧
-      (fun j : Fin (k + (k + 1)) => v.getD j 0) ≠ 0) ∧
-    (sqfKer f k = [] → ∀ x, (sqfMatrix f k).toMatrix *ᵥ x = 0 → x = 0) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hli, hspan⟩ := rationalElim_spec (sqfMatrix f k)
-  have hK : sqfKer f k = (rationalElim (sqfMatrix f k)).kernelBasis := rfl
-  rw [hK]
-  refine ⟨fun v hv => ?_, fun h x hx => ?_⟩
-  · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
-    have hmem : (fun j : Fin (sqfMatrix f k).numCols =>
-        ((rationalElim (sqfMatrix f k)).kernelBasis[i]'hi).getD j 0) ∈
-        LinearMap.ker (sqfMatrix f k).toMatrix.mulVecLin := by
-      rw [← hspan]
-      exact Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩
-    have hne := hli.ne_zero (⟨i, hi⟩ : Fin (rationalElim (sqfMatrix f k)).kernelBasis.length)
-    exact ⟨LinearMap.mem_ker.1 hmem, hne⟩
-  · have hmem : x ∈ LinearMap.ker (sqfMatrix f k).toMatrix.mulVecLin := LinearMap.mem_ker.2 hx
-    rw [← hspan] at hmem
-    have : Set.range (fun idx : Fin (rationalElim (sqfMatrix f k)).kernelBasis.length =>
-        fun j : Fin (sqfMatrix f k).numCols =>
-          ((rationalElim (sqfMatrix f k)).kernelBasis[idx.val]).getD j.val 0) = ∅ := by
-      rw [Set.range_eq_empty_iff]
-      rw [h]
-      exact Fin.isEmpty'
-    rw [this, Submodule.span_empty, Submodule.mem_bot] at hmem
-    exact hmem
-
-/-- The degree of the squarefree part: the first `k ∈ [1, deg f]` with a nonzero kernel. -/
-def sqfDeg (f : List ℤ) : ℕ :=
-  ((List.range' 1 (deg f)).find? (fun k => !(sqfKer f k).isEmpty)).getD (deg f)
-
-/-- The `t`-part (entries `k, …, 2k`) of a kernel vector at `k`. -/
-def sqfTList (v : List ℚ) (k : ℕ) : List ℚ := (List.range (k + 1)).map fun j => v.getD (k + j) 0
-
-theorem toPoly_sqfTList (v : List ℚ) (k : ℕ) :
-    toPoly (sqfTList v k) = sqfT k (fun j => v.getD j 0) := by
-  ext i
-  rw [coeff_toPoly]
-  by_cases hi : i < k + 1
-  · rw [show i = ((⟨i, hi⟩ : Fin (k + 1)) : ℕ) from rfl, coeff_sqfT]
-    simp [sqfTList, List.getD_eq_getElem?_getD, hi]
-  · rw [List.getD_eq_default _ _ (by simp [sqfTList]; omega),
-      coeff_eq_zero_of_natDegree_lt ((natDegree_sqfT_le k _).trans_lt (by omega))]
-
-/-- **The squarefree part** `f₀ = f / gcd(f, f′)` of [LLL82, (3.5)], primitive with positive
-leading coefficient: the `t`-part of the first kernel vector at `k = sqfDeg f`, with denominators
-cleared (cslib-frontier's `clearRow`) and content removed. -/
-def sqfPart (f : List ℤ) : List ℤ :=
-  primPartZ (clearRow (sqfTList ((sqfKer f (sqfDeg f)).headD []) (sqfDeg f)))
-
-/-- **The first step of (3.5)**: `(f₀, g)`; `(f, [1])` if `R(f, f′) ≠ 0`, and otherwise
-`f₀ = sqfPart f` and `g = f / f₀` (exact division). -/
-def sqfDecomp (f : List ℤ) : List ℤ × List ℤ :=
-  if discrResAbs f = 0 then (sqfPart f, divExactZ f (sqfPart f)) else (f, [1])
-
-theorem map_toPoly_clearRow (l : List ℚ) :
-    (toPoly (clearRow l)).map (Int.castRingHom ℚ) = C (rowDenomProd l : ℚ) * toPoly l := by
-  ext n
-  rw [coeff_map, coeff_toPoly, coeff_C_mul, coeff_toPoly]
-  by_cases hn : n < l.length
-  · have hn' : n < (clearRow l).length := by simpa [clearRow] using hn
-    rw [List.getD_eq_getElem _ _ hn', List.getD_eq_getElem _ _ hn]
-    simp only [clearRow, List.getElem_map, eq_intCast]
-    exact cast_clearRow_mem (List.getElem_mem hn)
-  · have hn' : ¬ n < (clearRow l).length := by simpa [clearRow] using hn
-    rw [List.getD_eq_default _ _ (not_lt.1 hn'), List.getD_eq_default _ _ (not_lt.1 hn)]
-    simp
-
-/-- **`sqfDeg f` is the degree of `f / gcd(f, f′)`**, and the first kernel vector there has
-`t = c · f / gcd(f, f′)` with `c ≠ 0`. -/
-theorem sqfDeg_spec {f : List ℤ} (hn : 0 < deg f) :
-    sqfDeg f = (toPolyQ f / gcd (toPolyQ f) (derivative (toPolyQ f))).natDegree ∧
-      ∃ c : ℚ, c ≠ 0 ∧ toPoly (sqfTList ((sqfKer f (sqfDeg f)).headD []) (sqfDeg f)) =
-        C c * (toPolyQ f / gcd (toPolyQ f) (derivative (toPolyQ f))) := by
-  set F := toPolyQ f with hF
-  have hnF : 0 < F.natDegree := by rw [natDegree_toPolyQ]; exact hn
-  set G := gcd F (derivative F) with hG
-  set d := (F / G).natDegree with hd
-  obtain ⟨hsol, hdeg⟩ := sqf_solution hnF
-  rw [← hG] at hsol hdeg
-  have hF0 : F ≠ 0 := ne_zero_of_natDegree_gt hnF
-  have hd1 : 1 ≤ d := by omega
-  have hdn : d ≤ deg f := by
-    rw [← natDegree_toPolyQ, ← hF]
-    have hG0 : G ≠ 0 := fun h => hF0 ((gcd_eq_zero_iff _ _).1 h).1
-    exact natDegree_le_of_dvd (Dvd.intro_left G (EuclideanDomain.mul_div_cancel' hG0
-      (gcd_dvd_left _ _))) hF0
-  -- no kernel below `d`
-  have hlow : ∀ k, k < d → sqfKer f k = [] := by
-    intro k hk
-    by_contra hne
-    obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil _ hne
-    obtain ⟨h1, h2⟩ := (sqfKer_spec f k).1 v hv
-    replace h1 := (sqfMatrix_mulVec_eq_zero_iff hn k (fun j => v.getD j 0)).1 h1
-    have hst : sqfS k (fun j => v.getD j 0) ≠ 0 ∨ sqfT k (fun j => v.getD j 0) ≠ 0 := by
-      by_contra hc
-      push Not at hc
-      exact h2 (sqf_eq_zero_of hc.1 hc.2)
-    obtain ⟨ht, hdvd⟩ := sqf_t_ne_zero_and_dvd hnF h1 hst
-    rw [← hG] at hdvd
-    have := natDegree_le_of_dvd hdvd ht
-    have := natDegree_sqfT_le k (fun j => v.getD j 0)
-    omega
-  -- a kernel vector at `d`
-  set x₀ : Fin (d + (d + 1)) → ℚ :=
-    Fin.append (fun j : Fin d => (derivative F / G).coeff j) (fun j : Fin (d + 1) => (-(F / G)).coeff j)
-    with hx₀
-  have hs₀ : sqfS d x₀ = derivative F / G := by
-    rw [sqfS]
-    simp only [hx₀, Fin.append_left]
-    exact sum_fin_C_coeff_mul_X_pow (by omega)
-  have ht₀ : sqfT d x₀ = -(F / G) := by
-    rw [sqfT]
-    simp only [hx₀, Fin.append_right]
-    exact sum_fin_C_coeff_mul_X_pow (by rw [natDegree_neg]; omega)
-  have hFG0 : F / G ≠ 0 := by
-    intro h
-    rw [h, natDegree_zero] at hd
-    omega
-  have hker₀ : (sqfMatrix f d).toMatrix *ᵥ x₀ = 0 := by
-    rw [sqfMatrix_mulVec_eq_zero_iff hn, hs₀, ht₀, ← hF]
-    exact hsol
-  have hx₀0 : x₀ ≠ 0 := by
-    intro h
-    rw [h] at ht₀
-    have : sqfT d 0 = 0 := by simp [sqfT]
-    rw [this] at ht₀
-    exact hFG0 (neg_eq_zero.1 ht₀.symm)
-  have hne : sqfKer f d ≠ [] := fun h => hx₀0 ((sqfKer_spec f d).2 h x₀ hker₀)
-  -- the search returns `d`
-  have hfind : sqfDeg f = d := by
-    have : (List.range' 1 (deg f)).find? (fun k => !(sqfKer f k).isEmpty) = some d := by
-      rw [List.find?_eq_some_iff_getElem]
-      refine ⟨by simpa using hne, d - 1, by simp; omega, by simp; omega, fun j hj => ?_⟩
-      simp only [List.getElem_range', Bool.not_not]
-      rw [hlow (1 + 1 * j) (by omega)]
-      rfl
-    rw [sqfDeg, this, Option.getD_some]
-  refine ⟨hfind, ?_⟩
-  rw [hfind]
-  obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil _ hne
-  have hhead : (sqfKer f d).headD [] ∈ sqfKer f d := by
-    cases hl : sqfKer f d with
-    | nil => exact absurd hl hne
-    | cons a l => simp
-  obtain ⟨h1, h2⟩ := (sqfKer_spec f d).1 _ hhead
-  replace h1 := (sqfMatrix_mulVec_eq_zero_iff hn d
-    (fun j => ((sqfKer f d).headD []).getD j 0)).1 h1
-  have hst : sqfS d (fun j => ((sqfKer f d).headD []).getD j 0) ≠ 0 ∨
-      sqfT d (fun j => ((sqfKer f d).headD []).getD j 0) ≠ 0 := by
-    by_contra hc
-    push Not at hc
-    exact h2 (sqf_eq_zero_of hc.1 hc.2)
-  obtain ⟨ht, hdvd⟩ := sqf_t_ne_zero_and_dvd hnF h1 hst
-  rw [toPoly_sqfTList]
-  set t := sqfT d (fun j => ((sqfKer f d).headD []).getD j 0)
-  obtain ⟨w, hw⟩ := hdvd
-  rw [← hG] at hw
-  have hw0 : w ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at hw
-    exact ht hw
-  have hdw := congrArg natDegree hw
-  rw [natDegree_mul hFG0 hw0] at hdw
-  have hwle : w.natDegree = 0 := by
-    have htle : t.natDegree ≤ d := natDegree_sqfT_le d _
-    omega
-  refine ⟨w.coeff 0, ?_, ?_⟩
-  · intro h0
-    apply hw0
-    rw [eq_C_of_natDegree_eq_zero hwle, h0, C_0]
-  · have hwC : w = C (w.coeff 0) := eq_C_of_natDegree_eq_zero hwle
-    rw [hw]
-    conv_lhs => rw [hwC]
-    rw [mul_comm]
-
-/-- **Specification of `sqfPart`**: `f₀ = sqfPart f` is primitive with positive leading
-coefficient, of positive degree, and `f₀ = c · f / gcd(f, f′)` over `ℚ` with `c ≠ 0`. -/
-theorem sqfPart_spec {f : List ℤ} (hn : 0 < deg f) :
-    (toPoly (sqfPart f)).IsPrimitive ∧ 0 < lead (sqfPart f) ∧
-      ∃ c : ℚ, c ≠ 0 ∧ toPolyQ (sqfPart f) =
-        C c * (toPolyQ f / gcd (toPolyQ f) (derivative (toPolyQ f))) := by
-  obtain ⟨-, c, hc, hct⟩ := sqfDeg_spec hn
-  set L := sqfTList ((sqfKer f (sqfDeg f)).headD []) (sqfDeg f) with hL
-  set F := toPolyQ f
-  set F₀ := F / gcd F (derivative F)
-  have hnF : 0 < F.natDegree := by rw [natDegree_toPolyQ]; exact hn
-  have hF₀ : F₀ ≠ 0 := by
-    intro h
-    have := (sqf_solution hnF).2
-    rw [show F / gcd F (derivative F) = F₀ from rfl, h, natDegree_zero] at this
-    omega
-  have hD : (rowDenomProd L : ℚ) ≠ 0 := by exact_mod_cast (rowDenomProd_pos L).ne'
-  have hclear : (toPoly (clearRow L)).map (Int.castRingHom ℚ) = C ((rowDenomProd L : ℚ) * c) * F₀ := by
-    rw [map_toPoly_clearRow, hct, C_mul, mul_assoc]
-  have hcl0 : toPoly (clearRow L) ≠ 0 := by
-    intro h
-    rw [h, Polynomial.map_zero] at hclear
-    exact (mul_ne_zero (C_ne_zero.2 (mul_ne_zero hD hc)) hF₀) hclear.symm
-  obtain ⟨heq, hprim, hpos⟩ := primPartZ_spec hcl0
-  refine ⟨hprim, hpos, ((primSign (clearRow L) : ℚ))⁻¹ * ((rowDenomProd L : ℚ) * c), ?_, ?_⟩
-  · have := primSign_ne_zero hcl0
-    exact mul_ne_zero (inv_ne_zero (by exact_mod_cast this)) (mul_ne_zero hD hc)
-  · have hσ : ((primSign (clearRow L) : ℤ) : ℚ) ≠ 0 := by exact_mod_cast primSign_ne_zero hcl0
-    have h2 := congrArg (Polynomial.map (Int.castRingHom ℚ)) heq
-    rw [hclear, Polynomial.map_mul, map_C, eq_intCast] at h2
-    rw [sqfPart, ← hL, toPolyQ, C_mul, mul_assoc, h2, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hσ, C_1,
-      one_mul]
 
 theorem discrResAbs_ne_zero_iff {l : List ℤ} (hn : 0 < deg l) :
     discrResAbs l ≠ 0 ↔ Squarefree (toPolyQ l) := by
   rw [discrResAbs_eq, Ne, Int.natAbs_eq_zero, ← Ne, resultant_deriv_ne_zero_iff (by rwa [← deg_eq])]
+
+/-- **If `R(f, f′) = 0`, then `deg f ≥ 2`**: a polynomial of degree `1` is irreducible, hence
+squarefree, over `ℚ`. -/
+theorem two_le_deg_of_discrResAbs_eq_zero {f : List ℤ} (hn : 0 < deg f) (hR : discrResAbs f = 0) :
+    2 ≤ deg f := by
+  by_contra h
+  have h1 : (toPoly f).natDegree = 1 := by rw [← deg_eq]; omega
+  have hd : (toPolyQ f).degree = 1 := by
+    rw [toPolyQ, degree_map_eq_of_injective (RingHom.injective_int _),
+      degree_eq_natDegree (ne_zero_of_natDegree_gt (n := 0) (by omega)), h1, Nat.cast_one]
+  exact (discrResAbs_ne_zero_iff hn).2 (irreducible_of_degree_eq_one hd).squarefree hR
+
+/-- **The first step of (3.5)**: `(f₀, g)`; `(f, [1])` if `R(f, f′) ≠ 0`, and otherwise the gcd
+`g = gcdPrim [f, f′]` of `f` and `f′` (by fraction-free elimination, `Gcd.lean`) and
+`f₀ = f / g` (exact division, trimmed). -/
+def sqfDecomp (f : List ℤ) : List ℤ × List ℤ :=
+  if discrResAbs f = 0 then (trim (divExactZ f (gcdPrim [f, derivL f])), gcdPrim [f, derivL f])
+  else (f, [1])
 
 /-- **Specification of the first step of (3.5)** ([LLL82, (3.5)]): for a primitive `f` of degree
 `n > 0`, `sqfDecomp f = (f₀, g)` satisfies `f = f₀ g` in `ℤ[X]`; `f₀` is primitive, of positive
@@ -1015,59 +604,84 @@ theorem sqfDecomp_spec {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < de
   have hFq : toPolyQ f = (toPoly f).map φ := rfl
   have hFq' : derivative (toPolyQ f) = (derivative (toPoly f)).map φ := by
     rw [hFq, derivative_map]
+  have hf0 : toPoly f ≠ 0 := hf.ne_zero
   unfold sqfDecomp
   split_ifs with hR
-  · -- `R(f, f′) = 0`
-    obtain ⟨hP, -, c, hc, hPq⟩ := sqfPart_spec hn
-    set P := toPoly (sqfPart f)
-    set F := toPolyQ f
-    have hnF : 0 < F.natDegree := by rw [natDegree_toPolyQ]; exact hn
+  · -- `R(f, f′) = 0`: the gcd `g` by fraction-free elimination, and `f₀ = f / g`
+    set bs : List (List ℤ) := [f, derivL f] with hbs
+    have hmem : ∀ b ∈ bs, b = f ∨ b = derivL f := by
+      intro b hb
+      simpa [hbs] using hb
+    have hex : ∃ b ∈ bs, toPoly b ≠ 0 := ⟨f, by simp [hbs], hf0⟩
+    obtain ⟨hgprim, -, hgdvd, hguniv⟩ := gcdPrim_spec hex
+    set g := gcdPrim bs with hg
+    have hgf : toPoly g ∣ toPoly f := hgdvd f (by simp [hbs])
+    have hgf' : toPoly g ∣ derivative (toPoly f) := by
+      rw [← toPoly_derivL]
+      exact hgdvd _ (by simp [hbs])
+    have hg0 : toPoly g ≠ 0 := hgprim.ne_zero
+    have hdecomp : toPoly f = toPoly (trim (divExactZ f g)) * toPoly g := by
+      rw [toPoly_trim]
+      exact divExactZ_spec hg0 hgf
+    set f₀ := trim (divExactZ f g) with hf₀
+    have hf₀prim : (toPoly f₀).IsPrimitive := isPrimitive_of_dvd hf (Dvd.intro _ hdecomp.symm)
+    -- over `ℚ`, `g` is associated to `G = gcd(F, F′)`
+    set F := toPolyQ f with hF
+    have hnF : 0 < F.natDegree := by
+      rw [hF, toPolyQ, natDegree_map_eq_of_injective hinj, ← deg_eq]
+      exact hn
     have hF0 : F ≠ 0 := ne_zero_of_natDegree_gt hnF
     set G := gcd F (derivative F) with hG
     have hG0 : G ≠ 0 := fun h => hF0 ((gcd_eq_zero_iff _ _).1 h).1
-    have hFG : G * (F / G) = F := EuclideanDomain.mul_div_cancel' hG0 (gcd_dvd_left _ _)
-    have hF₀0 : F / G ≠ 0 := fun h => hF0 (by rw [← hFG, h, mul_zero])
-    have hdF₀ := (sqf_solution hnF).2
-    rw [← hG] at hdF₀
-    have hcu : IsUnit (C c) := isUnit_C.2 (Ne.isUnit hc)
-    have hPF : P ∣ toPoly f := by
-      rw [IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast _ _ hP]
-      show toPolyQ (sqfPart f) ∣ F
-      rw [hPq]
-      exact hcu.mul_left_dvd.2 (Dvd.intro_left G hFG)
-    have hP0 : P ≠ 0 := hP.ne_zero
-    have hdecomp : toPoly f = P * toPoly (divExactZ f (sqfPart f)) := by
-      rw [divExactZ_spec hP0 hPF, mul_comm]
-    set g := toPoly (divExactZ f (sqfPart f))
-    have hdeg : 0 < deg (sqfPart f) := by
-      rw [← natDegree_toPolyQ, hPq, natDegree_C_mul hc]
+    have hgG : (toPoly g).map φ ∣ G := dvd_gcd (by rw [hFq]; exact Polynomial.map_dvd φ hgf)
+      (by rw [hFq']; exact Polynomial.map_dvd φ hgf')
+    have hGg : G ∣ (toPoly g).map φ := by
+      obtain ⟨hr0, hriff⟩ := gcdRow_spec hex
+      have h1 : G ∣ (toPoly (gcdRow bs)).map φ := by
+        refine (hriff G).2 fun b hb => ?_
+        rcases hmem b hb with rfl | rfl
+        · exact gcd_dvd_left _ _
+        · rw [toPoly_derivL, ← derivative_map]
+          exact gcd_dvd_right _ _
+      obtain ⟨heq, -, -⟩ := primPartZ_spec hr0
+      have h2 : (toPoly (gcdRow bs)).map φ =
+          C ((primSign (gcdRow bs) : ℤ) : ℚ) * (toPoly g).map φ := by
+        rw [hg, gcdPrim, toPoly_trim, heq, Polynomial.map_mul, map_C, eq_intCast]
+      rw [h2] at h1
+      have hs0 : ((primSign (gcdRow bs) : ℤ) : ℚ) ≠ 0 := by
+        exact_mod_cast primSign_ne_zero hr0
+      exact (isUnit_C.2 (Ne.isUnit hs0)).dvd_mul_left.1 h1
+    obtain ⟨u, hu⟩ := associated_of_dvd_dvd hGg hgG
+    have hF₀ : F = G * ((toPoly f₀).map φ * ↑u) := by
+      rw [hFq, hdecomp, Polynomial.map_mul, ← hu]
+      ring
+    have hdiv : F / G = (toPoly f₀).map φ * ↑u :=
+      (EuclideanDomain.eq_div_of_mul_eq_right hG0 hF₀.symm).symm
+    have hsq : Squarefree (toPolyQ f₀) := by
+      have h1 := squarefree_div_gcd_derivative hF0
+      rw [← hG, hdiv] at h1
+      exact (associated_mul_unit_left ((toPoly f₀).map φ) (↑u) u.isUnit).squarefree_iff.1 h1
+    have hdeg : 0 < deg f₀ := by
+      -- `deg g < deg f`, as `g ∣ f′` and `f′ ≠ 0` has degree `n - 1`
+      have hF'0 : derivative (toPoly f) ≠ 0 := by
+        intro h0
+        have : (toPoly f).natDegree = 0 := Polynomial.derivative_eq_zero.1 h0
+        rw [← deg_eq] at this
+        omega
+      have h1 := natDegree_le_of_dvd hgf' hF'0
+      have h2 := natDegree_derivative_lt (p := toPoly f) (by rw [← deg_eq]; omega)
+      have h3 := congrArg natDegree hdecomp
+      rw [natDegree_mul hf₀prim.ne_zero hg0] at h3
+      rw [deg_eq]
       omega
-    have hsq : Squarefree (toPolyQ (sqfPart f)) := by
-      rw [hPq, (associated_unit_mul_left (F / G) (C c) hcu).squarefree_iff]
-      exact squarefree_div_gcd_derivative hF0
-    have hgprim : g.IsPrimitive := isPrimitive_of_dvd hf (Dvd.intro_left P hdecomp.symm)
-    -- `g = c⁻¹ G` over `ℚ`
-    have hgq : G = C c * g.map φ := by
-      have h1 : F = toPolyQ (sqfPart f) * g.map φ := by
-        rw [hFq, hdecomp, Polynomial.map_mul]
-      rw [hPq] at h1
-      have h2 : (F / G) * G = (F / G) * (C c * g.map φ) := by
-        rw [mul_comm, hFG]
-        nth_rw 1 [h1]
-        ring
-      exact mul_left_cancel₀ hF₀0 h2
-    have hGg : G ∣ g.map φ := ⟨C c⁻¹, by
-      rw [hgq, mul_comm (C c), mul_assoc, ← C_mul, mul_inv_cancel₀ hc, C_1, mul_one]⟩
-    refine ⟨hdecomp, hP, hdeg, hsq, (discrResAbs_ne_zero_iff hdeg).2 hsq,
-      Dvd.intro_left P hdecomp.symm, ?_, ?_⟩
-    · rw [IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast _ _ hgprim, ← hFq']
-      exact (Dvd.intro_left _ hgq.symm).trans (gcd_dvd_right _ _)
-    · intro d hd1 hd2
-      have hdprim : d.IsPrimitive := isPrimitive_of_dvd hf hd1
-      rw [IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast _ _ hdprim]
-      have h1 : d.map φ ∣ F := by rw [hFq]; exact Polynomial.map_dvd φ hd1
-      have h2 : d.map φ ∣ derivative F := by rw [hFq']; exact Polynomial.map_dvd φ hd2
-      exact (dvd_gcd h1 h2).trans hGg
+    refine ⟨hdecomp, hf₀prim, hdeg, hsq, (discrResAbs_ne_zero_iff hdeg).2 hsq, hgf, hgf',
+      fun d hd1 hd2 => ?_⟩
+    have hdprim : d.IsPrimitive := isPrimitive_of_dvd hf hd1
+    refine hguniv d hdprim fun b hb => ?_
+    rcases hmem b hb with rfl | rfl
+    · exact hd1
+    · rw [toPoly_derivL]
+      exact hd2
   · -- `R(f, f′) ≠ 0`
     have hsq : Squarefree (toPolyQ f) := (discrResAbs_ne_zero_iff hn).1 hR
     have hone : toPoly [(1 : ℤ)] = 1 := by rw [toPoly_singleton, C_1]
@@ -1082,6 +696,35 @@ theorem sqfDecomp_spec {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < de
     have h2 : d.map φ ∣ derivative (toPolyQ f) := by rw [hFq']; exact Polynomial.map_dvd φ hd2
     have hu : IsUnit (d.map φ) := hcop.isUnit_of_dvd' h1 h2
     exact ((hdprim.isUnit_iff_isUnit_map_of_injective hinj).2 hu).dvd
+
+/-- **The squarefree part is a proper factor when `R(f, f′) = 0`**: then `g` has positive degree,
+so `deg f₀ < deg f`. -/
+theorem deg_sqfDecomp_fst_lt {f : List ℤ} (hf : (toPoly f).IsPrimitive) (hn : 0 < deg f)
+    (hR : discrResAbs f = 0) : deg (sqfDecomp f).1 < deg f := by
+  obtain ⟨hdec, hf₀prim, -, hsq, -, -, -, -⟩ := sqfDecomp_spec hf hn
+  have hg0 : toPoly (sqfDecomp f).2 ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero] at hdec
+    exact hf.ne_zero hdec
+  have h1 := congrArg natDegree hdec
+  rw [natDegree_mul hf₀prim.ne_zero hg0] at h1
+  rw [deg_eq, deg_eq]
+  by_contra hle
+  have hg : (toPoly (sqfDecomp f).2).natDegree = 0 := by omega
+  -- `g` is a nonzero constant, so `f` is associated to `f₀` over `ℚ`, hence squarefree
+  obtain ⟨c, hc⟩ : ∃ c, toPoly (sqfDecomp f).2 = C c := ⟨_, eq_C_of_natDegree_eq_zero hg⟩
+  have hc0 : (c : ℚ) ≠ 0 := by
+    intro h
+    apply hg0
+    rw [hc, show c = 0 by exact_mod_cast h, C_0]
+  have hFq : toPolyQ f = toPolyQ (sqfDecomp f).1 * C (c : ℚ) := by
+    rw [toPolyQ, hdec, hc, Polynomial.map_mul, map_C, eq_intCast]
+  have hsqf : Squarefree (toPolyQ f) := by
+    rw [hFq]
+    exact (associated_mul_unit_left (toPolyQ (sqfDecomp f).1) (C (c : ℚ))
+      (isUnit_C.2 (Ne.isUnit hc0))).squarefree_iff.2 hsq
+  exact (discrResAbs_ne_zero_iff hn).2 hsqf hR
+
 
 /-- **Mignotte bound for the factors of the first step**: every coefficient of `f₀` and of `g`
 is at most `2^n ‖f‖₁` in absolute value ([LLL82, proof of (3.6)]: "`log|f₀| = O(n + log|f|)`"). -/
@@ -1120,111 +763,5 @@ theorem smallPrime_discrResAbs_spec {f : List ℤ} (hn : 0 < deg f) (hR : discrR
   · rw [toPoly_toZMod, h1, deg_eq]
   · rw [toPoly_toZMod]
     exact h2
-
-/-! ### Sizes and operation counts of the first step -/
-
-/-- Entries of the kernel vectors: by cslib-frontier's `rationalElim_entry_bounds`, numerators and
-denominators are at most `stageEntryBound (deg f + k) (2k + 1) (2^{(2k+2) b})` when
-`|f| · |a| ≤ 2^b` for every entry `a` of `f` (which bounds the entries of `f′` as well). -/
-theorem sqfKer_entry_bound (f : List ℤ) (k b : ℕ)
-    (hb : ∀ a ∈ f, (f.length : ℤ) * |a| ≤ 2 ^ b) :
-    ∀ v ∈ sqfKer f k, ∀ q ∈ v,
-      q.num.natAbs ≤ stageEntryBound (deg f + k) (k + (k + 1)) (2 ^ ((k + (k + 1) + 1) * b)) ∧
-      q.den ≤ stageEntryBound (deg f + k) (k + (k + 1)) (2 ^ ((k + (k + 1) + 1) * b)) := by
-  have hfb : ∀ m, |f.getD m 0| ≤ 2 ^ b := by
-    intro m
-    by_cases hm : m < f.length
-    · rw [List.getD_eq_getElem _ _ hm]
-      have h1 := hb _ (List.getElem_mem hm)
-      have h2 : (1 : ℤ) ≤ f.length := by exact_mod_cast (show 1 ≤ f.length by omega)
-      nlinarith [abs_nonneg f[m]]
-    · rw [List.getD_eq_default _ _ (not_lt.1 hm), abs_zero]
-      positivity
-  have hdb : ∀ m, |(derivL f).getD m 0| ≤ 2 ^ b := by
-    intro m
-    rw [derivL, getD_derivLAux]
-    by_cases hm : m < f.tail.length
-    · rw [List.getD_eq_getElem _ _ hm, abs_mul]
-      have hmem : f.tail[m] ∈ f := List.mem_of_mem_tail (List.getElem_mem hm)
-      have h1 := hb _ hmem
-      have h2 : |(((1 + m : ℕ) : ℤ))| ≤ f.length := by
-        rw [abs_of_nonneg (by positivity)]
-        have : m + 1 < f.length := by rw [List.length_tail] at hm; omega
-        exact_mod_cast (show 1 + m ≤ f.length by omega)
-      calc |f.tail[m]| * |(((1 + m : ℕ) : ℤ))| ≤ |f.tail[m]| * f.length :=
-            mul_le_mul_of_nonneg_left h2 (abs_nonneg _)
-        _ = (f.length : ℤ) * |f.tail[m]| := mul_comm _ _
-        _ ≤ 2 ^ b := h1
-    · rw [List.getD_eq_default _ _ (not_lt.1 hm), zero_mul, abs_zero]
-      positivity
-  have hent : ∀ i : Fin (sqfMatrix f k).numRows, ∀ j : Fin (sqfMatrix f k).numCols,
-      ((sqfMatrix f k).toMatrix i j).num.natAbs ≤ 2 ^ b ∧
-        ((sqfMatrix f k).toMatrix i j).den ≤ 2 ^ b := by
-    intro i j
-    rw [sqfMatrix_apply f k i j]
-    have hz : ∀ z : ℤ, |z| ≤ 2 ^ b → ((z : ℚ).num.natAbs ≤ 2 ^ b ∧ (z : ℚ).den ≤ 2 ^ b) := by
-      intro z hz
-      rw [Rat.num_intCast, Rat.den_intCast]
-      refine ⟨?_, Nat.one_le_two_pow⟩
-      have : (z.natAbs : ℤ) ≤ 2 ^ b := by rw [Int.natCast_natAbs]; exact hz
-      exact_mod_cast this
-    have h0 : ((0 : ℚ).num.natAbs ≤ 2 ^ b ∧ (0 : ℚ).den ≤ 2 ^ b) := by
-      simp [Nat.one_le_two_pow]
-    unfold sqfEntry
-    split_ifs
-    · exact hz _ (hfb _)
-    · exact h0
-    · exact hz _ (hdb _)
-    · exact h0
-  have := (rationalElim_entry_bounds (sqfMatrix f k) hent).2
-  intro v hv q hq
-  exact this v hv q hq
-
-/-- Operation count of cslib-frontier's `rationalElim` on an `r × c` rational table: clearing the
-row denominators (`3 r c`), Bareiss elimination, and the kernel vectors (`c (c + r)`). -/
-def ratElimOps (r c : ℕ) : ℕ := 3 * r * c + bareissOps r c + c * (c + r)
-
-/-- Operation count of the squarefree part for `deg f ≤ n`: at most `n` kernel computations on
-tables of at most `2n` rows and `2n + 1` columns, the extraction and clearing of the `t`-part
-(`(n + 1)(n + 3)`), and the primitive part. -/
-def sqfPartOps (n : ℕ) : ℕ :=
-  n * ratElimOps (2 * n) (2 * n + 1) + (n + 1) * (n + 3) + primPartZOps (n + 1)
-
-/-- Operation count of `sqfDecomp f` for `deg f ≤ n` and `f.length ≤ L`: the derivative and the
-degree (`3 L`), `|R(f, f′)|` by Bareiss elimination, then the squarefree part and the exact
-division `f / f₀`. -/
-def sqfDecompOps (n L : ℕ) : ℕ :=
-  3 * L + resAbsOps n n + sqfPartOps n + divExactZOps L (n + 1)
-
-/-- **The first step costs `O((n + L)⁴)` operations**. -/
-theorem sqfDecompOps_le (n L : ℕ) : sqfDecompOps n L ≤ 300 * (n + L + 1) ^ 4 := by
-  unfold sqfDecompOps resAbsOps sqfPartOps ratElimOps bareissOps primPartZOps divExactZOps
-    divStepOps
-  have hn : n ≤ n + L + 1 := by omega
-  have hL : L ≤ n + L + 1 := by omega
-  set N := n + L + 1 with hN
-  have h1 : 1 ≤ N := by omega
-  have e1 : (n + n) * (n + n + 4 * (n + n) * (n + n)) + 1 ≤ 2 * N * (2 * N + 16 * N * N) + 1 := by
-    have := Nat.mul_le_mul (Nat.add_le_add hn hn)
-      (Nat.add_le_add (Nat.add_le_add hn hn) (Nat.mul_le_mul (Nat.mul_le_mul_left 4
-        (Nat.add_le_add hn hn)) (Nat.add_le_add hn hn)))
-    nlinarith
-  have e2 : n * (3 * (2 * n) * (2 * n + 1) + (2 * n + 1) * (2 * n + 4 * (2 * n) * (2 * n + 1)) +
-      (2 * n + 1) * (2 * n + 1 + 2 * n)) ≤
-      N * (3 * (2 * N) * (2 * N + 1) + (2 * N + 1) * (2 * N + 4 * (2 * N) * (2 * N + 1)) +
-      (2 * N + 1) * (2 * N + 1 + 2 * N)) := by
-    apply Nat.mul_le_mul hn
-    gcongr
-  have e3 : (n + 1) * (n + 3) + (3 * (n + 1) + 2) ≤ (N + 1) * (N + 3) + (3 * (N + 1) + 2) := by
-    gcongr
-  have e4 : n + 1 + L * (5 * L + 2 * (n + 1) + 1 + 2) ≤ N + 1 + N * (5 * N + 2 * (N + 1) + 1 + 2) := by
-    gcongr
-  have e5 : 3 * L ≤ 3 * N := by omega
-  have hN4 : N ≤ N ^ 4 := by
-    calc N = N ^ 1 := (pow_one N).symm
-      _ ≤ N ^ 4 := Nat.pow_le_pow_right h1 (by norm_num)
-  have hN2 : N ^ 2 ≤ N ^ 4 := Nat.pow_le_pow_right h1 (by norm_num)
-  have hN3 : N ^ 3 ≤ N ^ 4 := Nat.pow_le_pow_right h1 (by norm_num)
-  nlinarith [e1, e2, e3, e4, e5, hN4, hN2, hN3]
 
 end ShortestVectorLIP.Factoring
