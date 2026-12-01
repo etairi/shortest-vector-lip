@@ -26,10 +26,10 @@ paper cites rather than proves, each stated as close to its source as possible:
   finite simple groups, as do [Bab16], [KL90] and [LST26] below. So does the proof of [HM16] as
   stated, through its case of almost quasisimple groups; the formalization applies [HM16] only to
   solvable groups, where that case does not arise;
-- for each of eight cited algorithms, an executable oracle with its specification together with a
-  word-RAM code meeting a contract with the cited running time: [FSG23] (shrunk subspaces),
-  [Bab16] (graph isomorphism), [SW19] (canonical labeling), four quotient-group algorithms of
-  [KL90] (P16, P15, P11, P6) and [LST26].
+- for each of seven cited algorithms, an executable oracle with its specification together with a
+  word-RAM code meeting a contract with the cited running time: [Bab16] (graph isomorphism),
+  [SW19] (canonical labeling), four quotient-group algorithms of [KL90] (P16, P15, P11, P6) and
+  [LST26].
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
 (`nonempty_citedResults_iff`). Jordan's theorem in its original form, [Col07] Corollary 3, which
@@ -72,7 +72,15 @@ of size `s`. The Voronoi-relevant vectors, which the paper cites from [MV13], ar
 deterministic Voronoi cell algorithm of Micciancio and Voulgaris: [`MV13/`](ShortestVectorLIP/MV13/)
 formalizes §§2–4 of their full version (with the call on `2B_n` that their printed Algorithm 2
 needs), and `WordRAM/MV13/` runs it on the word RAM within `2^{32 k} (32 (s + 1))^32` instructions
-for rank `k` and input size `s`. Everything else is proved:
+for rank `k` and input size `s`. The smallest shrunk subspace of Lemma 7, which the paper cites
+from [FSG23], is computed by the deterministic algorithm of Ivanyos, Qiao and Subrahmanyam [IQS18]:
+[`ShrunkSubspace/`](ShortestVectorLIP/ShrunkSubspace/) formalizes second Wong sequences, blow-ups
+and [FSG23] Theorem 3.14 (the denominator bound of the projector),
+[`ShrunkSubspace/IQS/`](ShortestVectorLIP/ShrunkSubspace/IQS/) the algorithm of [IQS18] (the rank
+increment, the constructive regularity lemma and the main loop of their Theorem 1.5),
+[`Algorithm/ShrunkIQS.lean`](ShortestVectorLIP/Algorithm/ShrunkIQS.lean) the oracle, and
+`WordRAM/IQS/` runs it on the word RAM within `(2883 (s + 1))^2883` instructions for an input of
+size `s`. Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
@@ -198,9 +206,10 @@ and `Quot.sound`.
 | [MV13/](ShortestVectorLIP/MV13/) `Basic`, `Relevant`, `CellGeometry`, `Covering`, `GSBridge`, `IntLattice`, `Algorithms`, `CVPP`, `RankReduce`, `VoronoiCell`, `Bounds` | §§2–4 of [MV13], the deterministic Voronoi cell algorithm: Voronoi's characterization of relevant vectors (Theorem 3.2), Lemmas 3.4–3.7, CVPP (Lemma 4.1, Theorem 4.2), RankReduce on an LLL-reduced basis (Lemmas 4.6–4.7), VRelevant with the repaired call on `2B_n` (Lemma 4.8), VFilter (Lemma 4.9) and Theorem 4.10, as computable functions over `ℤ` and `ℚ` with explicit bounds on iterations and sizes |
 | [Algorithm/VoronoiMV13.lean](ShortestVectorLIP/Algorithm/VoronoiMV13.lean) | The Voronoi oracle `mv13VoronoiOracle` implemented by the algorithm of [MV13], with the output-size bound of its word-RAM contract; `CitedResults.VO` |
 | [WordRAM/MV13/](ShortestVectorLIP/WordRAM/MV13/) (25 files, `Code`) | The Voronoi cell algorithm on the word RAM: the independence test, LLL preprocessing, RankReduce, CVPP, VRelevant and VFilter, `mv13VoronoiCode : VoronoiCode mv13VoronoiOracle` within `2^{32 k} (32 (s + 1))^32` instructions; `CitedResults.CV` |
-| [ShrunkSubspace/](ShortestVectorLIP/ShrunkSubspace/) `Defs`, `Wong`, `BlowUp`, `Transfer`, `SmallCertificate`, `WongBounds`, `Projector`, `DenominatorBound`, `FromCertificate` | Toward replacing [FSG23] (the smallest shrunk subspace of Lemma 7): second Wong sequences and blow-ups ([IKQS15], [IQS17], [FSG23] §6), the certificate theorem and its transfer from `ℚ` to `ℂ`, and [FSG23] Theorem 3.14 (the denominator bound of the orthogonal projector) |
-| [ShrunkSubspace/IQS/](ShortestVectorLIP/ShrunkSubspace/IQS/) (28 files) | The deterministic algorithm of [IQS18], with [IQS17] and [IKQS15]: rank increment through second Wong sequences and a pencil lemma, data reduction with rank tests on a grid, `ℚ(ζ_d)` and the Kummer extension, the explicit cyclic algebra (a division ring with centre `K(Z)` and dimension `d²`, proved directly instead of through Lam's book), rank divisibility, the constructive regularity lemma ([IQS18] Lemma 4.1), the main loop ([IQS18] Theorem 1.5), a Bareiss-based rank routine, and explicit bit bounds on every number formed |
-| [Algorithm/ShrunkIQS.lean](ShortestVectorLIP/Algorithm/ShrunkIQS.lean) | The smallest-shrunk-subspace oracle `iqsShrunkSubspaceOracle`: a blow-up certificate from [IQS18]'s algorithm, the second Wong sequence ([FSG23] Lemmas 6.3 and 6.6) and the orthogonal projector with [FSG23] Theorem 3.14's denominator bound; [FSG23] stays a cited result until the word-RAM code is done |
+| [ShrunkSubspace/](ShortestVectorLIP/ShrunkSubspace/) `Defs`, `Wong`, `BlowUp`, `Transfer`, `SmallCertificate`, `WongBounds`, `Projector`, `DenominatorBound`, `FromCertificate` | The smallest shrunk subspace of Lemma 7, which the paper cites from [FSG23]: second Wong sequences and blow-ups ([IKQS15], [IQS17], [FSG23] §6), the certificate theorem and its transfer from `ℚ` to `ℂ`, and [FSG23] Theorem 3.14 (the denominator bound of the orthogonal projector) |
+| [ShrunkSubspace/IQS/](ShortestVectorLIP/ShrunkSubspace/IQS/) (33 files) | The deterministic algorithm of [IQS18], with [IQS17] and [IKQS15]: rank increment through second Wong sequences and a pencil lemma, data reduction with rank tests on a grid, `ℚ(ζ_d)` and the Kummer extension, the explicit cyclic algebra (a division ring with centre `K(Z)` and dimension `d²`, proved directly instead of through Lam's book), rank divisibility, the constructive regularity lemma ([IQS18] Lemma 4.1), the main loop ([IQS18] Theorem 1.5), a Bareiss-based rank routine, and explicit bit bounds on every number formed, including those that only the word-RAM code forms |
+| [Algorithm/ShrunkIQS.lean](ShortestVectorLIP/Algorithm/ShrunkIQS.lean) | The smallest-shrunk-subspace oracle `iqsShrunkSubspaceOracle`: a blow-up certificate from [IQS18]'s algorithm, the second Wong sequence ([FSG23] Lemmas 6.3 and 6.6) and the orthogonal projector with [FSG23] Theorem 3.14's denominator bound; `CitedResults.SO` |
+| [WordRAM/IQS/](ShortestVectorLIP/WordRAM/IQS/) (105 files, `IqsAssembly`) | The algorithm of [IQS18] and the oracle on the word RAM: the Bareiss finder and the linear algebra derived from it, blow-up matrices, the rank increment, `ℚ(ζ_d)` and the evaluations at grid points, data reduction with the grid tests, the window loop of the regularity lemma, the main loop and the projector, `iqsShrunkSubspaceCode : ShrunkSubspaceCode iqsShrunkSubspaceOracle` within `(2883 (s + 1))^2883` instructions; `CitedResults.CS` |
 | [Algorithm/FactorLLL82.lean](ShortestVectorLIP/Algorithm/FactorLLL82.lean) | The factoring oracle `lll82FactorOracle` implemented by algorithm (3.5) of [LLL82], with the output-size bound of its word-RAM contract; `CitedResults.FO` |
 | [WordRAM/Factoring/](ShortestVectorLIP/WordRAM/Factoring/) `PolyW1`–`PolyW6`, `IntPolyW1`–`IntPolyW6`, `SmallPrimeW`, `BerlekampW1`–`BerlekampW13`, `HenselW1`–`HenselW7`, `FactorGlueW1`–`FactorGlueW2` | The polynomial tools on the word RAM: arithmetic over `ℤ` and over `𝔽_p`, the least prime not dividing a given integer, Berlekamp's algorithm and Hensel lifting, each with an explicit polynomial time bound |
 | [WordRAM/FactorLA/](ShortestVectorLIP/WordRAM/FactorLA/) `DerivW`, `PickW`, `SylTableW`, `SylvesterW`, `GcdTableW`, `GcdRowW` | The derivative, the absolute value of the resultant `R(f, f′)` and the gcd row on the word RAM, by Bareiss elimination |
