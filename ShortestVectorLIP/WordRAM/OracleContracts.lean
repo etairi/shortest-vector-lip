@@ -7,14 +7,21 @@ import ShortestVectorLIP.WordRAM.Groups.Perm
 /-!
 # Word-RAM contracts for the cited algorithms
 
-The final theorem of the formalization takes, for each algorithm cited by the paper, the
-hypothesis that some word-RAM program computes the function of the corresponding Level-F oracle
-(`Algorithm/Oracles.lean`, `Algorithm/CitedOracles.lean`) within the cited time bound:
-`∃ (O : …Oracle) (C : …Code O), True`. This module states these contracts, one structure
-`…Code O` per cited algorithm. It proves no numbered lemma of the paper; it fixes the cost
-hypotheses behind Lemma 1 ([KB79]), Lemma 2 and Theorem 2 ([MV13]), Lemma 7 ([FSG23]), Lemmas 9
-and 10 ([KL90], [LST26]), Lemma 15 ([LLL82]), Corollary 1 ([SW19]) and Step 1 of `Shell_D`
-([Bab16]).
+For each algorithm cited by the paper, this module states the contract of a word-RAM program
+computing the function of the corresponding Level-F oracle (`Algorithm/Oracles.lean`,
+`Algorithm/CitedOracles.lean`) within the cited time bound, one structure `…Code O` per cited
+algorithm. It proves no numbered lemma of the paper; it fixes the costs behind Lemma 1 ([KB79]),
+Lemma 2 and Theorem 2 ([MV13]), Lemma 7 ([FSG23]), Lemmas 9 and 10 ([KL90], [LST26]), Lemma 15
+([LLL82]), Corollary 1 ([SW19]) and Step 1 of `Shell_D` ([Bab16]).
+
+Four of these algorithms are implemented, and their word-RAM codes meet the contracts: the
+modular Hermite normal form for [KB79] (`Algorithm/HNFMod.lean`, `WordRAM.hnfModCode`), the
+Voronoi cell algorithm of [MV13] (`Algorithm/VoronoiMV13.lean`, `WordRAM.mv13VoronoiCode`), the
+deterministic algorithm of [IQS18] for [FSG23] (`Algorithm/ShrunkIQS.lean`,
+`WordRAM.iqsShrunkSubspaceCode`) and the factoring algorithm (3.5) of [LLL82]
+(`Algorithm/FactorLLL82.lean`, `WordRAM.lll82FactorCode`). For the other cited algorithms
+([KL90], [LST26], [SW19], [Bab16]) the final theorem takes the hypothesis that some program meets
+the contract: `∃ (O : …Oracle) (C : …Code O), True`.
 
 ## Conventions (those of `docs/BIGNUM_BRIEF.md`)
 
@@ -36,10 +43,12 @@ output otherwise defines `O.run` everywhere.
 
 ## Bounds and size measures
 
-* `citedPolyBound c s = (c (s + 1))^c` for [KB79], [LLL82], [FSG23], [KL90] (each problem) and
-  [LST26]; `citedExpPolyBound c k s = 2^{c k} (c (s + 1))^c` for [MV13] (`k` the number of rows of
-  the basis, its rank) and [SW19] (`k` the size `N` of the ground set);
-  `citedQuasiPolyBound c n = 2^{c (log₂ (n + 2))^c}` for [Bab16] (`n` the number of vertices).
+* `citedPolyBound c s = (c (s + 1))^c` for `SquareHNFCode`, `FactorCode`, `ShrunkSubspaceCode`,
+  the four [KL90] codes and `SimpleQuotientRepCode`;
+  `citedExpPolyBound c k s = 2^{c k} (c (s + 1))^c` for `VoronoiCode` (`k` the number of rows of
+  the basis, its rank) and `CanonLabelingCode` (`k` the size `N` of the ground set);
+  `citedQuasiPolyBound c n = 2^{c (log₂ (n + 2))^c}` for `GraphIsoCode` (`n` the number of
+  vertices).
 * Sizes count bits (`intBitSize z = ⌊log₂ |z|⌋ + 1`, `ratBits`), not digits, plus dimensions:
   `intMatSize`, `intVecListSize`, `intMatFamilySize`, `intListSize`, `intListListSize`,
   `ratMatSize`; for permutation groups the degree plus the numbers of generators
@@ -63,13 +72,14 @@ matrix as an `IntTableAt` table, shared with the I/O conventions of `WordRAM/IO.
 
 ## Contracts
 
-`SquareHNFCode` ([KB79]), `VoronoiCode` ([MV13]), `FactorCode` ([LLL82]),
-`ShrunkSubspaceCode` ([FSG23]), `QuotientCentralizerCode`, `QuotientChiefSeriesCode`,
-`QuotientSocleCode`, `QuotientSolvableRadicalCode` ([KL90] P6(i), P11(iii), P15(i), P16(i)),
-`SimpleQuotientRepCode` ([LST26]), `CanonLabelingCode` ([SW19]), `GraphIsoCode` ([Bab16]). Each
-has `exec_rename`, the contract for the program run in an injectively renamed register bank
-(`CitedRun.rename`, from cslib-frontier's `ExecWithin.rename_post`). Constructive membership is
-stated elsewhere (`WordRAM/Groups/Orbit.lean`).
+Met by the implemented codes: `SquareHNFCode` ([KB79]), `VoronoiCode` ([MV13]), `FactorCode`
+([LLL82]), `ShrunkSubspaceCode` ([FSG23]). Hypotheses of the final theorem:
+`QuotientCentralizerCode`, `QuotientChiefSeriesCode`, `QuotientSocleCode`,
+`QuotientSolvableRadicalCode` ([KL90] P6(i), P11(iii), P15(i), P16(i)), `SimpleQuotientRepCode`
+([LST26]), `CanonLabelingCode` ([SW19]), `GraphIsoCode` ([Bab16]). Each has `exec_rename`, the
+contract for the program run in an injectively renamed register bank (`CitedRun.rename`, from
+cslib-frontier's `ExecWithin.rename_post`). Constructive membership is stated elsewhere
+(`WordRAM/Groups/Orbit.lean`).
 -/
 
 namespace ShortestVectorLIP.WordRAM

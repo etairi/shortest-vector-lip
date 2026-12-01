@@ -1978,7 +1978,7 @@ theorem final_exp_le (C : ℕ) {w : ℕ} (hw : 1 ≤ w) : 24 * w + expRest C w (
   have hl1 : 1 ≤ l := one_le_clog hw
   have h2w : 2 * w ≤ 2 ^ l := two_mul_le_two_pow_clog w
   have h4w : 2 ^ l ≤ 4 * w := by
-    have h := Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) (x := 2 * w) (by omega)
+    have h := Nat.pow_pred_clog_lt_self (b := 2) (x := 2 * w) (by omega)
     rw [← hl] at h
     have : 2 ^ l = 2 * 2 ^ l.pred := by
       rw [← pow_succ']

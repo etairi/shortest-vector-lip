@@ -312,7 +312,7 @@ private lemma nat_card_centralizer_mulEquiv_apply {G H : Type*} [Group G] [Group
     (φ : G ≃* H) (g : G) :
     Nat.card (Subgroup.centralizer {φ g}) = Nat.card (Subgroup.centralizer {g}) := by
   refine (Nat.card_congr (φ.toEquiv.subtypeEquiv fun x => ?_)).symm
-  simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
+  simp only [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MulEquiv.toEquiv_eq_coe,
     MulEquiv.coe_toEquiv, ← map_mul, φ.injective.eq_iff]
 
 private lemma cycleType_eq_replicate_of_orderOf_eq_three {p : Perm α} (hp : orderOf p = 3) :
@@ -367,8 +367,8 @@ private lemma two_mul_nat_card_centralizer_alternatingGroup {g : alternatingGrou
   have hmap : (Subgroup.centralizer {g}).map (alternatingGroup α).subtype =
       alternatingGroup α ⊓ C := by
     ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_inf,
-      Subgroup.coe_subtype, C]
+    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      Subgroup.mem_inf, Subgroup.coe_subtype, C]
     constructor
     · rintro ⟨y, hy, rfl⟩
       exact ⟨y.2, by simpa using congrArg Subtype.val hy⟩

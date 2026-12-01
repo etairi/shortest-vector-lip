@@ -96,10 +96,10 @@ last sentence) is not part of the balanced-split interface and is proved separat
 ## Requirements
 
 - `elan` and Lake
-- the Lean version in `lean-toolchain` (`v4.36.0-rc2`), the toolchain of cslib-frontier
+- the Lean version in `lean-toolchain` (`v4.36.0`), the toolchain of Mathlib's `v4.36.0` tag
 
-Mathlib and cslib are pinned transitively through cslib-frontier; all revisions are recorded in
-`lake-manifest.json`.
+Mathlib is pinned in `lakefile.lean` to its `v4.36.0` tag; cslib is pinned transitively through
+cslib-frontier; all revisions are recorded in `lake-manifest.json`.
 
 ## Build
 
@@ -236,6 +236,8 @@ and `Quot.sound`.
 ## Dependencies and Licensing
 
 cslib-frontier is pinned to commit `8d2c13693386a60dd7ea085d3fb64f1fde9bd17f`; it supplies the
-word-RAM model and the standard encodings, and pins cslib and Mathlib.
+word-RAM model and the standard encodings, and pins cslib. Mathlib is pinned separately to its
+`v4.36.0` tag, commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, overriding the Mathlib pinned by
+cslib-frontier.
 
 This repository is licensed under Apache License 2.0; see [`LICENSE`](LICENSE).

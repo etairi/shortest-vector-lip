@@ -1832,7 +1832,7 @@ theorem one_le_logb_two_mul {w : ℕ} (hw : 1 ≤ w) : 1 ≤ Real.logb 2 (2 * w)
 theorem clog_le_two_mul_logb {w : ℕ} (hw : 1 ≤ w) :
     (Nat.clog 2 (2 * w) : ℝ) ≤ 2 * Real.logb 2 (2 * w) := by
   have hpos : 0 < Nat.clog 2 (2 * w) := Nat.clog_pos (by norm_num) (by omega)
-  have hlt := Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) (x := 2 * w) (by omega)
+  have hlt := Nat.pow_pred_clog_lt_self (b := 2) (x := 2 * w) (by omega)
   have h1 : ((Nat.clog 2 (2 * w)).pred : ℝ) < Real.logb 2 (2 * w) := by
     rw [Real.lt_logb_iff_rpow_lt (by norm_num) (by positivity), Real.rpow_natCast]
     exact_mod_cast hlt

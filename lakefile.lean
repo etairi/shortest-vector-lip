@@ -6,11 +6,20 @@ package «shortest-vector-lip-certificate» where
   version := v!"0.1.0"
   leanOptions := #[⟨`autoImplicit, false⟩, ⟨`relaxedAutoImplicit, false⟩]
 
--- The word-RAM model comes from cslib-frontier. Mathlib and cslib are pinned transitively
--- through cslib-frontier's manifest; they are never pinned separately here.
+-- The word-RAM model comes from cslib-frontier. cslib is pinned transitively through
+-- cslib-frontier's manifest.
 require «cslib-frontier» from git
   "https://github.com/cslib-community/cslib-frontier.git" @
     "8d2c13693386a60dd7ea085d3fb64f1fde9bd17f"
+
+-- Mathlib is pinned separately, to its `v4.36.0` tag, overriding the Mathlib that
+-- cslib-frontier's manifest pins. Lake resolves the root's own requires before any inherited pin,
+-- and reads the manifests of the root's dependencies starting from the last `require`. Keep this
+-- `require` last, so that Mathlib's manifest also pins batteries, aesop, Qq and its other
+-- dependencies.
+require mathlib from git
+  "https://github.com/leanprover-community/mathlib4" @
+    "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 -- Every proof module is an explicit root, so each one is built and checked independently.
 @[default_target]

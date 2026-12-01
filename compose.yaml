@@ -9,4 +9,4 @@ services:
 
 volumes:
   lake-cache:
-    name: shortest-vector-lip_lake-cache-436-rc2
+    name: shortest-vector-lip_lake-cache-436
