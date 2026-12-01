@@ -442,6 +442,18 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.WordRAM.FactorLLL82.Factor35,
     `ShortestVectorLIP.WordRAM.FactorLLL82.Closed2,
     `ShortestVectorLIP.WordRAM.FactorLLL82.Top,
+    `ShortestVectorLIP.MV13.Algorithms,
+    `ShortestVectorLIP.MV13.Basic,
+    `ShortestVectorLIP.MV13.Bounds,
+    `ShortestVectorLIP.MV13.CellGeometry,
+    `ShortestVectorLIP.MV13.Covering,
+    `ShortestVectorLIP.MV13.CVPP,
+    `ShortestVectorLIP.MV13.GSBridge,
+    `ShortestVectorLIP.MV13.IntLattice,
+    `ShortestVectorLIP.MV13.RankReduce,
+    `ShortestVectorLIP.MV13.Relevant,
+    `ShortestVectorLIP.MV13.VoronoiCell,
+    `ShortestVectorLIP.Algorithm.VoronoiMV13,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
