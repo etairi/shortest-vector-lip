@@ -532,6 +532,31 @@ import ShortestVectorLIP.ShrunkSubspace.SmallCertificate
 import ShortestVectorLIP.ShrunkSubspace.Transfer
 import ShortestVectorLIP.ShrunkSubspace.Wong
 import ShortestVectorLIP.ShrunkSubspace.WongBounds
+import ShortestVectorLIP.WordRAM.MV13.Basic
+import ShortestVectorLIP.WordRAM.MV13.Code
+import ShortestVectorLIP.WordRAM.MV13.CostW
+import ShortestVectorLIP.WordRAM.MV13.Cvpp2W
+import ShortestVectorLIP.WordRAM.MV13.CvppF
+import ShortestVectorLIP.WordRAM.MV13.CvppW
+import ShortestVectorLIP.WordRAM.MV13.IndepW
+import ShortestVectorLIP.WordRAM.MV13.IntOpsW
+import ShortestVectorLIP.WordRAM.MV13.LevelF
+import ShortestVectorLIP.WordRAM.MV13.LevelsW
+import ShortestVectorLIP.WordRAM.MV13.MainW
+import ShortestVectorLIP.WordRAM.MV13.MapW
+import ShortestVectorLIP.WordRAM.MV13.MonoW
+import ShortestVectorLIP.WordRAM.MV13.OutW
+import ShortestVectorLIP.WordRAM.MV13.RankReduceW
+import ShortestVectorLIP.WordRAM.MV13.RRIterF
+import ShortestVectorLIP.WordRAM.MV13.ScanW
+import ShortestVectorLIP.WordRAM.MV13.Specs
+import ShortestVectorLIP.WordRAM.MV13.TargetW
+import ShortestVectorLIP.WordRAM.MV13.TopW
+import ShortestVectorLIP.WordRAM.MV13.V1W
+import ShortestVectorLIP.WordRAM.MV13.VFilterF
+import ShortestVectorLIP.WordRAM.MV13.VFilterW
+import ShortestVectorLIP.WordRAM.MV13.VRelevantF
+import ShortestVectorLIP.WordRAM.MV13.VRelevantW
 
 /-!
 # ShortestVectorLIP
