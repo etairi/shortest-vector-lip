@@ -26,10 +26,10 @@ paper cites rather than proves, each stated as close to its source as possible:
   finite simple groups, as do [Bab16], [KL90] and [LST26] below. So does the proof of [HM16] as
   stated, through its case of almost quasisimple groups; the formalization applies [HM16] only to
   solvable groups, where that case does not arise;
-- for each of nine cited algorithms, an executable oracle with its specification together with a
-  word-RAM code meeting a contract with the cited running time: [MV13] (Voronoi cells), [FSG23]
-  (shrunk subspaces), [Bab16] (graph isomorphism), [SW19] (canonical labeling), four
-  quotient-group algorithms of [KL90] (P16, P15, P11, P6) and [LST26].
+- for each of eight cited algorithms, an executable oracle with its specification together with a
+  word-RAM code meeting a contract with the cited running time: [FSG23] (shrunk subspaces),
+  [Bab16] (graph isomorphism), [SW19] (canonical labeling), four quotient-group algorithms of
+  [KL90] (P16, P15, P11, P6) and [LST26].
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
 (`nonempty_citedResults_iff`). Jordan's theorem in its original form, [Col07] Corollary 3, which
@@ -68,7 +68,11 @@ resultant and the least prime not dividing it, Berlekamp's algorithm, Hensel lif
 of (2.6), Propositions (2.5)–(2.16), the algorithms (3.1), (3.3), (3.5) and Theorem (3.6)), with
 gcds by fraction-free elimination instead of the subresultant algorithm, and
 `WordRAM/FactorLLL82/` runs it on the word RAM within `(33 (s + 1))^33` instructions for an input
-of size `s`. Everything else is proved:
+of size `s`. The Voronoi-relevant vectors, which the paper cites from [MV13], are computed by the
+deterministic Voronoi cell algorithm of Micciancio and Voulgaris: [`MV13/`](ShortestVectorLIP/MV13/)
+formalizes §§2–4 of their full version (with the call on `2B_n` that their printed Algorithm 2
+needs), and `WordRAM/MV13/` runs it on the word RAM within `2^{32 k} (32 (s + 1))^32` instructions
+for rank `k` and input size `s`. Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
@@ -192,7 +196,8 @@ and `Quot.sound`.
 | [Factoring/](ShortestVectorLIP/Factoring/) `PolyList`, `SmallPrime`, `Resultant`, `Berlekamp`, `Hensel` | Polynomial tools for the factoring algorithm (3.5) of [LLL82], importing only Mathlib and cslib-frontier's Bareiss elimination: polynomial arithmetic on coefficient lists, Mignotte's bound, the resultant `R(f, f′)` and the squarefree decomposition, the least prime not dividing `R(f, f′)` with a bound polynomial in `n` and `log ‖f‖`, Berlekamp's algorithm over `𝔽_p`, and Hensel lifting with uniqueness |
 | [Factoring/](ShortestVectorLIP/Factoring/) `Lattice`, `Prop27`, `ShortVectors`, `Algorithm`, `Correct`, `Calls`, `Sizes` | §§2–3 of [LLL82] with LLL82's proofs: (2.5), the lattice `L` of (2.6) with `d(L) = p^{kl}`, (2.7), Mignotte's bound `‖g‖² ≤ C(2m, m)·‖f‖²`, (2.13) and (2.16) for reduced bases, each real condition with an equivalent integer test; the algorithms (3.1), (3.3) and (3.5), Theorem (3.6) (`factor35_spec`: irreducible factors with product `±f`), and explicit bounds, polynomial in `n` and `log ‖f‖₁`, on every subroutine call |
 | [MV13/](ShortestVectorLIP/MV13/) `Basic`, `Relevant`, `CellGeometry`, `Covering`, `GSBridge`, `IntLattice`, `Algorithms`, `CVPP`, `RankReduce`, `VoronoiCell`, `Bounds` | §§2–4 of [MV13], the deterministic Voronoi cell algorithm: Voronoi's characterization of relevant vectors (Theorem 3.2), Lemmas 3.4–3.7, CVPP (Lemma 4.1, Theorem 4.2), RankReduce on an LLL-reduced basis (Lemmas 4.6–4.7), VRelevant with the repaired call on `2B_n` (Lemma 4.8), VFilter (Lemma 4.9) and Theorem 4.10, as computable functions over `ℤ` and `ℚ` with explicit bounds on iterations and sizes |
-| [Algorithm/VoronoiMV13.lean](ShortestVectorLIP/Algorithm/VoronoiMV13.lean) | The Voronoi oracle `mv13VoronoiOracle` implemented by the algorithm of [MV13], with the output-size bound of its word-RAM contract; [MV13] stays a cited result until the word-RAM code is done |
+| [Algorithm/VoronoiMV13.lean](ShortestVectorLIP/Algorithm/VoronoiMV13.lean) | The Voronoi oracle `mv13VoronoiOracle` implemented by the algorithm of [MV13], with the output-size bound of its word-RAM contract; `CitedResults.VO` |
+| [WordRAM/MV13/](ShortestVectorLIP/WordRAM/MV13/) (25 files, `Code`) | The Voronoi cell algorithm on the word RAM: the independence test, LLL preprocessing, RankReduce, CVPP, VRelevant and VFilter, `mv13VoronoiCode : VoronoiCode mv13VoronoiOracle` within `2^{32 k} (32 (s + 1))^32` instructions; `CitedResults.CV` |
 | [ShrunkSubspace/](ShortestVectorLIP/ShrunkSubspace/) `Defs`, `Wong`, `BlowUp`, `Transfer`, `SmallCertificate`, `WongBounds`, `Projector`, `DenominatorBound`, `FromCertificate` | Toward replacing [FSG23] (the smallest shrunk subspace of Lemma 7): second Wong sequences and blow-ups ([IKQS15], [IQS17], [FSG23] §6), the certificate theorem and its transfer from `ℚ` to `ℂ`, and [FSG23] Theorem 3.14 (the denominator bound of the orthogonal projector) |
 | [Algorithm/FactorLLL82.lean](ShortestVectorLIP/Algorithm/FactorLLL82.lean) | The factoring oracle `lll82FactorOracle` implemented by algorithm (3.5) of [LLL82], with the output-size bound of its word-RAM contract; `CitedResults.FO` |
 | [WordRAM/Factoring/](ShortestVectorLIP/WordRAM/Factoring/) `PolyW1`–`PolyW6`, `IntPolyW1`–`IntPolyW6`, `SmallPrimeW`, `BerlekampW1`–`BerlekampW13`, `HenselW1`–`HenselW7`, `FactorGlueW1`–`FactorGlueW2` | The polynomial tools on the word RAM: arithmetic over `ℤ` and over `𝔽_p`, the least prime not dividing a given integer, Berlekamp's algorithm and Hensel lifting, each with an explicit polynomial time bound |

@@ -9,6 +9,7 @@ import ShortestVectorLIP.WordRAM.Groups.SchreierSimsW6
 import ShortestVectorLIP.WordRAM.Lattice.HNFModW6
 import ShortestVectorLIP.Groups.Jordan
 import ShortestVectorLIP.WordRAM.FactorLLL82.Top
+import ShortestVectorLIP.WordRAM.MV13.Code
 
 /-!
 # The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
@@ -20,11 +21,12 @@ RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 * **the cited results** (`CitedResults`): the four structural results on finite groups of
   `Cited/Structural.lean` that the proofs use ([HM16], [GK00], [Rob24], [Col07] Theorem A; Jordan's
   theorem [Col07, Corollary 3] is proved, with Müller's bound `25^{n²}`, in `Groups/Jordan.lean`,
-  and `CitedResults.collins3` gives it), and, for each of the nine cited algorithms, a
+  and `CitedResults.collins3` gives it), and, for each of the eight cited algorithms, a
   Level-F oracle (function and specification) together with a word-RAM code meeting its contract
-  (`WordRAM/OracleContracts.lean`); constructive membership, the Hermite normal form and factoring
-  over `ℚ` are implemented (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`,
-  `CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`);
+  (`WordRAM/OracleContracts.lean`); constructive membership, the Hermite normal form, factoring
+  over `ℚ` and the Voronoi-relevant vectors are implemented (`CitedResults.MO`, `CitedResults.MC`,
+  `CitedResults.O`, `CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`,
+  `CitedResults.CV`);
 * **the remaining word-RAM pieces** (`RemainingCodes`; built in `FinalCompose.lean`,
   `FinalCompose2.lean` and `Cost/`, from which `Main.lean` concludes): the codes of Step 4 (one per
   instance, with the same code part on all instances), the code parts and per-instance contracts of
@@ -269,11 +271,13 @@ finite groups used by the proofs (`Cited/Structural.lean`), and, for each algori
 cites, a Level-F oracle (`Algorithm/Oracles.lean`, `Algorithm/CitedOracles.lean`: a function with
 its specification) together with a word-RAM code computing that function within the cited bound
 (`WordRAM/OracleContracts.lean`). Constructive membership, which the paper cites from [KL90], the
-Hermite normal form, which it cites from [KB79], and factoring over `ℚ`, which it cites from
-[LLL82], are implemented instead: `CitedResults.MO`, `CitedResults.MC` are the Schreier–Sims oracle
-and its word-RAM code, `CitedResults.O`, `CitedResults.CH` the modular Hermite normal form and its
-word-RAM code, and `CitedResults.FO`, `CitedResults.CF` the factoring algorithm (3.5) of [LLL82]
-and its word-RAM code. An element exists exactly
+Hermite normal form, which it cites from [KB79], factoring over `ℚ`, which it cites from [LLL82],
+and the Voronoi-relevant vectors, which it cites from [MV13], are implemented instead:
+`CitedResults.MO`, `CitedResults.MC` are the Schreier–Sims oracle and its word-RAM code,
+`CitedResults.O`, `CitedResults.CH` the modular Hermite normal form and its word-RAM code,
+`CitedResults.FO`, `CitedResults.CF` the factoring algorithm (3.5) of [LLL82] and its word-RAM
+code, and `CitedResults.VO`, `CitedResults.CV` the Voronoi cell algorithm of [MV13] and its
+word-RAM code. An element exists exactly
 when every cited statement holds (`nonempty_citedResults_iff`). The
 structural results [HM16], [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
 [Col07, Theorem A] through Lemma 12 (Lemma 16 only). Jordan's theorem [Col07, Corollary 3], which
@@ -298,11 +302,6 @@ structure CitedResults where
   `(n + 1)!` for `n ≥ 71`. Used in Lemma 12 (`exists_jordanSectionBound`), with Jordan's theorem
   for every `n` (`CitedResults.collins3`, proved). -/
   collinsA : CollinsTheoremA
-  /-- **[MV13, Sec. 2 and Thm. 4.10 of the full version]** (`VoronoiOracle`): the Voronoi-relevant
-  vectors of a lattice given by an integer basis. Used in Lemma 2 and Theorem 2. -/
-  VO : VoronoiOracle
-  /-- Its word-RAM code (`VoronoiCode`, time `2^{c k} (c (s + 1))^c` for rank `k` and size `s`). -/
-  CV : VoronoiCode VO
   /-- **[FSG23, Thms. 3.14–3.15]** (RoundSubspaces, `ShrunkSubspaceOracle`): the smallest shrunk
   subspace of a space of integer matrices, by its rational orthogonal projector. Used in Lemma 7. -/
   SO : ShrunkSubspaceOracle
@@ -348,7 +347,6 @@ results ([HM16], [GK00], [Rob24], [Col07] Theorem A), and for each cited algorit
 together with a word-RAM code meeting its contract. -/
 theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
     (HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA) ∧
-    (∃ O : VoronoiOracle, Nonempty (VoronoiCode O)) ∧
     (∃ O : ShrunkSubspaceOracle, Nonempty (ShrunkSubspaceCode O)) ∧
     (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) ∧
     (∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O)) ∧
@@ -360,13 +358,13 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
   constructor
   · rintro ⟨h⟩
     exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.collinsA⟩,
-      ⟨h.VO, ⟨h.CV⟩⟩, ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
+      ⟨h.SO, ⟨h.CS⟩⟩, ⟨h.GO, ⟨h.CG⟩⟩,
       ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
       ⟨h.O11, ⟨h.C11⟩⟩, ⟨h.O6, ⟨h.C6⟩⟩, ⟨h.OL, ⟨h.CQ⟩⟩⟩
-  · rintro ⟨⟨h1, h2, h3, h4⟩, ⟨VO, ⟨CV⟩⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
+  · rintro ⟨⟨h1, h2, h3, h4⟩, ⟨SO, ⟨CS⟩⟩, ⟨GO, ⟨CG⟩⟩,
       ⟨CL, ⟨CLC⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
       ⟨O6, ⟨C6⟩⟩, ⟨OL, ⟨CQ⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, h4, VO, CV, SO, CS, GO, CG, CL, CLC, P16,
+    exact ⟨⟨h1, h2, h3, h4, SO, CS, GO, CG, CL, CLC, P16,
       CP, O15, C15, O11, C11, O6, C6, OL, CQ⟩⟩
 
 namespace CitedResults
@@ -430,6 +428,23 @@ instructions for an input of size `s`, transported along `FO_eq`. It is not used
 the remaining codes of Step 4. -/
 def CF (h : CitedResults) : FactorCode h.FO :=
   cast (congrArg FactorCode (FO_eq h).symm) WordRAM.lll82FactorCode
+
+/-- **The Voronoi-relevant vectors are not a hypothesis**: the deterministic Voronoi cell algorithm
+of [MV13, Sec. 2–4 and Thm. 4.10 of the full version] (`Algorithm/VoronoiMV13.lean`,
+`Algorithm.mv13VoronoiOracle`: LLL preprocessing, RankReduce, CVPP, VRelevant on `2B_n`, VFilter),
+used in Lemma 2 and Theorem 2. Irreducible like `MO`; `VO_eq` gives its value. -/
+@[irreducible] def VO (_h : CitedResults) : VoronoiOracle := Algorithm.mv13VoronoiOracle
+
+/-- The value of `CitedResults.VO`. -/
+theorem VO_eq (h : CitedResults) : h.VO = Algorithm.mv13VoronoiOracle := by
+  unfold VO
+  rfl
+
+/-- The word-RAM code of the Voronoi cell algorithm (`WordRAM/MV13/Code.lean`), within
+`2^{32 k} (32 (s + 1))^32` instructions for rank `k` and input size `s`, transported along
+`VO_eq`. -/
+def CV (h : CitedResults) : VoronoiCode h.VO :=
+  cast (congrArg VoronoiCode (VO_eq h).symm) WordRAM.mv13VoronoiCode
 
 /-- **The point filter of the final theorem** (Corollary 1, Level F): `pointFilterOf` (Lemma 10
 from [HM16], [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of [SW19])
