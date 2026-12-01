@@ -523,6 +523,15 @@ import ShortestVectorLIP.MV13.RankReduce
 import ShortestVectorLIP.MV13.Relevant
 import ShortestVectorLIP.MV13.VoronoiCell
 import ShortestVectorLIP.Algorithm.VoronoiMV13
+import ShortestVectorLIP.ShrunkSubspace.BlowUp
+import ShortestVectorLIP.ShrunkSubspace.Defs
+import ShortestVectorLIP.ShrunkSubspace.DenominatorBound
+import ShortestVectorLIP.ShrunkSubspace.FromCertificate
+import ShortestVectorLIP.ShrunkSubspace.Projector
+import ShortestVectorLIP.ShrunkSubspace.SmallCertificate
+import ShortestVectorLIP.ShrunkSubspace.Transfer
+import ShortestVectorLIP.ShrunkSubspace.Wong
+import ShortestVectorLIP.ShrunkSubspace.WongBounds
 
 /-!
 # ShortestVectorLIP
