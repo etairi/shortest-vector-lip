@@ -557,6 +557,35 @@ import ShortestVectorLIP.WordRAM.MV13.VFilterF
 import ShortestVectorLIP.WordRAM.MV13.VFilterW
 import ShortestVectorLIP.WordRAM.MV13.VRelevantF
 import ShortestVectorLIP.WordRAM.MV13.VRelevantW
+import ShortestVectorLIP.ShrunkSubspace.IQS.BareissFinder
+import ShortestVectorLIP.ShrunkSubspace.IQS.BlowUpIndex
+import ShortestVectorLIP.ShrunkSubspace.IQS.BoundsBase
+import ShortestVectorLIP.ShrunkSubspace.IQS.BoundsBaseBits
+import ShortestVectorLIP.ShrunkSubspace.IQS.BoundsBaseLoop
+import ShortestVectorLIP.ShrunkSubspace.IQS.BoundsChain
+import ShortestVectorLIP.ShrunkSubspace.IQS.BoundsChainInc
+import ShortestVectorLIP.ShrunkSubspace.IQS.BoundsChainLoop
+import ShortestVectorLIP.ShrunkSubspace.IQS.CycBounds
+import ShortestVectorLIP.ShrunkSubspace.IQS.CyclicAlgebra
+import ShortestVectorLIP.ShrunkSubspace.IQS.CyclicData
+import ShortestVectorLIP.ShrunkSubspace.IQS.Cyclotomic
+import ShortestVectorLIP.ShrunkSubspace.IQS.DataReduction
+import ShortestVectorLIP.ShrunkSubspace.IQS.DivisionRank
+import ShortestVectorLIP.ShrunkSubspace.IQS.GreedyFinder
+import ShortestVectorLIP.ShrunkSubspace.IQS.Kummer
+import ShortestVectorLIP.ShrunkSubspace.IQS.LinAlgF
+import ShortestVectorLIP.ShrunkSubspace.IQS.MainLoop
+import ShortestVectorLIP.ShrunkSubspace.IQS.MainLoopConcrete
+import ShortestVectorLIP.ShrunkSubspace.IQS.Minors
+import ShortestVectorLIP.ShrunkSubspace.IQS.PathExtraction
+import ShortestVectorLIP.ShrunkSubspace.IQS.Pencil
+import ShortestVectorLIP.ShrunkSubspace.IQS.RankIncrement
+import ShortestVectorLIP.ShrunkSubspace.IQS.Regularity
+import ShortestVectorLIP.ShrunkSubspace.IQS.RegularitySpec
+import ShortestVectorLIP.ShrunkSubspace.IQS.RoundUpBounds
+import ShortestVectorLIP.ShrunkSubspace.IQS.RoundUpRank
+import ShortestVectorLIP.ShrunkSubspace.IQS.ZeroPad
+import ShortestVectorLIP.Algorithm.ShrunkIQS
 
 /-!
 # ShortestVectorLIP
