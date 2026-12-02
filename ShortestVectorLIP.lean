@@ -724,6 +724,32 @@ import ShortestVectorLIP.Algorithm.SW19.SpecSat
 import ShortestVectorLIP.Algorithm.SW19.Toolkit
 import ShortestVectorLIP.Algorithm.SW19.ToolkitCost
 import ShortestVectorLIP.Algorithm.CanonSW19
+import ShortestVectorLIP.Algorithm.SW19.SizesCalls
+import ShortestVectorLIP.Algorithm.SW19.SizesInv
+import ShortestVectorLIP.Algorithm.SW19.SizesSteps
+import ShortestVectorLIP.WordRAM.SW19.KeysW1
+import ShortestVectorLIP.WordRAM.SW19.KeysW10
+import ShortestVectorLIP.WordRAM.SW19.KeysW2
+import ShortestVectorLIP.WordRAM.SW19.KeysW3
+import ShortestVectorLIP.WordRAM.SW19.KeysW4
+import ShortestVectorLIP.WordRAM.SW19.KeysW5
+import ShortestVectorLIP.WordRAM.SW19.KeysW6
+import ShortestVectorLIP.WordRAM.SW19.KeysW7
+import ShortestVectorLIP.WordRAM.SW19.KeysW8
+import ShortestVectorLIP.WordRAM.SW19.KeysW9
+import ShortestVectorLIP.WordRAM.SW19.Layout
+import ShortestVectorLIP.WordRAM.SW19.ToolBasic
+import ShortestVectorLIP.WordRAM.SW19.ToolBranch
+import ShortestVectorLIP.WordRAM.SW19.ToolCost
+import ShortestVectorLIP.WordRAM.SW19.ToolDouble
+import ShortestVectorLIP.WordRAM.SW19.ToolHalf
+import ShortestVectorLIP.WordRAM.SW19.ToolLift
+import ShortestVectorLIP.WordRAM.SW19.ToolLiftRep
+import ShortestVectorLIP.WordRAM.SW19.ToolMerge
+import ShortestVectorLIP.WordRAM.SW19.ToolMinOrbit
+import ShortestVectorLIP.WordRAM.SW19.ToolRestrEq
+import ShortestVectorLIP.WordRAM.SW19.ToolSubset
+import ShortestVectorLIP.WordRAM.SW19.ToolSwaps
 
 /-!
 # ShortestVectorLIP
