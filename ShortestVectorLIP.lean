@@ -696,6 +696,7 @@ import ShortestVectorLIP.WordRAM.IQS.WongWChain
 import ShortestVectorLIP.WordRAM.IQS.WongWMap
 import ShortestVectorLIP.WordRAM.IQS.WongWPre
 import ShortestVectorLIP.WordRAM.IQS.WongWStep
+import ShortestVectorLIP.Cited.RobinsonJordan
 
 /-!
 # ShortestVectorLIP

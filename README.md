@@ -18,29 +18,33 @@ theorem compactLatticeIsomorphismTheorem_of_citedResults (h : CitedResults) :
 `Quot.sound`). [`CitedResults`](ShortestVectorLIP/Final.lean) bundles exactly the results the
 paper cites rather than proves, each stated as close to its source as possible:
 
-- four structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
-  reducible linear groups), [GK00] (finite nonabelian simple groups are 2-generated), [Rob24]
-  (abelian normal subgroups of index at most `60^{n-1}` in finite linear groups without large
-  alternating composition factors), and [Col07] Theorem A (Jordan's theorem with index at most
-  `(n + 1)!` for `n ≥ 71`). [GK00], [Rob24] and [Col07] Theorem A depend on the classification of
-  finite simple groups, as do [Bab16], [KL90] and [LST26] below. So does the proof of [HM16] as
-  stated, through its case of almost quasisimple groups; the formalization applies [HM16] only to
-  solvable groups, where that case does not arise;
+- three structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
+  reducible linear groups), [GK00] (finite nonabelian simple groups are 2-generated), and [Rob24]
+  Corollary 1.7 (Jordan's theorem in Robinson's form: a finite subgroup of `GL(n, ℂ)` has an
+  abelian normal subgroup of index at most `60^{n-1}`, or else it has an alternating composition
+  factor of degree greater than 151 and an abelian normal subgroup of index at most `(n + 1)!`).
+  [GK00] and [Rob24] depend on the classification of finite simple groups, as do [Bab16], [KL90]
+  and [LST26] below. So does the proof of [HM16] as stated, through its case of almost
+  quasisimple groups; the formalization applies [HM16] only to solvable groups, where that case
+  does not arise;
 - for each of seven cited algorithms, an executable oracle with its specification together with a
   word-RAM code meeting a contract with the cited running time: [Bab16] (graph isomorphism),
   [SW19] (canonical labeling), four quotient-group algorithms of [KL90] (P16, P15, P11, P6) and
   [LST26].
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
-(`nonempty_citedResults_iff`). Jordan's theorem in its original form, [Col07] Corollary 3, which
-Lemma 12 uses for the degrees `n ≤ 70` that Theorem A does not cover, is proved:
+(`nonempty_citedResults_iff`). [Rob24] Corollary 1.7 serves both of its uses in the paper:
+Robinson's bound `60^{n-1}` in Lemma 10 (its first alternative) and Jordan's theorem in Lemma 12,
+where both alternatives give the uniform bound `(2n)^{6n}`
+([`Cited/RobinsonJordan.lean`](ShortestVectorLIP/Cited/RobinsonJordan.lean)). So [Col07] is no
+longer cited. Jordan's theorem in its original form, [Col07] Corollary 3, is also proved:
 [`Groups/Jordan.lean`](ShortestVectorLIP/Groups/Jordan.lean) follows Müller's note [Mul26] (P.
 Müller, *A note about Jordan's bound on the size of finite linear groups*,
 [arXiv:2603.15813](https://arxiv.org/abs/2603.15813)), a variant of Frobenius's argument that uses
 neither the classification nor the spectral theorem, and gives every finite subgroup of `GL(n, ℂ)`
-an abelian normal subgroup of index at most `25^{n²}`. The paper also cites [KP89] (abelian
-quotients of permutation groups of degree `n` have order at most `3^{n/3}`) for Lemma 12. Lemma 14
-uses that bound only through `3^{m/3} ≤ 2^m`, and
+an abelian normal subgroup of index at most `25^{n²}`; Lemma 12 no longer needs it. The paper also
+cites [KP89] (abelian quotients of permutation groups of degree `n` have order at most `3^{n/3}`)
+for Lemma 12. Lemma 14 uses that bound only through `3^{m/3} ≤ 2^m`, and
 [`AbelianQuotientBound.lean`](ShortestVectorLIP/Groups/AbelianQuotientBound.lean)
 proves the weaker `2^n` without [KP89] and without the classification of finite simple groups.
 So [KP89] is not a hypothesis. [KP89] itself is also formalized faithfully in
@@ -225,7 +229,8 @@ and `Quot.sound`.
 | [Algorithm/](ShortestVectorLIP/Algorithm/) `ShellData`, `Dichotomy`, `BranchF`, `GramGraph`, `BaseCosets`, `Step3F`, `GlueF` | Finite side (`Shell_D` Steps 1–3, Lemmas 4, 5, 7) |
 | [Algorithm/](ShortestVectorLIP/Algorithm/) `SLP`, `PermGroups`, `MatrixGroups`, `Cosets`, `TupleTransporter`, `Isotypic` | Group layer (straight-line programs, permutation groups, Lemma 8, compact cosets, Lemmas 11, 15, 17) |
 | [Groups/CentralSimpleIndex.lean](ShortestVectorLIP/Groups/CentralSimpleIndex.lean), [Groups/RadicalBase.lean](ShortestVectorLIP/Groups/RadicalBase.lean) | Lemma 12 (second part) and Lemma 9's existence argument |
-| [Cited/Structural.lean](ShortestVectorLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([HM16], [GK00], [Col07] Theorem A, [Rob24]); the statement of [Col07] Corollary 3, proved in `Groups/Jordan.lean` |
+| [Cited/Structural.lean](ShortestVectorLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([HM16], [GK00]); composition factors and abelian normal subgroups of bounded index; Robinson's bound of Lemma 10, derived from [Rob24] Corollary 1.7; the statements of [Col07] Theorem A and Corollary 3, no longer cited (Corollary 3 is proved in `Groups/Jordan.lean`) |
+| [Cited/RobinsonJordan.lean](ShortestVectorLIP/Cited/RobinsonJordan.lean) | [Rob24] Corollary 1.7 as a hypothesis, with Robinson's bound of Lemma 10, the uniform Jordan bound `(2n)^{6n}` and Jordan's theorem in the form used by Lemmas 12 and 14 derived from it |
 | [Cost/Heights.lean](ShortestVectorLIP/Cost/Heights.lean) | Heights and Lemma 1's bounds |
 | [WordRAM/LinAlg/](ShortestVectorLIP/WordRAM/LinAlg/) `Bareiss`, `RatSolve`, `RatVec`, `Proj`; [WordRAM/Bignum/Rat.lean](ShortestVectorLIP/WordRAM/Bignum/Rat.lean); [WordRAM/IO.lean](ShortestVectorLIP/WordRAM/IO.lean) | Word-RAM rationals, linear algebra and input/output |
 | [Final.lean](ShortestVectorLIP/Final.lean), [FinalCompose.lean](ShortestVectorLIP/FinalCompose.lean), [FinalCompose2.lean](ShortestVectorLIP/FinalCompose2.lean) | `CitedResults`, the guarded oracles, the reduction of Theorem 1 to the remaining codes and their costs |

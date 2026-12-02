@@ -636,6 +636,7 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.WordRAM.IQS.WongWMap,
     `ShortestVectorLIP.WordRAM.IQS.WongWPre,
     `ShortestVectorLIP.WordRAM.IQS.WongWStep,
+    `ShortestVectorLIP.Cited.RobinsonJordan,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
