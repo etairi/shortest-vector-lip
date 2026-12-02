@@ -696,6 +696,34 @@ import ShortestVectorLIP.WordRAM.IQS.WongWChain
 import ShortestVectorLIP.WordRAM.IQS.WongWMap
 import ShortestVectorLIP.WordRAM.IQS.WongWPre
 import ShortestVectorLIP.WordRAM.IQS.WongWStep
+import ShortestVectorLIP.Algorithm.SW19.Basic
+import ShortestVectorLIP.Algorithm.SW19.Branch
+import ShortestVectorLIP.Algorithm.SW19.Classes
+import ShortestVectorLIP.Algorithm.SW19.CLDiag
+import ShortestVectorLIP.Algorithm.SW19.CLHyper
+import ShortestVectorLIP.Algorithm.SW19.CLHyperCorrect
+import ShortestVectorLIP.Algorithm.SW19.CLHyperCost
+import ShortestVectorLIP.Algorithm.SW19.CLHyperMeasure
+import ShortestVectorLIP.Algorithm.SW19.CLInt
+import ShortestVectorLIP.Algorithm.SW19.CLObj
+import ShortestVectorLIP.Algorithm.SW19.CLPoint
+import ShortestVectorLIP.Algorithm.SW19.CLSet
+import ShortestVectorLIP.Algorithm.SW19.CLSetBase
+import ShortestVectorLIP.Algorithm.SW19.CLSetCore
+import ShortestVectorLIP.Algorithm.SW19.CLSetCost
+import ShortestVectorLIP.Algorithm.SW19.CLSetIntr
+import ShortestVectorLIP.Algorithm.SW19.CLSetTrans
+import ShortestVectorLIP.Algorithm.SW19.Framework
+import ShortestVectorLIP.Algorithm.SW19.Keys
+import ShortestVectorLIP.Algorithm.SW19.KeysSer
+import ShortestVectorLIP.Algorithm.SW19.Knot
+import ShortestVectorLIP.Algorithm.SW19.Oracle
+import ShortestVectorLIP.Algorithm.SW19.OracleBound
+import ShortestVectorLIP.Algorithm.SW19.Spec
+import ShortestVectorLIP.Algorithm.SW19.SpecSat
+import ShortestVectorLIP.Algorithm.SW19.Toolkit
+import ShortestVectorLIP.Algorithm.SW19.ToolkitCost
+import ShortestVectorLIP.Algorithm.CanonSW19
 
 /-!
 # ShortestVectorLIP
