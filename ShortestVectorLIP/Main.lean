@@ -12,18 +12,16 @@ every word size `w ≥ k (n + ⌊log₂ b⌋ + 1)`, a correct compact answer for
 within `2^{c n} (b + 1)^c` instructions.
 
 The only hypotheses are the cited results of the paper, bundled in `CitedResults` (`Final.lean`):
-three structural theorems ([HM16], [GK00], [Rob24] Corollary 1.7) and, for each of the seven
+four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the seven
 cited algorithms, an oracle with its specification and a word-RAM code meeting its contract
 ([Bab16], [SW19], the four [KL90] quotient algorithms and [LST26]).
-`nonempty_citedResults_iff` unbundles them. [Rob24, Corollary 1.7] gives both Robinson's bound of
-Lemma 10 and, as in the paper, Jordan's theorem for Lemma 12
-(`exists_jordanSectionBound_of_robinson`, `Cited/RobinsonJordan.lean`), so [Col07] is no longer
-cited. Its Corollary 3, Jordan's theorem in its original form, stays proved with Müller's bound
-`25^{n²}` (`collinsCorollary3_holds`, `Groups/Jordan.lean`), but Lemma 12 no longer uses it. Five
-algorithms the paper cites are implemented instead, so they are not among the hypotheses either:
-constructive membership in permutation groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after
-Knuth, with its word-RAM code `WordRAM/Groups/SchreierSimsW*.lean`), the Hermite normal form of
-[KB79] (`Algorithm/HNFMod.lean`, computed modulo the determinant, with its word-RAM code
+`nonempty_citedResults_iff` unbundles them. Jordan's theorem [Col07, Corollary 3], which Lemma 12
+uses with [Col07, Theorem A], is proved with Müller's bound `25^{n²}` (`collinsCorollary3_holds`,
+`Groups/Jordan.lean`), so it is not among them. Five algorithms the paper cites are
+implemented instead, so they are not among them either: constructive membership in permutation
+groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its word-RAM code
+`WordRAM/Groups/SchreierSimsW*.lean`), the Hermite normal form of [KB79]
+(`Algorithm/HNFMod.lean`, computed modulo the determinant, with its word-RAM code
 `WordRAM/Lattice/HNFModW*.lean`), factoring over `ℚ` by the algorithm of [LLL82]
 (`Algorithm/FactorLLL82.lean`, with `LLL/`, `Factoring/` and the word-RAM code
 `WordRAM/FactorLLL82/`), the Voronoi-relevant vectors by the algorithm of [MV13]
@@ -72,15 +70,15 @@ theorem compactLatticeIsomorphismTheorem_of_nonempty_citedResults (h : Nonempty 
   h.elim compactLatticeIsomorphismTheorem_of_citedResults
 
 /-- **Theorem 1 of the paper on the word RAM, with the cited results as separate hypotheses**: the
-three structural theorems ([HM16], [GK00], [Rob24] Corollary 1.7) and, for each of the seven
+four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the seven
 cited algorithms, an oracle together with a word-RAM code meeting its contract. Constructive
 membership, the Hermite normal form, factoring over `ℚ`, the Voronoi-relevant vectors and the
 smallest shrunk subspace are implemented, not assumed (`CitedResults.MO`, `CitedResults.MC`,
 `CitedResults.O`, `CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`,
-`CitedResults.CV`, `CitedResults.SO`, `CitedResults.CS`). Jordan's theorem for Lemma 12 comes from
-[Rob24, Corollary 1.7] (`exists_jordanSectionBound_of_robinson`), so [Col07] is not assumed. -/
+`CitedResults.CV`, `CitedResults.SO`, `CitedResults.CS`), and Jordan's theorem [Col07, Corollary 3]
+is proved (`collinsCorollary3_holds`, with Müller's bound `25^{n²}`). -/
 theorem compactLatticeIsomorphismTheorem_of_cited_unbundled
-    (hS : HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonCorollary17)
+    (hS : HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA)
     (hB : ∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O))
     (hC : ∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O))
     (hP16 : ∃ O : QuotientSolvableRadicalOracle, Nonempty (QuotientSolvableRadicalCode O))
