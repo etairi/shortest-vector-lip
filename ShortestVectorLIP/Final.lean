@@ -11,6 +11,7 @@ import ShortestVectorLIP.Groups.Jordan
 import ShortestVectorLIP.WordRAM.FactorLLL82.Top
 import ShortestVectorLIP.WordRAM.MV13.Code
 import ShortestVectorLIP.WordRAM.IQS.IqsAssembly
+import ShortestVectorLIP.WordRAM.SW19.CoCostAll
 
 /-!
 # The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
@@ -22,12 +23,13 @@ RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 * **the cited results** (`CitedResults`): the four structural results on finite groups of
   `Cited/Structural.lean` that the proofs use ([HM16], [GK00], [Rob24], [Col07] Theorem A; Jordan's
   theorem [Col07, Corollary 3] is proved, with Müller's bound `25^{n²}`, in `Groups/Jordan.lean`,
-  and `CitedResults.collins3` gives it), and, for each of the seven cited algorithms, a
+  and `CitedResults.collins3` gives it), and, for each of the six cited algorithms, a
   Level-F oracle (function and specification) together with a word-RAM code meeting its contract
   (`WordRAM/OracleContracts.lean`); constructive membership, the Hermite normal form, factoring
-  over `ℚ`, the Voronoi-relevant vectors and the smallest shrunk subspace are implemented
-  (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`, `CitedResults.FO`,
-  `CitedResults.CF`, `CitedResults.VO`, `CitedResults.CV`, `CitedResults.SO`, `CitedResults.CS`);
+  over `ℚ`, the Voronoi-relevant vectors, the smallest shrunk subspace and the canonical labeling
+  of hereditarily finite objects are implemented (`CitedResults.MO`, `CitedResults.MC`,
+  `CitedResults.O`, `CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`,
+  `CitedResults.CV`, `CitedResults.SO`, `CitedResults.CS`, `CitedResults.CL`, `CitedResults.CLC`);
 * **the remaining word-RAM pieces** (`RemainingCodes`; built in `FinalCompose.lean`,
   `FinalCompose2.lean` and `Cost/`, from which `Main.lean` concludes): the codes of Step 4 (one per
   instance, with the same code part on all instances), the code parts and per-instance contracts of
@@ -68,9 +70,11 @@ valid data, and validity cannot be carried by the answers of the recursion (the 
   1, Level F; pruned and with valid outputs, `h.PF_pruned`, `h.PF_validOut`, as the cost analysis
   needs) with its total word-RAM code `h.P = PointFilterClosed.pointFilterCodeFixed …` (from the
   Lemma 10 codes `h.lemma10Codes`); a Jordan constant `h.jordanConst` from [Col07, Theorem A] and
-  Jordan's theorem `h.collins3` (`exists_jordanSectionBound`, chosen by `Classical.choose`: this is
-  the only noncomputable ingredient, and it enters only the index constant `c` of the balanced
-  split, never a program);
+  Jordan's theorem `h.collins3` (`exists_jordanSectionBound`, chosen by `Classical.choose`; it
+  enters only the index constant `c` of the balanced split, never a program; the only other
+  noncomputable choice is the constant `c` of the time bound of `h.CLC`, while its program is one
+  fixed term, `WordRAM.SW19W.sw19CodeAll_code`; since `h.P` and the final program carry `h.CLC`,
+  Lean's code generator treats them as noncomputable, with their terms unchanged);
   the balanced split `h.BS = guardedBS (balancedSplitOf …)` (Lemma 16; `h.bsOf C hC` for any Jordan
   constant); the codes of the gluing `h.glueCodes` (Lemma 5).
 * `Step4Code h a`, `StepCodes h` (the codes of Steps 4 and 5, assembled per instance by
@@ -99,6 +103,14 @@ No existing file is changed.
 -/
 
 namespace ShortestVectorLIP
+
+/- The definitions below that use `CitedResults.CLC` (the point filter code `P`, the gluing codes,
+the codes of Step 5 and `RemainingCodes.program`) are noncomputable for Lean's code generator: the
+constant of the time bound of the SW19 code is chosen by `Classical.choose`
+(`WordRAM.SW19W.costCert`). Their program terms are fixed all the same
+(`WordRAM.SW19W.sw19CodeAll_code`, `RemainingCodes.program`), and the final theorem is a statement
+about the existence of such a program. -/
+noncomputable section
 
 /-! ### The guarded balanced split (Level F) -/
 
@@ -273,14 +285,16 @@ cites, a Level-F oracle (`Algorithm/Oracles.lean`, `Algorithm/CitedOracles.lean`
 its specification) together with a word-RAM code computing that function within the cited bound
 (`WordRAM/OracleContracts.lean`). Constructive membership, which the paper cites from [KL90], the
 Hermite normal form, which it cites from [KB79], factoring over `ℚ`, which it cites from [LLL82],
-the Voronoi-relevant vectors, which it cites from [MV13], and the smallest shrunk subspace, which
-it cites from [FSG23], are implemented instead: `CitedResults.MO`, `CitedResults.MC` are the
+the Voronoi-relevant vectors, which it cites from [MV13], the smallest shrunk subspace, which
+it cites from [FSG23], and the canonical labeling of hereditarily finite objects, which it cites
+from [SW19], are implemented instead: `CitedResults.MO`, `CitedResults.MC` are the
 Schreier–Sims oracle and its word-RAM code, `CitedResults.O`, `CitedResults.CH` the modular
 Hermite normal form and its word-RAM code, `CitedResults.FO`, `CitedResults.CF` the factoring
 algorithm (3.5) of [LLL82] and its word-RAM code, `CitedResults.VO`, `CitedResults.CV` the Voronoi
 cell algorithm of [MV13] and its word-RAM code, and `CitedResults.SO`, `CitedResults.CS` the
-shrunk-subspace oracle built on the deterministic algorithm of [IQS18] and its word-RAM code. An
-element exists exactly
+shrunk-subspace oracle built on the deterministic algorithm of [IQS18] and its word-RAM code, and
+`CitedResults.CL`, `CitedResults.CLC` the canonical labeling algorithm of [SW19] (Theorem 17 of
+the full version) and its word-RAM code. An element exists exactly
 when every cited statement holds (`nonempty_citedResults_iff`). The
 structural results [HM16], [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
 [Col07, Theorem A] through Lemma 12 (Lemma 16 only). Jordan's theorem [Col07, Corollary 3], which
@@ -313,11 +327,6 @@ structure CitedResults where
   GO : GraphIsoOracle
   /-- Its word-RAM code (`GraphIsoCode`, [Bab16, Cor. 1.1.4], time `2^{c (log₂ (n + 2))^c}`). -/
   CG : GraphIsoCode GO
-  /-- **[SW19, Thm. 17 of the full version]** (Schweitzer–Wiebking, `CanonLabelingOracle`):
-  canonical labeling cosets of hereditarily finite objects. Used in Corollary 1. -/
-  CL : CanonLabelingOracle
-  /-- Its word-RAM code (`CanonLabelingCode`, time `2^{c N} (c (s + 1))^c`). -/
-  CLC : CanonLabelingCode CL
   /-- **[KL90, P16(i)]** (`QuotientSolvableRadicalOracle`): the solvable radical of a quotient of
   permutation groups. Used in Lemma 9. -/
   P16 : QuotientSolvableRadicalOracle
@@ -349,7 +358,6 @@ together with a word-RAM code meeting its contract. -/
 theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
     (HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA) ∧
     (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) ∧
-    (∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O)) ∧
     (∃ O : QuotientSolvableRadicalOracle, Nonempty (QuotientSolvableRadicalCode O)) ∧
     (∃ O : QuotientSocleOracle, Nonempty (QuotientSocleCode O)) ∧
     (∃ O : QuotientChiefSeriesOracle, Nonempty (QuotientChiefSeriesCode O)) ∧
@@ -359,12 +367,12 @@ theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
   · rintro ⟨h⟩
     exact ⟨⟨h.halasiMaroti, h.guralnickKantor, h.robinson, h.collinsA⟩,
       ⟨h.GO, ⟨h.CG⟩⟩,
-      ⟨h.CL, ⟨h.CLC⟩⟩, ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
+      ⟨h.P16, ⟨h.CP⟩⟩, ⟨h.O15, ⟨h.C15⟩⟩,
       ⟨h.O11, ⟨h.C11⟩⟩, ⟨h.O6, ⟨h.C6⟩⟩, ⟨h.OL, ⟨h.CQ⟩⟩⟩
   · rintro ⟨⟨h1, h2, h3, h4⟩, ⟨GO, ⟨CG⟩⟩,
-      ⟨CL, ⟨CLC⟩⟩, ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
+      ⟨P16, ⟨CP⟩⟩, ⟨O15, ⟨C15⟩⟩, ⟨O11, ⟨C11⟩⟩,
       ⟨O6, ⟨C6⟩⟩, ⟨OL, ⟨CQ⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, h4, GO, CG, CL, CLC, P16,
+    exact ⟨⟨h1, h2, h3, h4, GO, CG, P16,
       CP, O15, C15, O11, C11, O6, C6, OL, CQ⟩⟩
 
 namespace CitedResults
@@ -464,6 +472,32 @@ theorem SO_eq (h : CitedResults) : h.SO = Algorithm.iqsShrunkSubspaceOracle := b
 `(2883 (s + 1))^2883` instructions for an input of size `s`, transported along `SO_eq`. -/
 def CS (h : CitedResults) : ShrunkSubspaceCode h.SO :=
   cast (congrArg ShrunkSubspaceCode (SO_eq h).symm) WordRAM.iqsShrunkSubspaceCode
+
+/-- **The canonical labeling of hereditarily finite objects is not a hypothesis**: the algorithm
+of Schweitzer and Wiebking (`Algorithm.sw19Oracle`, `Algorithm/CanonSW19.lean`: CL_Point, CL_Diag,
+CL_Int, CL_Hyper, CL_Set and CL_Object of Lemmas 3, 5, 8, 12, 15 and Theorem 17 of the full
+version, over the Schreier–Sims oracle, as a fuelled recursion), which the paper cites from
+[SW19] for Corollary 1. Irreducible like `MO`; `CL_eq` gives its value. -/
+@[irreducible] def CL (_h : CitedResults) : CanonLabelingOracle := Algorithm.sw19Oracle
+
+/-- The value of `CitedResults.CL`. -/
+theorem CL_eq (h : CitedResults) : h.CL = Algorithm.sw19Oracle := by
+  unfold CL
+  rfl
+
+/-- The word-RAM code of the canonical labeling (`WordRAM/SW19/CoCostAll.lean`: the six
+procedures as one coroutine on the generic driver, one fixed program), within
+`2^{c N} (c (s + 1))^c` instructions for an object over `Fin N` of size `s`, transported along
+`CL_eq`. Irreducible, so that elaboration treats it as the former hypothesis and never unfolds the
+SW19 code; `CLC_eq` gives its value. -/
+@[irreducible] noncomputable def CLC (h : CitedResults) : CanonLabelingCode h.CL :=
+  cast (congrArg CanonLabelingCode (CL_eq h).symm) WordRAM.SW19W.sw19CodeAll
+
+/-- The value of `CitedResults.CLC`. -/
+theorem CLC_eq (h : CitedResults) :
+    h.CLC = cast (congrArg CanonLabelingCode (CL_eq h).symm) WordRAM.SW19W.sw19CodeAll := by
+  unfold CLC
+  rfl
 
 /-- **The point filter of the final theorem** (Corollary 1, Level F): `pointFilterOf` (Lemma 10
 from [HM16], [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of [SW19])
@@ -692,7 +726,8 @@ variable {h : CitedResults} (R : RemainingCodes h)
 /-- **The one fixed program of Theorem 1** (`TopLevelW.refTopProgram2`, with the rank test): the
 top-level program of the reference transition code, built from the cited codes `h.CV`, `h.CH`,
 `h.CS`, `h.CG`, the point filter code `h.P` and the code parts `D4`, `D5` of Steps 4 and 5 only (no
-instance data, no Jordan constant). -/
+instance data, no Jordan constant). Noncomputable for the code generator only because `h.P` carries
+`h.CLC`, whose time constant is chosen by `Classical.choose`; the program term itself is fixed. -/
 def program : Cslib.WordRAM.Program .standard
     (14 + (TopLevelW.refMachineCode h.CV h.CH h.CS h.CG h.P R.codes.D4 R.codes.D5).r + 277) :=
   TopLevelW.refTopProgram2 h.CV h.CH h.CS h.CG h.P R.codes.D4 R.codes.D5
@@ -742,5 +777,7 @@ theorem compactLatticeIsomorphismTheorem_of_nonempty (hC : Nonempty CitedResults
   obtain ⟨h⟩ := hC
   obtain ⟨R⟩ := hR h
   exact compactLatticeIsomorphismTheorem_of_cited h R
+
+end
 
 end ShortestVectorLIP

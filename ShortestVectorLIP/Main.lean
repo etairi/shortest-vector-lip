@@ -12,12 +12,12 @@ every word size `w ≥ k (n + ⌊log₂ b⌋ + 1)`, a correct compact answer for
 within `2^{c n} (b + 1)^c` instructions.
 
 The only hypotheses are the cited results of the paper, bundled in `CitedResults` (`Final.lean`):
-four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the seven
+four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the six
 cited algorithms, an oracle with its specification and a word-RAM code meeting its contract
-([Bab16], [SW19], the four [KL90] quotient algorithms and [LST26]).
+([Bab16], the four [KL90] quotient algorithms and [LST26]).
 `nonempty_citedResults_iff` unbundles them. Jordan's theorem [Col07, Corollary 3], which Lemma 12
 uses with [Col07, Theorem A], is proved with Müller's bound `25^{n²}` (`collinsCorollary3_holds`,
-`Groups/Jordan.lean`), so it is not among them. Five algorithms the paper cites are
+`Groups/Jordan.lean`), so it is not among them. Six algorithms the paper cites are
 implemented instead, so they are not among them either: constructive membership in permutation
 groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its word-RAM code
 `WordRAM/Groups/SchreierSimsW*.lean`), the Hermite normal form of [KB79]
@@ -25,9 +25,11 @@ groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its wor
 `WordRAM/Lattice/HNFModW*.lean`), factoring over `ℚ` by the algorithm of [LLL82]
 (`Algorithm/FactorLLL82.lean`, with `LLL/`, `Factoring/` and the word-RAM code
 `WordRAM/FactorLLL82/`), the Voronoi-relevant vectors by the algorithm of [MV13]
-(`Algorithm/VoronoiMV13.lean`, with `MV13/` and the word-RAM code `WordRAM/MV13/`), and the
+(`Algorithm/VoronoiMV13.lean`, with `MV13/` and the word-RAM code `WordRAM/MV13/`), the
 smallest shrunk subspace of [FSG23] by the deterministic algorithm of [IQS18]
-(`Algorithm/ShrunkIQS.lean`, with `ShrunkSubspace/` and the word-RAM code `WordRAM/IQS/`).
+(`Algorithm/ShrunkIQS.lean`, with `ShrunkSubspace/` and the word-RAM code `WordRAM/IQS/`), and
+the canonical labeling of hereditarily finite objects by the algorithm of [SW19]
+(`Algorithm/CanonSW19.lean`, with `Algorithm/SW19/` and the word-RAM code `WordRAM/SW19/`).
 The Kovács–Praeger bound [KP89] is not among them: the abelian-section bound of Lemma 12 is
 proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
 `Groups/AbelianQuotientBound.lean`). [KP89] itself is also proved (`kovacsPraeger`,
@@ -70,17 +72,17 @@ theorem compactLatticeIsomorphismTheorem_of_nonempty_citedResults (h : Nonempty 
   h.elim compactLatticeIsomorphismTheorem_of_citedResults
 
 /-- **Theorem 1 of the paper on the word RAM, with the cited results as separate hypotheses**: the
-four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the seven
+four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the six
 cited algorithms, an oracle together with a word-RAM code meeting its contract. Constructive
-membership, the Hermite normal form, factoring over `ℚ`, the Voronoi-relevant vectors and the
-smallest shrunk subspace are implemented, not assumed (`CitedResults.MO`, `CitedResults.MC`,
-`CitedResults.O`, `CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`,
-`CitedResults.CV`, `CitedResults.SO`, `CitedResults.CS`), and Jordan's theorem [Col07, Corollary 3]
+membership, the Hermite normal form, factoring over `ℚ`, the Voronoi-relevant vectors, the
+smallest shrunk subspace and the canonical labeling of hereditarily finite objects are implemented,
+not assumed (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`,
+`CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`, `CitedResults.CV`, `CitedResults.SO`,
+`CitedResults.CS`, `CitedResults.CL`, `CitedResults.CLC`), and Jordan's theorem [Col07, Corollary 3]
 is proved (`collinsCorollary3_holds`, with Müller's bound `25^{n²}`). -/
 theorem compactLatticeIsomorphismTheorem_of_cited_unbundled
     (hS : HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA)
     (hB : ∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O))
-    (hC : ∃ O : CanonLabelingOracle, Nonempty (CanonLabelingCode O))
     (hP16 : ∃ O : QuotientSolvableRadicalOracle, Nonempty (QuotientSolvableRadicalCode O))
     (hP15 : ∃ O : QuotientSocleOracle, Nonempty (QuotientSocleCode O))
     (hP11 : ∃ O : QuotientChiefSeriesOracle, Nonempty (QuotientChiefSeriesCode O))
@@ -89,6 +91,6 @@ theorem compactLatticeIsomorphismTheorem_of_cited_unbundled
     CompactLatticeIsomorphismTheorem :=
   compactLatticeIsomorphismTheorem_of_nonempty_citedResults
     (nonempty_citedResults_iff.2
-      ⟨hS, hB, hC, hP16, hP15, hP11, hP6, hQ⟩)
+      ⟨hS, hB, hP16, hP15, hP11, hP6, hQ⟩)
 
 end ShortestVectorLIP

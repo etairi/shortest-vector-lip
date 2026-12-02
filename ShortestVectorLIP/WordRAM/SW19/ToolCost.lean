@@ -5,7 +5,7 @@ import ShortestVectorLIP.WordRAM.SW19.ToolMinOrbit
 import ShortestVectorLIP.WordRAM.SW19.ToolRestrEq
 import ShortestVectorLIP.WordRAM.SW19.ToolHalf
 import ShortestVectorLIP.Cost.PointFilterClosedTailPolyB
-import ShortestVectorLIP.Cost.Lemma16TimePolyB2
+import ShortestVectorLIP.WordRAM.Linear.HalvingTools2
 import ShortestVectorLIP.Cost.PolyB.LinAlg
 import ShortestVectorLIP.WordRAM.CostMono2.Groups2
 import ShortestVectorLIP.WordRAM.CostMono2.Linear
@@ -20,7 +20,10 @@ functions. This file adds the monotonicity of the cost functions of `BranchesW` 
 prove theirs in place) and puts every cost function in closed form in the growth class `PolyB` of
 `Cost/PolyB.lean` (`f a ≤ A (sz a + 1)^e` for constants `A`, `e`), by the `fun_prop` automation and
 the existing `PolyB` lemmas of the library (`Cost/PolyB/Step5Groups.lean`,
-`Cost/PointFilterClosedTailPolyB.lean`, `Cost/Lemma16TimePolyB2.lean`). For a fixed membership code
+`Cost/PointFilterClosedTailPolyB.lean`), plus three lemmas for `HalvingToolsW.FinsetEqW` and
+`HalvingToolsW.FinsetActW` restated here (`finsetEq_time_polyB`, `finsetAct_time_polyB`,
+`finsetAct_alloc_polyB`: the copies in `Cost/Lemma16TimePolyB2.lean` sit above `Final.lean` in the
+import graph, which imports this file). For a fixed membership code
 `C`, every bound is polynomial in the degree `N`, the numbers of generators and the list lengths:
 the permutation entries are single words, so no bit length enters. With `ℓ ≤ 2^N` for the orbit
 length of `branches` (`length_subsetOrbit_le_two_pow`), its cost is `2^{O(N)}` times a polynomial
@@ -84,6 +87,30 @@ end BranchesW
 namespace ToolClosed
 
 variable {α : Type*} {sz : SizeFun α}
+
+/-! ### `PolyB` lemmas for `HalvingToolsW.FinsetEqW` and `HalvingToolsW.FinsetActW`
+
+The same statements as `Lemma16TimePolyB2.HalvingToolsW.FinsetEqW.time_polyB`,
+`FinsetActW.time_polyB` and `FinsetActW.alloc_polyB`; that file imports `Final.lean` transitively,
+and `Final.lean` imports the SW19 code. -/
+
+/-- `HalvingToolsW.FinsetEqW.time` is `PolyB` for `PolyB` `M`. -/
+@[fun_prop]
+theorem finsetEq_time_polyB {M : α → ℕ} (hM : PolyB sz M) :
+    PolyB sz (fun x => @ShortestVectorLIP.WordRAM.HalvingToolsW.FinsetEqW.time (M x)) := by
+  unfold ShortestVectorLIP.WordRAM.HalvingToolsW.FinsetEqW.time; fun_prop
+
+/-- `HalvingToolsW.FinsetActW.time` is `PolyB` for `PolyB` `M`. -/
+@[fun_prop]
+theorem finsetAct_time_polyB {M : α → ℕ} (hM : PolyB sz M) :
+    PolyB sz (fun x => @ShortestVectorLIP.WordRAM.HalvingToolsW.FinsetActW.time (M x)) := by
+  unfold ShortestVectorLIP.WordRAM.HalvingToolsW.FinsetActW.time; fun_prop
+
+/-- `HalvingToolsW.FinsetActW.alloc` is `PolyB` for `PolyB` `M`. -/
+@[fun_prop]
+theorem finsetAct_alloc_polyB {M : α → ℕ} (hM : PolyB sz M) :
+    PolyB sz (fun x => @ShortestVectorLIP.WordRAM.HalvingToolsW.FinsetActW.alloc (M x)) := by
+  unfold ShortestVectorLIP.WordRAM.HalvingToolsW.FinsetActW.alloc; fun_prop
 
 /-! ### `PolyB` lemmas: the pruned node, the swaps, the lifts -/
 

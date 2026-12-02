@@ -847,6 +847,15 @@ import ShortestVectorLIP.WordRAM.SW19.CoObjSet4
 import ShortestVectorLIP.WordRAM.SW19.CoObjSet5
 import ShortestVectorLIP.WordRAM.SW19.CoObjSetW
 import ShortestVectorLIP.WordRAM.SW19.CoCostSetFin
+import ShortestVectorLIP.WordRAM.SW19.CoSetStart12
+import ShortestVectorLIP.WordRAM.SW19.CoSetStart12B
+import ShortestVectorLIP.WordRAM.SW19.CoSetStart12C
+import ShortestVectorLIP.WordRAM.SW19.CoSetW
+import ShortestVectorLIP.WordRAM.SW19.CoSetCost
+import ShortestVectorLIP.WordRAM.SW19.CoCostSet
+import ShortestVectorLIP.WordRAM.SW19.CoCostSet2
+import ShortestVectorLIP.WordRAM.SW19.CoCostHyper
+import ShortestVectorLIP.WordRAM.SW19.CoCostAll
 
 /-!
 # ShortestVectorLIP

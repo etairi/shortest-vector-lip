@@ -253,7 +253,7 @@ section Refutation
 the membership code, the canonical labeling code and the codes of Lemma 10. It has the program of
 the point filter code `h.P` of the final theorem (`pointFilterCodeFixed_code`), but the time bound
 `ttime`, which this section refutes. -/
-def oldP (h : CitedResults) : ShellCoW.PointFilterCode h.PF :=
+noncomputable def oldP (h : CitedResults) : ShellCoW.PointFilterCode h.PF :=
   PointFilterW.pointFilterCodeOfCodes h.halasiMaroti h.guralnickKantor h.robinson h.MC h.CLC
     h.lemma10Codes
 

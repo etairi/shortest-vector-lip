@@ -64,9 +64,20 @@ theorem hyperEmb_alloc_polyB {N t g : α → ℕ} (hN : PolyB sz N) (ht : PolyB 
   unfold HyperEmbW.alloc HyperEmbW.edgeAlloc; fun_prop
 
 @[fun_prop]
+theorem hyperLoad_time_polyB {N : α → ℕ} (hN : PolyB sz N) :
+    PolyB sz (fun a => HyperW.loadTime (N a)) := by
+  unfold HyperW.loadTime; fun_prop
+
+@[fun_prop]
+theorem hyperLoad_alloc_polyB {N : α → ℕ} (hN : PolyB sz N) :
+    PolyB sz (fun a => HyperW.loadAlloc (N a)) := by
+  unfold HyperW.loadAlloc; fun_prop
+
+/-- The cost (instructions plus cells) of `loadCode` is `PolyB`. Not a `fun_prop` lemma: its
+conclusion is a sum, so `fun_prop` would try it on every sum (the two lemmas above cover it). -/
 theorem hyperLoad_cost_polyB {N : α → ℕ} (hN : PolyB sz N) :
     PolyB sz (fun a => HyperW.loadTime (N a) + HyperW.loadAlloc (N a)) := by
-  unfold HyperW.loadTime HyperW.loadAlloc; fun_prop
+  fun_prop
 
 @[fun_prop]
 theorem hyperBase_time_polyB (C : MembershipCode O) {N t : α → ℕ} (hN : PolyB sz N)

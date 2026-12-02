@@ -36,7 +36,7 @@ variable (h : CitedResults)
 `StepCodes.tupSpec`), for the code parts `ctxData h.glueCodes` (the data of a frame),
 `mtabData h.glueCodes` (the table of the cosets `M_{z,z'}`) and `cosetData h.glueCodes` (the coset
 `C_w`): `Step5TuplesW.tupSpecFull h.glueCodes a.G a.G'`. -/
-def tupSpecFull (a : Instance) :
+noncomputable def tupSpecFull (a : Instance) :
     Step5TuplesW.TupSpec h.PF h.MO h.O a.G a.G'
       (h.tupData (Step5TuplesW.ctxData h.glueCodes) (Step5TuplesW.mtabData h.glueCodes)
         (Step5TuplesW.cosetData h.glueCodes)) :=
@@ -49,7 +49,7 @@ namespace StepCodes
 /-- **The codes of Steps 4 and 5 from the codes of Step 4**: the Step 4 fields as given, and for
 Step 5 the implemented routines of the tuple phase (`ctxData`, `mtabData`, `cosetData` of
 `h.glueCodes`, with the contracts `h.tupSpecFull`). -/
-def ofStep4 (h : CitedResults) (D4 : TopLevelW.CodeData) (step4 : ∀ a : Instance, Step4Code h a)
+noncomputable def ofStep4 (h : CitedResults) (D4 : TopLevelW.CodeData) (step4 : ∀ a : Instance, Step4Code h a)
     (step4_codeData : ∀ a : Instance, TopLevelW.codeData (step4 a).T4 = D4) : StepCodes h where
   D4 := D4
   step4 := step4

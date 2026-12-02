@@ -27,10 +27,9 @@ paper cites rather than proves, each stated as close to its source as possible:
   Theorem A depend on the classification of finite simple groups, as do [Bab16], [KL90] and
   [LST26] below. So does the proof of [HM16] as stated, through its case of almost quasisimple
   groups; the formalization applies [HM16] only to solvable groups, where that case does not arise;
-- for each of seven cited algorithms, an executable oracle with its specification together with a
-  word-RAM code meeting a contract with the cited running time: [Bab16] (graph isomorphism),
-  [SW19] (canonical labeling), four quotient-group algorithms of [KL90] (P16, P15, P11, P6) and
-  [LST26].
+- for each of six cited algorithms, an executable oracle with its specification together with a
+  word-RAM code meeting a contract with the cited running time: [Bab16] (graph isomorphism), four
+  quotient-group algorithms of [KL90] (P16, P15, P11, P6) and [LST26].
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
 (`nonempty_citedResults_iff`). Jordan's theorem in its original form, [Col07] Corollary 3, which
@@ -81,7 +80,15 @@ and [FSG23] Theorem 3.14 (the denominator bound of the projector),
 increment, the constructive regularity lemma and the main loop of their Theorem 1.5),
 [`Algorithm/ShrunkIQS.lean`](ShortestVectorLIP/Algorithm/ShrunkIQS.lean) the oracle, and
 `WordRAM/IQS/` runs it on the word RAM within `(2883 (s + 1))^2883` instructions for an input of
-size `s`. Everything else is proved:
+size `s`. The canonical labeling of hereditarily finite objects, which the paper cites from [SW19]
+for Corollary 1, is computed by the algorithm of Schweitzer and Wiebking:
+[`Algorithm/SW19/`](ShortestVectorLIP/Algorithm/SW19/) formalizes CL_Point, CL_Diag, CL_Int,
+CL_Hyper, CL_Set and CL_Object (Lemmas 3, 5, 8, 12, 15 and Theorem 17 of their full version, with
+the coset toolkit, canonical keys and the bounds on call trees and sizes), over the Schreier–Sims
+oracle, [`Algorithm/CanonSW19.lean`](ShortestVectorLIP/Algorithm/CanonSW19.lean) the oracle, and
+`WordRAM/SW19/` runs the six procedures as one coroutine on the generic driver, one fixed program,
+within `2^{c N} (c (s + 1))^c` instructions for an object over `Fin N` of size `s` (the constant `c`
+exists; it is not computed). Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
