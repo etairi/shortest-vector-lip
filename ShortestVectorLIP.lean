@@ -856,6 +856,19 @@ import ShortestVectorLIP.WordRAM.SW19.CoCostSet
 import ShortestVectorLIP.WordRAM.SW19.CoCostSet2
 import ShortestVectorLIP.WordRAM.SW19.CoCostHyper
 import ShortestVectorLIP.WordRAM.SW19.CoCostAll
+import ShortestVectorLIP.Algorithm.KL90.Basic
+import ShortestVectorLIP.Algorithm.KL90.Kernels
+import ShortestVectorLIP.Algorithm.KL90.NormalClosure
+import ShortestVectorLIP.Algorithm.KL90.Partition
+import ShortestVectorLIP.Algorithm.KL90.Action
+import ShortestVectorLIP.Groups.AltRecognition.Bochert
+import ShortestVectorLIP.Groups.AltRecognition.ThreeCycles
+import ShortestVectorLIP.Groups.AltRecognition.Lemma61
+import ShortestVectorLIP.Groups.AltRecognition.KSet
+import ShortestVectorLIP.Groups.AltRecognition.TwoGen
+import ShortestVectorLIP.Groups.AltRecognition.Partition
+import ShortestVectorLIP.Groups.AltRecognition.PartitionBound
+import ShortestVectorLIP.Groups.AltRecognition.Search
 
 /-!
 # ShortestVectorLIP

@@ -796,6 +796,19 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.WordRAM.SW19.CoCostSet2,
     `ShortestVectorLIP.WordRAM.SW19.CoCostHyper,
     `ShortestVectorLIP.WordRAM.SW19.CoCostAll,
+    `ShortestVectorLIP.Algorithm.KL90.Basic,
+    `ShortestVectorLIP.Algorithm.KL90.Kernels,
+    `ShortestVectorLIP.Algorithm.KL90.NormalClosure,
+    `ShortestVectorLIP.Algorithm.KL90.Partition,
+    `ShortestVectorLIP.Algorithm.KL90.Action,
+    `ShortestVectorLIP.Groups.AltRecognition.Bochert,
+    `ShortestVectorLIP.Groups.AltRecognition.ThreeCycles,
+    `ShortestVectorLIP.Groups.AltRecognition.Lemma61,
+    `ShortestVectorLIP.Groups.AltRecognition.KSet,
+    `ShortestVectorLIP.Groups.AltRecognition.TwoGen,
+    `ShortestVectorLIP.Groups.AltRecognition.Partition,
+    `ShortestVectorLIP.Groups.AltRecognition.PartitionBound,
+    `ShortestVectorLIP.Groups.AltRecognition.Search,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

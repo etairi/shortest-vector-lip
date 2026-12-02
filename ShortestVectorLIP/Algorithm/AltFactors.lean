@@ -41,7 +41,9 @@ the output of `socleFactorsF` with `S` the socle (`Setup.of_socleFactorsF`, and 
 * `orderQuot M X gR = |⟨X⟩| / |⟨gR⟩|` and the test `isAltTest M O X gR`:
   `t ≥ 7 ∧ |⟨X⟩/⟨gR⟩| = t!/2`.
 * `IsAltMod K X t`: `X/K ≅ Alt(t)`, as a homomorphism from `X` onto `Alt(t)` with kernel `K`
-  (equivalent to an isomorphism of the quotient group, `isAltMod_iff_nonempty_mulEquiv`).
+  (equivalent to an isomorphism of the quotient group, `isAltMod_iff_nonempty_mulEquiv`). It is
+  defined in `Algorithm/CitedOracles.lean`, in this namespace, because it delimits the input
+  class of the minimality in [LST26] (`SimpleQuotientRepOracle.minimal`).
 * `betaSearch a b`: for generator images `a` in `Sym(t)` and `b` in `Sym(t')`, try all images
   `c` of the point `0`, propagate along the orbit transversal of `0` under `⟨a⟩`
   (`betaCand`: `ω = a_p(0) ↦ b_p(c)` for the transversal program `p`), and return the first
@@ -489,11 +491,6 @@ def isAltTest (M : MembershipOracle) (O : SimpleQuotientRepOracle) (X gR : List 
     Bool :=
   decide (7 ≤ repDeg O X gR) && decide (orderQuot M X gR = (repDeg O X gR).factorial / 2)
 
-/-- `X/K ≅ Alt(t)`: some homomorphism from `X` onto `Alt(t)` has kernel `K` (for `K ⊴ X`,
-equivalently `X ⧸ K ≃* Alt(t)`, `isAltMod_iff_nonempty_mulEquiv`). -/
-def IsAltMod {α : Type*} [Group α] (K X : Subgroup α) (t : ℕ) : Prop :=
-  ∃ φ : X →* alternatingGroup (Fin t), Function.Surjective φ ∧ φ.ker = K.subgroupOf X
-
 /-- `IsAltMod` is the existence of an isomorphism of the quotient group with `Alt(t)`. -/
 theorem isAltMod_iff_nonempty_mulEquiv {α : Type*} [Group α] {K X : Subgroup α} {t : ℕ}
     [(K.subgroupOf X).Normal] :
@@ -574,14 +571,16 @@ theorem isAltTest_iff_isAltMod (hq : IsSimpleQuot X gR) :
     rw [← index_eq_card_range M O hq, index_of_isAltMod hA (by omega)]
 
 /-- **Minimality of the degree**: if `⟨X⟩/⟨gR⟩ ≅ Alt(t)` with `t ≥ 7`, the degree computed by
-[LST26] is `t` ("`Alt(t)` acts on `t` points and has order `t!/2 > (t − 1)!`"). -/
+[LST26] is `t` ("`Alt(t)` acts on `t` points and has order `t!/2 > (t − 1)!`"). This is the
+paper's use of the minimality, inside the input class (`t ≥ 5`) of
+`SimpleQuotientRepOracle.minimal`. -/
 theorem repDeg_eq_of_isAltMod {O : SimpleQuotientRepOracle} (hq : IsSimpleQuot X gR) {t : ℕ}
     (ht : 7 ≤ t) (hA : IsAltMod (closureList gR) (closureList X) t) : repDeg O X gR = t := by
   obtain ⟨ψ, hψs, hψk⟩ := hA
   obtain ⟨φ, hφk, -⟩ := exists_rep O hq
   have hle : repDeg O X gR ≤ t := by
-    apply O.minimal X gR hq.normalIn hq.isSimpleMod hq.isNonabelianMod t
-      ((alternatingGroup (Fin t)).subtype.comp ψ)
+    apply O.minimal X gR hq.normalIn hq.isSimpleMod hq.isNonabelianMod
+      ⟨t, by omega, ψ, hψs, hψk⟩ t ((alternatingGroup (Fin t)).subtype.comp ψ)
     rw [MonoidHom.ker_comp_of_injective _ _ (alternatingGroup (Fin t)).subtype_injective, hψk]
   have hidx := index_of_isAltMod ⟨ψ, hψs, hψk⟩ (by omega)
   have hcard : t.factorial / 2 ≤ (repDeg O X gR).factorial := by

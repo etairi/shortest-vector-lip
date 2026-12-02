@@ -1,6 +1,7 @@
 import ShortestVectorLIP.Algorithm.Oracles
 import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.GroupTheory.Solvable
+import Mathlib.GroupTheory.SpecificGroups.Alternating
 
 /-!
 # Further cited algorithms as oracles (draft)
@@ -11,7 +12,11 @@ algorithms cited in Section 4 of the paper (Lemmas 9 and 10, Corollary 1), and a
 computable data and a specification that constrains the output on valid inputs only. Each
 docstring quotes the source statement and explains how the paper uses it. Every specification
 follows from the quoted statement; several are weaker, because they omit outputs that the paper
-does not use.
+does not use. Four are also restricted to a class of inputs that contains every input on which
+the paper's proofs apply the cited result: [KL90, P6(i)] and [KL90, P15(i)] to `K` the solvable
+radical of `G`, [KL90, P11(iii)] to `G/K` a direct product of nonabelian simple groups, and the
+minimality of the degree in [LST26, Thm. 2.11] to alternating quotients `G/K ≅ Alt(t)`, `t ≥ 5`.
+These restrictions add hypotheses only; the conclusions are unchanged, and so is the paper.
 
 ## Quotients of permutation groups ([KL90], Section 4)
 
@@ -27,7 +32,13 @@ without quotient types:
   between `K` and `M`), `socleMod K G` (the preimage of `Soc(G/K)`), `IsChiefSeriesMod K G ns`
   (`ns` is a chief series `K = N₀ < ⋯ < N_k = G` of `G/K`), `preimageChain T Ss`;
 * `derivedIn M n` (the derived series of a subgroup, in the ambient group), `IsSolvableMod K M`
-  (`M/K` is solvable), `IsSolvableRadicalMod K G R` (`R/K` is the solvable radical of `G/K`).
+  (`M/K` is solvable), `IsSolvableRadicalMod K G R` (`R/K` is the solvable radical of `G/K`);
+* `CommuteMod K A B` (`A` and `B` commute modulo `K`), `IsSimpleFamilyMod K 𝓕`, and
+  `IsSimpleProductMod K X 𝓕` (`X/K` is the internal direct product of the nonabelian simple groups
+  `F/K`, `F ∈ 𝓕`; the input class of [KL90, P11(iii)] here); their theory is in
+  `Algorithm/SocleFactors.lean`;
+* `AltFactors.IsAltMod K X t` (`X/K ≅ Alt(t)`; the input class of the minimality in [LST26]); its
+  theory is in `Algorithm/AltFactors.lean`.
 
 Consistency with Mathlib: `normalIn_iff_normal_subgroupOf`, `isSolvableMod_bot_iff`,
 `isMinimalNormalMod_self_iff`; uniqueness `IsSolvableRadicalMod.unique`, and existence in a finite
@@ -41,7 +52,7 @@ Oracles: `QuotientOrderOracle` (P1), `QuotientCentralizerOracle` (P6(i)),
 `QuotientSimplicityOracle` (P10(i)–(ii); not cited and not needed by the paper),
 `QuotientMinimalNormalOracle` (P11(i)–(ii)), `QuotientChiefSeriesOracle` (P11(iii); its first
 nontrivial term is a minimal normal subgroup, `exists_head_isMinimalNormalMod`, which is the step
-of Lemma 10 cited as "problems P11 and P6"), `QuotientSocleOracle` (P15(i)),
+of Lemma 10 cited as "problems P11(iii) and P6(i)"), `QuotientSocleOracle` (P15(i)),
 `QuotientSolvableRadicalOracle` (P16(i) for `Σ` the groups of prime order). The outputs
 of [KL90] are constructive (straight-line programs over the input generators, Sec. 3). Here they
 are permutations: every output lies in `G`, so `MembershipOracle` recovers programs over the
@@ -50,7 +61,8 @@ generators of `G`.
 ## Minimal permutation representations of simple quotients ([LST26], Thm. 2.11)
 
 `SimpleQuotientRepOracle`: for `K ⊴ G` with `G/K` nonabelian simple, the images of the generators
-of `G` under a homomorphism `G → Sym(m)` with kernel `K` and `m` minimal.
+of `G` under a homomorphism `G → Sym(m)` with kernel `K`, with `m` minimal when `G/K` is
+alternating.
 
 ## Canonical labelings of combinatorial objects ([SW19], Thm. 17 of the full version)
 
@@ -377,6 +389,41 @@ theorem exists_isSolvableRadicalMod [Finite α] {K G : Subgroup α} (hK : Normal
     Subgroup.eq_of_le_of_card_ge le_sup_right (hmax _ (hsup M ⟨hKM, hMG, hMs⟩ R hRF))
   exact le_sup_left.trans hR.ge
 
+/-! #### Direct products of nonabelian simple groups modulo a subgroup
+
+These notions delimit the input class of [KL90, P11(iii)] (`QuotientChiefSeriesOracle`). Their
+theory is in `Algorithm/SocleFactors.lean`. -/
+
+/-- `A` and `B` commute modulo `K`: every commutator `a b a⁻¹ b⁻¹` with `a ∈ A`, `b ∈ B` lies in
+`K`. -/
+def CommuteMod (K A B : Subgroup α) : Prop :=
+  ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ * b⁻¹ ∈ K
+
+/-- A family of subgroups `F` such that each `F/K` is nonabelian simple and distinct members
+commute modulo `K`. -/
+structure IsSimpleFamilyMod (K : Subgroup α) (𝓕 : Set (Subgroup α)) : Prop where
+  /-- Each `F/K` is simple. -/
+  isSimpleMod : ∀ F ∈ 𝓕, IsSimpleMod K F
+  /-- Each `F/K` is nonabelian. -/
+  isNonabelianMod : ∀ F ∈ 𝓕, IsNonabelianMod K F
+  /-- Distinct members commute modulo `K`. -/
+  commuteMod : ∀ F ∈ 𝓕, ∀ F' ∈ 𝓕, F ≠ F' → CommuteMod K F F'
+
+/-- `X/K` is the (internal) direct product of the nonabelian simple groups `F/K`, `F ∈ 𝓕`: the
+family is finite, each `F/K` is nonabelian simple, distinct members commute modulo `K`, `K ⊴ X`,
+and `X = K ⊔ sSup 𝓕`. The members are then normal in `X` (`IsSimpleProductMod.normalIn_of_mem`)
+and independent (`IsSimpleProductMod.inf_sup_sSup_sdiff`), both in `Algorithm/SocleFactors.lean`.
+-/
+structure IsSimpleProductMod (K X : Subgroup α) (𝓕 : Set (Subgroup α)) : Prop where
+  /-- The family is finite. -/
+  finite : 𝓕.Finite
+  /-- Its members are nonabelian simple modulo `K` and commute pairwise modulo `K`. -/
+  family : IsSimpleFamilyMod K 𝓕
+  /-- `K ⊴ X`. -/
+  normalIn : NormalIn K X
+  /-- The members generate `X` together with `K`. -/
+  sup_eq : K ⊔ sSup 𝓕 = X
+
 end Quotients
 
 /-! ### [KL90]: computing in quotients of permutation groups
@@ -399,8 +446,10 @@ are strict."
 
 In each oracle below, `gG` and `gK` are generators of `G` and `K`, a subgroup **A** of `G/K` is
 given by a list `gA` and represented by its preimage `preimageClosure gA gK`, and the
-specifications assume `K ⊴ G` (`NormalIn (closureList gK) (closureList gG)`). In the paper,
-`n = 3^d` (the residue vectors of `M/3M`), so polynomial time in `n` is `2^{O(d)}`. -/
+specifications assume `K ⊴ G` (`NormalIn (closureList gK) (closureList gG)`). The specifications
+of P6(i), P11(iii) and P15(i) assume in addition that the input lies in a class that contains
+every input to which the proof of Lemma 10 applies the problem (see each docstring). In the
+paper, `n = 3^d` (the residue vectors of `M/3M`), so polynomial time in `n` is `2^{O(d)}`. -/
 
 /-- **[KL90, P1]** (p. 526): "P1. Find |**G**|, the order of **G**." Discussion (p. 527): "P1:
 Finding `|G|` is inherent in Sims's basic procedure ([Si]; see [FHL]) and the extension to **G**
@@ -431,17 +480,24 @@ since `K ≤ B̃` and `K ⊴ G`), the output generates, together with `K`, the s
 
 Paper's use (Lemma 10): "To recover its simple factors, repeatedly take a minimal normal subgroup
 of the remaining direct product and replace that product by its centralizer of the chosen factor
-(problems P11 and P6)": `A` is the remaining product and `B` the chosen factor, normal in `A`, in
-`G/R` (`R` the solvable radical). -/
+(problems P11(iii) and P6(i))": `A` is the remaining product and `B` the chosen factor, normal in
+`A`, in `Ḡ = G/R` (`R` the solvable radical of `G`, from Lemma 9).
+
+Restricted input class: the specification assumes in addition that `K` is the solvable radical
+of `G` (`IsSolvableRadicalMod ⊥ G K`). The paper's proof applies P6(i) only to such inputs
+(`K = R`). [KL90] states P6(i) for every `K ⊴ G`; the restriction adds this
+hypothesis only, the conclusion is unchanged, and so is the paper. -/
 structure QuotientCentralizerOracle where
   /-- Generators, modulo `K`, of `C_A(B)`, from generators of `G`, `K`, `A` and `B`. -/
   run : ∀ {N : ℕ}, List (Perm (Fin N)) → List (Perm (Fin N)) → List (Perm (Fin N)) →
     List (Perm (Fin N)) → List (Perm (Fin N))
-  /-- The preimage of the output is the preimage of `C_A(B)`. -/
+  /-- For `K` the solvable radical of `G`, the preimage of the output is the preimage of
+  `C_A(B)`. -/
   spec : ∀ {N : ℕ} (gG gK gA gB : List (Perm (Fin N))),
     NormalIn (closureList gK) (closureList gG) → closureList gA ≤ closureList gG →
     closureList gB ≤ closureList gG →
     Normalizes (preimageClosure gA gK) (preimageClosure gB gK) →
+    IsSolvableRadicalMod ⊥ (closureList gG) (closureList gK) →
     ∀ x, x ∈ preimageClosure (run gG gK gA gB) gK ↔
       x ∈ preimageClosure gA gK ∧ CentralizesMod (closureList gK) x (preimageClosure gB gK)
 
@@ -452,7 +508,7 @@ theorem QuotientCentralizerOracle.nonempty : Nonempty QuotientCentralizerOracle 
   refine ⟨⟨fun {N} gG gK gA gB => (Finset.univ.filter fun x =>
     x ∈ preimageClosure gA gK ∧ CentralizesMod (closureList gK) x (preimageClosure gB gK)).toList,
     ?_⟩⟩
-  intro N gG gK gA gB hK hA hB hn x
+  intro N gG gK gA gB hK hA hB hn _ x
   obtain ⟨C, hKC, hC⟩ := exists_subgroup_centralizesMod (K := closureList gK)
     (G := closureList gG) (A := preimageClosure gA gK) (B := preimageClosure gB gK) hK
     le_sup_right (sup_le hA hK.1) (sup_le hB hK.1) hn
@@ -523,8 +579,9 @@ By [KL90, Sec. 2], `◁` is strict, so the specification assumes `K < H̃ < G` f
 in (ii), which has no solution for **H** `=` **1**.
 
 Paper's use (Lemma 10): "repeatedly take a minimal normal subgroup of the remaining direct product
-and replace that product by its centralizer of the chosen factor (problems P11 and P6)". With the
-remaining direct product `P` (a quotient `P̃/R`) as **G**, part (iii) of P11 gives the minimal
+and replace that product by its centralizer of the chosen factor (problems P11(iii) and P6(i)).
+The first nontrivial term of a chief series of the remaining product is one simple factor." With
+the remaining direct product `P` (a quotient `P̃/R`) as **G**, part (iii) of P11 gives the minimal
 normal subgroup directly: the first nontrivial term of a chief series of `P`
 (`QuotientChiefSeriesOracle.exists_head_isMinimalNormalMod`), a simple factor. Parts (i)–(ii),
 drafted here, test and descend from a proper normal subgroup. -/
@@ -581,23 +638,33 @@ In preimages: the output lists generators, modulo `K`, of `N₁, …, N_k`, and 
 every `N_{i+1}/N_i` is minimal normal in `G/N_i`, so every `N_i` is normal in `G`
 (`IsChiefSeriesMod.normalIn_getElem`) and contains `K` (`IsChiefSeriesMod.le_getElem`).
 
-Paper's use (Lemma 10), see `QuotientMinimalNormalOracle`: with the remaining direct product `P`
-as **G**, the first term `N₁` is a minimal normal subgroup of `P`
-(`exists_head_isMinimalNormalMod`). -/
+Paper's use (Lemma 10), see `QuotientMinimalNormalOracle`: "The first nontrivial term of a chief
+series of the remaining product is one simple factor." With the remaining direct product `P` as
+**G**, the first term `N₁` is a minimal normal subgroup of `P` (`exists_head_isMinimalNormalMod`).
+
+Restricted input class: the specification assumes in addition that `G/K` is a direct product of
+nonabelian simple groups (`∃ 𝓕, IsSimpleProductMod K G 𝓕`). The paper's proof applies P11(iii)
+only to such inputs: to the remaining product, which is such a direct product modulo `R`. [KL90]
+states P11(iii) for every `K ⊴ G`; the restriction adds this hypothesis only, the
+conclusion is unchanged, and so is the paper. -/
 structure QuotientChiefSeriesOracle where
   /-- Generators, modulo `K`, of the terms `N₁, …, N_k` of a chief series of `G/K`. -/
   run : ∀ {N : ℕ}, List (Perm (Fin N)) → List (Perm (Fin N)) → List (List (Perm (Fin N)))
-  /-- For `K ⊴ G`, the preimages `K = N₀ < N₁ < ⋯ < N_k = G` form a chief series of `G/K`. -/
+  /-- For `K ⊴ G` with `G/K` a direct product of nonabelian simple groups, the preimages
+  `K = N₀ < N₁ < ⋯ < N_k = G` form a chief series of `G/K`. -/
   spec : ∀ {N : ℕ} (gG gK : List (Perm (Fin N))), NormalIn (closureList gK) (closureList gG) →
+    (∃ 𝓕, IsSimpleProductMod (closureList gK) (closureList gG) 𝓕) →
     IsChiefSeriesMod (closureList gK) (closureList gG) (preimageChain gK (run gG gK))
 
-/-- For `K < G`, the first term `N₁` of the chief series is a minimal normal subgroup of `G/K`. -/
+/-- For `K < G` with `G/K` a direct product of nonabelian simple groups, the first term `N₁` of the
+chief series is a minimal normal subgroup of `G/K`. -/
 theorem QuotientChiefSeriesOracle.exists_head_isMinimalNormalMod (O : QuotientChiefSeriesOracle)
     {N : ℕ} (gG gK : List (Perm (Fin N))) (hK : NormalIn (closureList gK) (closureList gG))
+    (hP : ∃ 𝓕, IsSimpleProductMod (closureList gK) (closureList gG) 𝓕)
     (hlt : closureList gK < closureList gG) :
     ∃ gN, (O.run gG gK).head? = some gN ∧
       IsMinimalNormalMod (closureList gK) (closureList gG) (preimageClosure gN gK) := by
-  obtain ⟨-, hlast, hchain⟩ := O.spec gG gK hK
+  obtain ⟨-, hlast, hchain⟩ := O.spec gG gK hK hP
   cases h : O.run gG gK with
   | nil =>
     rw [h] at hlast
@@ -613,7 +680,7 @@ theorem QuotientChiefSeriesOracle.nonempty : Nonempty QuotientChiefSeriesOracle 
   classical
   refine ⟨⟨fun {N} gG gK => if h : NormalIn (closureList gK) (closureList gG) then
       (exists_isChiefSeriesMod h).choose.tail.map fun M => (Finset.univ.filter (· ∈ M)).toList
-    else [], fun {N} gG gK hK => ?_⟩⟩
+    else [], fun {N} gG gK hK _ => ?_⟩⟩
   simp only [dite_eq_left hK]
   have hs := (exists_isChiefSeriesMod hK).choose_spec
   generalize (exists_isChiefSeriesMod hK).choose = ns at hs ⊢
@@ -640,12 +707,19 @@ In preimages: the output generates, together with `K`, the join of `K` with ever
 that `M/K` is minimal normal in `G/K` (`socleMod`).
 
 Paper's use (Lemma 10): "The socle of `Ḡ` is `S = ∏_{i∈I} S_i` [...]. Compute the socle by
-problem P15(i) of [KL90]", with `Ḡ = G/R`. -/
+problem P15(i) of [KL90]", with `Ḡ = G/R` (`R` the solvable radical of `G`, from Lemma 9).
+
+Restricted input class: the specification assumes in addition that `K` is the solvable radical
+of `G` (`IsSolvableRadicalMod ⊥ G K`). The paper's proof applies P15(i) only to such inputs
+(`K = R`). [KL90] states P15(i) for every `K ⊴ G`; the restriction adds this
+hypothesis only, the conclusion is unchanged, and so is the paper. -/
 structure QuotientSocleOracle where
   /-- Generators, modulo `K`, of the socle of `G/K`. -/
   run : ∀ {N : ℕ}, List (Perm (Fin N)) → List (Perm (Fin N)) → List (Perm (Fin N))
-  /-- The preimage of the output is the preimage of the socle. -/
+  /-- For `K` the solvable radical of `G`, the preimage of the output is the preimage of the
+  socle. -/
   spec : ∀ {N : ℕ} (gG gK : List (Perm (Fin N))), NormalIn (closureList gK) (closureList gG) →
+    IsSolvableRadicalMod ⊥ (closureList gG) (closureList gK) →
     preimageClosure (run gG gK) gK = socleMod (closureList gK) (closureList gG)
 
 /-- The specification of `QuotientSocleOracle` is satisfiable. -/
@@ -653,7 +727,7 @@ theorem QuotientSocleOracle.nonempty : Nonempty QuotientSocleOracle := by
   classical
   refine ⟨⟨fun {N} gG gK =>
     (Finset.univ.filter (· ∈ socleMod (closureList gK) (closureList gG))).toList,
-    fun gG gK _ => ?_⟩⟩
+    fun gG gK _ _ => ?_⟩⟩
   rw [preimageClosure, closureList_toList_filter_mem]
   exact sup_eq_left.2 le_sup_left
 
@@ -697,6 +771,17 @@ theorem QuotientSolvableRadicalOracle.nonempty : Nonempty QuotientSolvableRadica
 
 /-! ### [LST26]: minimal permutation representations of simple quotients -/
 
+namespace AltFactors
+
+/-- `X/K ≅ Alt(t)`: some homomorphism from `X` onto `Alt(t)` has kernel `K` (for `K ⊴ X`,
+equivalently `X ⧸ K ≃* Alt(t)`, `AltFactors.isAltMod_iff_nonempty_mulEquiv`). It delimits the
+input class of the minimality in [LST26] (`SimpleQuotientRepOracle.minimal`); its theory is in
+`Algorithm/AltFactors.lean`, whose namespace it keeps. -/
+def IsAltMod {α : Type*} [Group α] (K X : Subgroup α) (t : ℕ) : Prop :=
+  ∃ φ : X →* alternatingGroup (Fin t), Function.Surjective φ ∧ φ.ker = K.subgroupOf X
+
+end AltFactors
+
 /-- **[LST26, Thm. 2.11]** (arXiv:2501.16039v4, p. 11; due to Kantor, Luks and Mark [KLM99]):
 "Let `K ⊴ G ≤ Sym(n)`, and let **G** `:= G/K`. If **G** is a non-abelian simple group, then we
 can, in NC, determine the name `S` of **G**, as well as construct an isomorphism `φ` from **G** to
@@ -722,8 +807,17 @@ representations by [LST26, Thm. 2.11]. Specifically, each `S_i` is supplied as `
 `S̃_i` is its preimage in the original permutation group of degree `3^d`. This is the
 simple-quotient input required by that theorem." The paper then uses only the degree `t_i` and
 the representation `α_i` ("To identify `I_A` without choices of simple-group names, test whether
-the computed degree `t_i` satisfies `t_i ≥ 7` and `|S_i| = t_i!/2`"), which relies on the degree
-being minimal. -/
+the computed degree `t_i` satisfies `t_i ≥ 7` and `|S_i| = t_i!/2`. Indeed, the image then has
+index two in `Sym(t_i)`. Conversely `Alt(t)` acts on `t` points and has order `t!/2 > (t − 1)!` for
+`t ≥ 7`."). Only the converse relies on the degree being minimal, and only for `S_i ≅ Alt(t)`
+with `t ≥ 7` (`AltFactors.repDeg_eq_of_isAltMod`); the first direction holds for every faithful
+degree.
+
+Restricted input class: `rep` is stated for every nonabelian simple quotient, as in [LST26].
+`minimal` assumes in addition that `G/K ≅ Alt(t)` for some `t ≥ 5` (`AltFactors.IsAltMod`), that
+is, that `G/K` is an alternating simple group. This class contains the inputs on which the
+paper's proof uses the minimality (`t ≥ 7`). The restriction adds this hypothesis only, the
+conclusion is unchanged, and so is the paper. -/
 structure SimpleQuotientRepOracle where
   /-- The degree `m` and the images in `Sym(m)` of the generators of `G`. -/
   run : ∀ {N : ℕ}, List (Perm (Fin N)) → List (Perm (Fin N)) → (m : ℕ) × List (Perm (Fin m))
@@ -734,10 +828,12 @@ structure SimpleQuotientRepOracle where
     ∃ φ : closureList gG →* Perm (Fin (run gG gK).1),
       φ.ker = (closureList gK).subgroupOf (closureList gG) ∧
         (run gG gK).2 = gG.attach.map fun x => φ ⟨x.1, Subgroup.subset_closure x.2⟩
-  /-- The degree is minimal among homomorphisms on `G` with kernel `K`. -/
+  /-- For `G/K ≅ Alt(t)` with `t ≥ 5`, the degree is minimal among homomorphisms on `G` with
+  kernel `K`. -/
   minimal : ∀ {N : ℕ} (gG gK : List (Perm (Fin N))), NormalIn (closureList gK) (closureList gG) →
     IsSimpleMod (closureList gK) (closureList gG) →
     IsNonabelianMod (closureList gK) (closureList gG) →
+    (∃ t, 5 ≤ t ∧ AltFactors.IsAltMod (closureList gK) (closureList gG) t) →
     ∀ (m : ℕ) (ψ : closureList gG →* Perm (Fin m)),
       ψ.ker = (closureList gK).subgroupOf (closureList gG) → (run gG gK).1 ≤ m
 
@@ -768,7 +864,7 @@ theorem SimpleQuotientRepOracle.nonempty : Nonempty SimpleQuotientRepOracle := b
         φ.ker = (closureList gK).subgroupOf (closureList gG)}) (ex gG gK hK)
     refine ⟨hmem.choose, hmem.choose_spec, ?_⟩
     simp only [dite_eq_left hmem]
-  · intro N gG gK _ _ _ m ψ hψ
+  · intro N gG gK _ _ _ _ m ψ hψ
     exact Nat.sInf_le ⟨ψ, hψ⟩
 
 /-! ### [SW19]: canonical labelings of combinatorial objects

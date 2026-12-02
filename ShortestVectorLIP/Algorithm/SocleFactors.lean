@@ -10,7 +10,8 @@ simple groups, since `Ḡ` has trivial solvable radical. Further, `C_Ḡ(S) = 1`
 normal centralizer would contain a minimal normal subgroup of `Ḡ`, hence a subgroup of
 `S ∩ C_Ḡ(S) = Z(S) = 1`. Compute the socle by problem P15(i) of [KL90]. To recover its simple
 factors, repeatedly take a minimal normal subgroup of the remaining direct product and replace
-that product by its centralizer of the chosen factor (problems P11 and P6)."
+that product by its centralizer of the chosen factor (problems P11(iii) and P6(i)). The first
+nontrivial term of a chief series of the remaining product is one simple factor."
 
 This file proves the mathematics of that paragraph and implements the computation (Level F).
 
@@ -22,7 +23,9 @@ preimage, a subgroup of `α` containing `K`, and "modulo `K`" notions are stated
 (`NormalIn`, `CentralizesMod`, `IsSimpleMod`, `IsNonabelianMod`, `IsMinimalNormalMod`,
 `socleMod`). In addition:
 
-* `CommuteMod K A B`: `A` and `B` commute modulo `K` (all commutators `a b a⁻¹ b⁻¹` lie in `K`);
+* `CommuteMod K A B`: `A` and `B` commute modulo `K` (all commutators `a b a⁻¹ b⁻¹` lie in `K`;
+  defined in `Algorithm/CitedOracles.lean`, like `IsSimpleFamilyMod` and `IsSimpleProductMod`,
+  because `IsSimpleProductMod` delimits the input class of [KL90, P11(iii)]);
 * `centMod G K B hK`: the centralizer of `B` modulo `K` in `G`, a subgroup since `G` normalizes
   `K` (`hK`);
 * `NoAbelianNormalMod K G`: `G/K` has no nontrivial abelian normal subgroup. It follows from the
@@ -66,11 +69,11 @@ preimage, a subgroup of `α` containing `K`, and "modulo `K`" notions are stated
   current product, given by generators modulo `R`.
 * `socleFactorsF O15 O11 O6 gG gR`: the loop started at the socle from [KL90, P15(i)]
   (`QuotientSocleOracle`), with fuel `N²` for degree `N`.
-* Correctness: `socleFactorsLoop_spec` (for every direct product of nonabelian simple groups and
-  enough fuel, the outputs list the factors, each exactly once) and the main theorems
-  `socleFactorsF_spec` (`R` the solvable radical of `G`), `socleFactorsF_spec_of_radicalOracle`
-  (`R` computed by [KL90, P16(i)]) and `socleFactorsF_spec_of_noAbelianNormalMod` (the general
-  form): the output preimages form an `IsSimpleFactorList` of the socle preimage `socleMod R G`
+* Correctness: `socleFactorsLoop_spec` (for `R` the solvable radical of `G`, every direct product
+  of nonabelian simple groups modulo `R` and enough fuel, the outputs list the factors, each
+  exactly once) and the main theorems `socleFactorsF_spec` (`R` the solvable radical of `G`) and
+  `socleFactorsF_spec_of_radicalOracle` (`R` computed by [KL90, P16(i)]): the output preimages
+  form an `IsSimpleFactorList` of the socle preimage `socleMod R G`
   (each `S̃ᵢ/R` nonabelian simple and normal in `S̃/R`, pairwise commuting modulo `R`, pairwise
   distinct, generating `S̃` with `R`, and every minimal normal subgroup of `S̃/R` listed; derived:
   independence `IsSimpleFactorList.inf_sup_sSup_eq` and the centralizers of the factors
@@ -94,12 +97,9 @@ section DirectProducts
 
 variable {α : Type*} [Group α]
 
-/-! ### Commuting and centralizing modulo a subgroup -/
+/-! ### Commuting and centralizing modulo a subgroup
 
-/-- `A` and `B` commute modulo `K`: every commutator `a b a⁻¹ b⁻¹` with `a ∈ A`, `b ∈ B` lies in
-`K`. -/
-def CommuteMod (K A B : Subgroup α) : Prop :=
-  ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ * b⁻¹ ∈ K
+`CommuteMod` is defined in `Algorithm/CitedOracles.lean`. -/
 
 /-- Commuting modulo `K` is symmetric. -/
 theorem CommuteMod.symm {K A B : Subgroup α} (h : CommuteMod K A B) : CommuteMod K B A := by
@@ -292,37 +292,15 @@ theorem exists_isMinimalNormalMod_le [Finite α] {K X C : Subgroup α} (hC : Nor
   exact ⟨M, ⟨hKM, hMX, fun L hL hKL hLM => hmin L ⟨hL, hKL, hLM.le.trans hMC⟩
     (Set.ncard_lt_ncard (SetLike.coe_ssubset_coe.2 hLM))⟩, hMC⟩
 
-/-! ### Direct products of nonabelian simple groups -/
+/-! ### Direct products of nonabelian simple groups
 
-/-- A family of subgroups `F` such that each `F/K` is nonabelian simple and distinct members
-commute modulo `K`. -/
-structure IsSimpleFamilyMod (K : Subgroup α) (𝓕 : Set (Subgroup α)) : Prop where
-  /-- Each `F/K` is simple. -/
-  isSimpleMod : ∀ F ∈ 𝓕, IsSimpleMod K F
-  /-- Each `F/K` is nonabelian. -/
-  isNonabelianMod : ∀ F ∈ 𝓕, IsNonabelianMod K F
-  /-- Distinct members commute modulo `K`. -/
-  commuteMod : ∀ F ∈ 𝓕, ∀ F' ∈ 𝓕, F ≠ F' → CommuteMod K F F'
+`IsSimpleFamilyMod` and `IsSimpleProductMod` are defined in `Algorithm/CitedOracles.lean`. -/
 
 /-- Subfamilies of simple families are simple families. -/
 theorem IsSimpleFamilyMod.mono {K : Subgroup α} {𝓕 𝓕' : Set (Subgroup α)}
     (h : IsSimpleFamilyMod K 𝓕) (h' : 𝓕' ⊆ 𝓕) : IsSimpleFamilyMod K 𝓕' :=
   ⟨fun F hF => h.isSimpleMod F (h' hF), fun F hF => h.isNonabelianMod F (h' hF),
     fun F hF F' hF' hne => h.commuteMod F (h' hF) F' (h' hF') hne⟩
-
-/-- `X/K` is the (internal) direct product of the nonabelian simple groups `F/K`, `F ∈ 𝓕`: the
-family is finite, each `F/K` is nonabelian simple, distinct members commute modulo `K`, `K ⊴ X`,
-and `X = K ⊔ sSup 𝓕`. The members are then normal in `X` (`normalIn_of_mem`) and independent
-(`inf_sup_sSup_sdiff`). -/
-structure IsSimpleProductMod (K X : Subgroup α) (𝓕 : Set (Subgroup α)) : Prop where
-  /-- The family is finite. -/
-  finite : 𝓕.Finite
-  /-- Its members are nonabelian simple modulo `K` and commute pairwise modulo `K`. -/
-  family : IsSimpleFamilyMod K 𝓕
-  /-- `K ⊴ X`. -/
-  normalIn : NormalIn K X
-  /-- The members generate `X` together with `K`. -/
-  sup_eq : K ⊔ sSup 𝓕 = X
 
 namespace IsSimpleProductMod
 
@@ -937,13 +915,15 @@ theorem preimageClosure_flatten {β : Type*} [Group β] (Ls : List (List β)) (T
     obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hM
     exact sup_le_sup_right (Subgroup.closure_mono fun x hx => List.mem_flatten.2 ⟨l, hl, hx⟩) _
 
-/-- The first term of the chief series returned by [KL90, P11(iii)] is a minimal normal subgroup
-of `G/K`. -/
+/-- For `G/K` a direct product of nonabelian simple groups, the first term of the chief series
+returned by [KL90, P11(iii)] is a minimal normal subgroup of `G/K`. -/
 theorem QuotientChiefSeriesOracle.isMinimalNormalMod_of_head?_eq_some
     (O : QuotientChiefSeriesOracle) {gG gK gT : List (Perm (Fin N))}
-    (hK : NormalIn (closureList gK) (closureList gG)) (h : (O.run gG gK).head? = some gT) :
+    (hK : NormalIn (closureList gK) (closureList gG))
+    (hP : ∃ 𝓕, IsSimpleProductMod (closureList gK) (closureList gG) 𝓕)
+    (h : (O.run gG gK).head? = some gT) :
     IsMinimalNormalMod (closureList gK) (closureList gG) (preimageClosure gT gK) := by
-  obtain ⟨-, -, hchain⟩ := O.spec gG gK hK
+  obtain ⟨-, -, hchain⟩ := O.spec gG gK hK hP
   cases hr : O.run gG gK with
   | nil =>
     rw [hr] at h
@@ -954,21 +934,23 @@ theorem QuotientChiefSeriesOracle.isMinimalNormalMod_of_head?_eq_some
     subst h
     simpa [preimageChain] using hchain 0 (by simp [preimageChain])
 
-/-- If the chief series returned by [KL90, P11(iii)] has no nontrivial term, then `G = K`. -/
+/-- For `G/K` a direct product of nonabelian simple groups, if the chief series returned by
+[KL90, P11(iii)] has no nontrivial term, then `G = K`. -/
 theorem QuotientChiefSeriesOracle.eq_of_head?_eq_none (O : QuotientChiefSeriesOracle)
     {gG gK : List (Perm (Fin N))} (hK : NormalIn (closureList gK) (closureList gG))
+    (hP : ∃ 𝓕, IsSimpleProductMod (closureList gK) (closureList gG) 𝓕)
     (h : (O.run gG gK).head? = none) : closureList gK = closureList gG := by
-  obtain ⟨-, hlast, -⟩ := O.spec gG gK hK
+  obtain ⟨-, hlast, -⟩ := O.spec gG gK hK hP
   rw [List.head?_eq_none_iff.1 h] at hlast
   simpa [preimageChain] using hlast
 
 /-- **The iteration of Lemma 10**, with fuel: "repeatedly take a minimal normal subgroup of the
 remaining direct product and replace that product by its centralizer of the chosen factor
-(problems P11 and P6)". The current product `P̃` is given by generators `gP` modulo `R = ⟨gR⟩`.
-[KL90, P11(iii)] (`O11`) on `P̃/R` (generators `gP ++ gR`) returns a chief series. If it has no
-nontrivial term, then `P̃ = R` and the loop stops. Otherwise its first term `T̃` (generators `gT`
-modulo `R`) is output, and `P̃` is replaced by its centralizer of `T̃/R` modulo `R`, computed in
-`G/R` by [KL90, P6(i)] (`O6`). -/
+(problems P11(iii) and P6(i))". The current product `P̃` is given by generators `gP` modulo
+`R = ⟨gR⟩`. [KL90, P11(iii)] (`O11`) on `P̃/R` (generators `gP ++ gR`) returns a chief series. If
+it has no nontrivial term, then `P̃ = R` and the loop stops. Otherwise its first term `T̃`
+(generators `gT` modulo `R`) is output, and `P̃` is replaced by its centralizer of `T̃/R` modulo
+`R`, computed in `G/R` by [KL90, P6(i)] (`O6`). -/
 def socleFactorsLoop (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
     (gG gR : List (Perm (Fin N))) : ℕ → List (Perm (Fin N)) → List (List (Perm (Fin N)))
   | 0, _ => []
@@ -1004,14 +986,16 @@ theorem length_socleFactorsF_le (O15 : QuotientSocleOracle) (O11 : QuotientChief
     (socleFactorsF O15 O11 O6 gG gR).length ≤ N * N :=
   length_socleFactorsLoop_le O11 O6 gG gR _ _
 
-/-- **Correctness of the iteration.** Let `R ⊴ G`, and let `P̃ = ⟨gP, R⟩ ≤ G` be, modulo `R`, the
-direct product of a family `𝓕` of nonabelian simple groups. If the fuel is at least `|𝓕|`, the
-preimages `⟨gT, R⟩` of the outputs list the members of `𝓕`, each exactly once. (At each step the
-head of the chief series is a minimal normal subgroup of `P̃/R`, hence a factor
+/-- **Correctness of the iteration.** Let `R` be the solvable radical of `G` (the input class of
+the specification of [KL90, P6(i)]), and let `P̃ = ⟨gP, R⟩ ≤ G` be, modulo `R`, the direct product
+of a family `𝓕` of nonabelian simple groups. If the fuel is at least `|𝓕|`, the preimages
+`⟨gT, R⟩` of the outputs list the members of `𝓕`, each exactly once. (At each step the head of the
+chief series is a minimal normal subgroup of `P̃/R`, hence a factor
 (`IsSimpleProductMod.isMinimalNormalMod_iff`), and its centralizer is the product of the other
 factors (`IsSimpleProductMod.mem_sup_sSup_sdiff_iff`).) -/
 theorem socleFactorsLoop_spec (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
-    {gG gR : List (Perm (Fin N))} (hR : NormalIn (closureList gR) (closureList gG)) :
+    {gG gR : List (Perm (Fin N))}
+    (hR : IsSolvableRadicalMod ⊥ (closureList gG) (closureList gR)) :
     ∀ (fuel : ℕ) (gP : List (Perm (Fin N))) (𝓕 : Set (Subgroup (Perm (Fin N)))),
       IsSimpleProductMod (closureList gR) (preimageClosure gP gR) 𝓕 →
       preimageClosure gP gR ≤ closureList gG → 𝓕.ncard ≤ fuel →
@@ -1031,23 +1015,26 @@ theorem socleFactorsLoop_spec (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCe
     have hRX : NormalIn (closureList gR) (closureList (gP ++ gR)) := by
       rw [hX]
       exact h.normalIn
+    have hPX : ∃ 𝓕', IsSimpleProductMod (closureList gR) (closureList (gP ++ gR)) 𝓕' := by
+      rw [hX]
+      exact ⟨𝓕, h⟩
     cases hhead : (O11.run (gP ++ gR) gR).head? with
     | none =>
-      have hRP := O11.eq_of_head?_eq_none hRX hhead
+      have hRP := O11.eq_of_head?_eq_none hRX hPX hhead
       rw [hX] at hRP
       have h0 : 𝓕 = ∅ := Set.eq_empty_of_forall_notMem fun F hF =>
         (h.base_lt hF).not_ge (by rw [hRP]; exact h.le_of_mem hF)
       subst h0
       simp [socleFactorsLoop, hhead]
     | some gT =>
-      have hT := O11.isMinimalNormalMod_of_head?_eq_some hRX hhead
+      have hT := O11.isMinimalNormalMod_of_head?_eq_some hRX hPX hhead
       rw [hX] at hT
       have hT𝓕 : preimageClosure gT gR ∈ 𝓕 := h.isMinimalNormalMod_iff.1 hT
       have hC : preimageClosure (O6.run gG gR gP gT) gR =
           closureList gR ⊔ sSup (𝓕 \ {preimageClosure gT gR}) := by
         ext x
-        rw [O6.spec gG gR gP gT hR (le_sup_left.trans hPG)
-          ((le_sup_left.trans hT.2.1.1).trans hPG) hT.2.1.2, h.mem_sup_sSup_sdiff_iff hT𝓕]
+        rw [O6.spec gG gR gP gT hR.2.1 (le_sup_left.trans hPG)
+          ((le_sup_left.trans hT.2.1.1).trans hPG) hT.2.1.2 hR, h.mem_sup_sSup_sdiff_iff hT𝓕]
       obtain ⟨hnd, hmem⟩ := ih (O6.run gG gR gP gT) (𝓕 \ {preimageClosure gT gR})
         (by rw [hC]; exact h.sdiff _) (by rw [hC]; exact (h.sup_sSup_sdiff_le _).trans hPG)
         (by rw [Set.ncard_sdiff_singleton_of_mem hT𝓕]; omega)
@@ -1063,37 +1050,27 @@ theorem socleFactorsLoop_spec (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCe
         · exact Or.inl hTT
         · exact Or.inr ⟨hT', hTT⟩
 
-/-- **Lemma 10, the simple factors of the socle (general form).** Let `R ⊴ G` with `G/R` without
-nontrivial abelian normal subgroups. The preimages `S̃ᵢ = ⟨gTᵢ, R⟩` of the outputs `gTᵢ` of
-`socleFactorsF` are the simple factors of the socle `S̃ = socleMod R G`, each exactly once: every
-`S̃ᵢ/R` is a nonabelian simple normal subgroup of `S̃/R`, they commute pairwise modulo `R`, are
-pairwise distinct, generate `S̃` together with `R`, and every minimal normal subgroup of `S̃/R`
-occurs (`IsSimpleFactorList`). -/
-theorem socleFactorsF_spec_of_noAbelianNormalMod (O15 : QuotientSocleOracle)
-    (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
-    {gG gR : List (Perm (Fin N))} (hR : NormalIn (closureList gR) (closureList gG))
-    (hab : NoAbelianNormalMod (closureList gR) (closureList gG)) :
-    IsSimpleFactorList (closureList gR) (socleMod (closureList gR) (closureList gG))
-      ((socleFactorsF O15 O11 O6 gG gR).map fun gT => preimageClosure gT gR) := by
-  have h := isSimpleProductMod_socleMod hR hab
-  have hS := O15.spec gG gR hR
-  have hn : {F | IsMinimalNormalMod (closureList gR) (socleMod (closureList gR) (closureList gG))
-      F}.ncard ≤ N * N := by
-    exact h.ncard_le_log_card.trans (PermGroup.log_card_le _)
-  obtain ⟨hnd, hmem⟩ := socleFactorsLoop_spec O11 O6 hR (N * N) (O15.run gG gR) _
-    (by rw [hS]; exact h) (by rw [hS]; exact socleMod_le hR) hn
-  exact h.isSimpleFactorList hnd hmem
-
 /-- **Lemma 10, the simple factors of the socle**, for `R` the solvable radical of `G` (the
-setting of the paper, with `R` from Lemma 9): the output preimages `S̃ᵢ = ⟨gTᵢ, R⟩` list the
-simple factors of the socle of `G/R`, each exactly once (`IsSimpleFactorList`). -/
+setting of the paper, with `R` from Lemma 9): the preimages `S̃ᵢ = ⟨gTᵢ, R⟩` of the outputs `gTᵢ`
+of `socleFactorsF` are the simple factors of the socle `S̃ = socleMod R G`, each exactly once:
+every `S̃ᵢ/R` is a nonabelian simple normal subgroup of `S̃/R`, they commute pairwise modulo `R`,
+are pairwise distinct, generate `S̃` together with `R`, and every minimal normal subgroup of
+`S̃/R` occurs (`IsSimpleFactorList`). The mathematics needs only that `G/R` has no nontrivial
+abelian normal subgroup (`isSimpleProductMod_socleMod`); the specifications of [KL90, P15(i)] and
+[KL90, P6(i)] are stated for `R` the solvable radical, the input class of the paper. -/
 theorem socleFactorsF_spec (O15 : QuotientSocleOracle) (O11 : QuotientChiefSeriesOracle)
     (O6 : QuotientCentralizerOracle) {gG gR : List (Perm (Fin N))}
     (hR : IsSolvableRadicalMod ⊥ (closureList gG) (closureList gR)) :
     IsSimpleFactorList (closureList gR) (socleMod (closureList gR) (closureList gG))
-      ((socleFactorsF O15 O11 O6 gG gR).map fun gT => preimageClosure gT gR) :=
-  socleFactorsF_spec_of_noAbelianNormalMod O15 O11 O6 hR.2.1
-    (NoAbelianNormalMod.of_isSolvableRadicalMod_bot hR)
+      ((socleFactorsF O15 O11 O6 gG gR).map fun gT => preimageClosure gT gR) := by
+  have h := isSimpleProductMod_socleMod hR.2.1 (NoAbelianNormalMod.of_isSolvableRadicalMod_bot hR)
+  have hS := O15.spec gG gR hR.2.1 hR
+  have hn : {F | IsMinimalNormalMod (closureList gR) (socleMod (closureList gR) (closureList gG))
+      F}.ncard ≤ N * N := by
+    exact h.ncard_le_log_card.trans (PermGroup.log_card_le _)
+  obtain ⟨hnd, hmem⟩ := socleFactorsLoop_spec O11 O6 hR (N * N) (O15.run gG gR) _
+    (by rw [hS]; exact h) (by rw [hS]; exact socleMod_le hR.2.1) hn
+  exact h.isSimpleFactorList hnd hmem
 
 /-- **Lemma 10, the simple factors of the socle**, with the solvable radical computed by
 [KL90, P16(i)] (`QuotientSolvableRadicalOracle` with `K = 1`, as in Lemma 9). -/
@@ -1110,15 +1087,16 @@ theorem socleFactorsF_spec_of_radicalOracle (O16 : QuotientSolvableRadicalOracle
   rw [closureList_nil, preimageClosure, closureList_nil, sup_bot_eq] at h
   exact socleFactorsF_spec O15 O11 O6 h
 
-/-- The outputs of `socleFactorsF` generate the socle together with `R`. -/
+/-- For `R` the solvable radical of `G`, the outputs of `socleFactorsF` generate the socle
+together with `R`. -/
 theorem preimageClosure_flatten_socleFactorsF (O15 : QuotientSocleOracle)
     (O11 : QuotientChiefSeriesOracle) (O6 : QuotientCentralizerOracle)
-    {gG gR : List (Perm (Fin N))} (hR : NormalIn (closureList gR) (closureList gG))
-    (hab : NoAbelianNormalMod (closureList gR) (closureList gG)) :
+    {gG gR : List (Perm (Fin N))}
+    (hR : IsSolvableRadicalMod ⊥ (closureList gG) (closureList gR)) :
     preimageClosure (socleFactorsF O15 O11 O6 gG gR).flatten gR =
       socleMod (closureList gR) (closureList gG) := by
   rw [preimageClosure_flatten]
-  exact (socleFactorsF_spec_of_noAbelianNormalMod O15 O11 O6 hR hab).sup_eq
+  exact (socleFactorsF_spec O15 O11 O6 hR).sup_eq
 
 /-- **`C_Ḡ(S) = 1` for the computed socle**: with `R` the solvable radical of `G`, an element of
 `G` centralizing the output of [KL90, P15(i)] modulo `R` lies in `R`. -/
@@ -1127,7 +1105,7 @@ theorem mem_of_centralizesMod_socleOracle (O15 : QuotientSocleOracle)
     {x : Perm (Fin N)} (hx : x ∈ closureList gG)
     (hc : CentralizesMod (closureList gR) x (preimageClosure (O15.run gG gR) gR)) :
     x ∈ closureList gR := by
-  rw [O15.spec gG gR hR.2.1] at hc
+  rw [O15.spec gG gR hR.2.1 hR] at hc
   exact mem_of_centralizesMod_socleMod hR.2.1 (NoAbelianNormalMod.of_isSolvableRadicalMod_bot hR)
     hx hc
 
