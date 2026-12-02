@@ -58,8 +58,15 @@ back through Lemma 8 (`permOf3` is injective on `G`).
 * The degree: `altTotal_le` (`Σ_{i∈I_A} tᵢ ≤ 9 d`, from
   `IsSimpleFactorList.sum_le_nine_mul_of_isAlt_map`), `two_pow_length_ibGens_le`
   (`2^{|I_B|} ≤ |S_B|`), `relIndex_ibGens_eq_prod` (`|S_B| = ∏_{i∈I_B} |Sᵢ|`), and
-  `prod_relIndex_ibGens_le` (`|S_B| ≤ 240^d`, from `RobinsonBound`); hence `|I_B| ≤ 8 d` and
-  `|Ω| ≤ 9 d + 8 d`, and `|T| ≤ 3^{3d} 2^{3d} |S_B|² ≤ 2^{24 d}`.
+  `prod_relIndex_ibGens_le` (`|S_B| ≤ 60^{d−1} ≤ 240^d`, from `RobinsonBound`); hence
+  `|I_B| ≤ 8 d` and `|Ω| ≤ 9 d + 8 d`, and `|T| ≤ 3^{3d} 2^{3d} |S_B|² ≤ 2^{24 d}`.
+* **`F(E) ≤ R`** (the sentence "Since `F(E)` is solvable and normal in `E`, and `E/R ≃ S_B` has no
+  nontrivial solvable normal subgroup, `F(E) ≤ R`"):
+  `noAbelianNormalMod_of_isSimpleProductMod` and its quotient form
+  `eq_bot_of_normal_of_isSimpleProductMod` (a direct product of nonabelian simple groups has no
+  nontrivial abelian normal subgroup). For the nilpotent normal subgroup of Robinson's bound this
+  suffices (`le_ker_of_isNilpotent_of_noAbelianNormal`, `Groups/DegreeBound.lean`: a nontrivial
+  nilpotent normal subgroup of `E/R` would have a nontrivial centre).
 * **Composition factors** (the sentence "Its composition factors come from `R` and the `Sᵢ` for
   `i ∈ I_B`. Thus none is alternating of degree greater than six", needed by Robinson's bound and
   not provided by the other modules): `compositionFactorsSatisfy_of_isSimpleProductMod` (for a
@@ -90,8 +97,8 @@ back through Lemma 8 (`permOf3` is injective on `G`).
 
 No gap was found in the paper's argument for Lemma 10. The step "Its composition factors come from
 `R` and the `Sᵢ` for `i ∈ I_B`" (a direct product of simple groups over a solvable normal subgroup)
-is proved here; the identification of `I_B` uses that conjugation preserves the alternating test in
-both directions.
+and the step `F(E) ≤ R` are proved here; the identification of `I_B` uses that conjugation
+preserves the alternating test in both directions.
 
 ## References (as in the paper's bibliography)
 
@@ -287,6 +294,68 @@ theorem compositionFactorsSatisfy_of_isSimpleProductMod
     · exact CompositionFactorsSatisfy.of_isSimpleGroup hP (hF F hFmem _ φ hsurj hker)
 
 end CompositionFactors
+
+/-! ### No abelian normal subgroups in a direct product of nonabelian simple sections -/
+
+section NoAbelianNormal
+
+variable {α : Type u} [Group α]
+
+/-- **A direct product of nonabelian simple groups has no nontrivial abelian normal subgroup**
+(Lemma 10: "`E/R ≃ S_B` has no nontrivial solvable normal subgroup", for abelian ones). Let `X/K`
+be the direct product of the nonabelian simple groups `F/K`, `F ∈ 𝓕`. A normal subgroup `A/K` of
+`X/K` is the product of the factors it contains (`IsSimpleProductMod.eq_sup_sSup_of_normalIn`). If
+`A/K` is abelian, it contains no factor, since the factors are nonabelian, so `A = K`. -/
+theorem noAbelianNormalMod_of_isSimpleProductMod {K X : Subgroup α} {𝓕 : Set (Subgroup α)}
+    (h : IsSimpleProductMod K X 𝓕) : NoAbelianNormalMod K X := by
+  intro A hKA hA hc
+  refine (h.eq_sup_sSup_of_normalIn hA hKA).symm.le.trans (sup_le le_rfl (sSup_le fun F hF => ?_))
+  obtain ⟨a, ha, b, hb, hab⟩ := h.family.isNonabelianMod F hF.1
+  exact absurd (hc a (hF.2 ha) b (hF.2 hb)) hab
+
+/-- **`X ⧸ K` has no nontrivial abelian normal subgroup**, for a direct product `X/K` of nonabelian
+simple groups, stated for Mathlib's quotient group `X ⧸ K` (the form that
+`natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound` takes). The preimage in `α` of an
+abelian normal subgroup of `X ⧸ K` is normal in `X`, contains `K` and is abelian modulo `K`, so it
+is `K` (`noAbelianNormalMod_of_isSimpleProductMod`). -/
+theorem eq_bot_of_normal_of_isSimpleProductMod {K X : Subgroup α} {𝓕 : Set (Subgroup α)}
+    (h : IsSimpleProductMod K X 𝓕) [(K.subgroupOf X).Normal]
+    (A : Subgroup (X ⧸ K.subgroupOf X)) (hA : A.Normal) (hc : IsMulCommutative A) : A = ⊥ := by
+  set π : X →* X ⧸ K.subgroupOf X := QuotientGroup.mk' (K.subgroupOf X) with hπ
+  have hπ1 : ∀ x : X, π x = 1 ↔ (x : α) ∈ K := fun x => by
+    rw [← MonoidHom.mem_ker, hπ, QuotientGroup.ker_mk', Subgroup.mem_subgroupOf]
+  -- the preimage `B` of `A` in `α`
+  set B : Subgroup α := (A.comap π).map X.subtype
+  have hKX : K ≤ X := h.normalIn.1
+  have hKB : K ≤ B := fun k hk => ⟨⟨k, hKX hk⟩, by
+    show π ⟨k, hKX hk⟩ ∈ A
+    rw [(hπ1 ⟨k, hKX hk⟩).2 hk]
+    exact A.one_mem, rfl⟩
+  have hBn : NormalIn B X := by
+    refine ⟨?_, fun g hg b hb => ?_⟩
+    · rintro _ ⟨x, -, rfl⟩
+      exact x.2
+    · obtain ⟨x, hx, rfl⟩ := hb
+      refine ⟨⟨g, hg⟩ * x * ⟨g, hg⟩⁻¹, ?_, rfl⟩
+      show π (⟨g, hg⟩ * x * ⟨g, hg⟩⁻¹) ∈ A
+      rw [map_mul, map_mul, map_inv]
+      exact hA.conj_mem (π x) hx (π ⟨g, hg⟩)
+  have hBc : CommuteMod K B B := by
+    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+    have hxy : π x * π y = π y * π x :=
+      congrArg Subtype.val ((isMulCommutative_iff.1 hc) ⟨π x, hx⟩ ⟨π y, hy⟩)
+    have h1 : π (x * y * x⁻¹ * y⁻¹) = 1 := by
+      rw [map_mul, map_mul, map_mul, map_inv, map_inv, hxy]
+      group
+    simpa using (hπ1 _).1 h1
+  have hBK := noAbelianNormalMod_of_isSimpleProductMod h B hKB hBn hBc
+  rw [eq_bot_iff]
+  intro q hq
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (K.subgroupOf X) q
+  rw [Subgroup.mem_bot]
+  exact (hπ1 x).2 (hBK ⟨x, hq, rfl⟩)
+
+end NoAbelianNormal
 
 /-! ### The action on `Ω = Ω_A ⊔ I_B` (permutation level) -/
 
@@ -850,10 +919,13 @@ theorem altTotal_le (hQ : Q.PosDef) {S : List (GL (Fin d) ℤ)} (hS : ∀ s ∈ 
     exact ((AltFactors.isAltTest_factor_iff hs i).1 (Finset.mem_filter.1 hi).2).2
 
 /-- **`|S_B| ≤ 240^d`** (Lemma 10, assuming [Rob24] through `RobinsonBound`):
-`∏_{i ∈ I_B} [S̃ᵢ : R] = [E : R] ≤ 240^d`, where `E = R ⊔ ∏_{i ∈ I_B} S̃ᵢ` is the preimage of `S_B`.
-Robinson's bound applies to the matrix group `E_M = G ∩ permOf3⁻¹(E) ≅ E` (Lemma 8), whose
-composition factors are not alternating of degree greater than six
-(`compositionFactorsSatisfy_ibGens`), and which maps onto `E/R`. -/
+`∏_{i ∈ I_B} [S̃ᵢ : R] = [E : R] ≤ 60^{d−1} ≤ 240^d`, where `E = R ⊔ ∏_{i ∈ I_B} S̃ᵢ` is the
+preimage of `S_B`. Robinson's bound applies to the matrix group `E_M = G ∩ permOf3⁻¹(E) ≅ E`
+(Lemma 8), whose composition factors are not alternating of degree greater than six
+(`compositionFactorsSatisfy_ibGens`), and which maps onto `E/R`. The quotient `E/R`, a direct
+product of nonabelian simple groups, has no nontrivial abelian normal subgroup
+(`eq_bot_of_normal_of_isSimpleProductMod`), so the nilpotent normal subgroup of Robinson's bound
+lies in the kernel `R` (`le_ker_of_isNilpotent_of_noAbelianNormal`: the paper's `F(E) ≤ R`). -/
 theorem prod_relIndex_ibGens_le (hRob : RobinsonBound) (hQ : Q.PosDef)
     {S : List (GL (Fin d) ℤ)} (hS : ∀ s ∈ S, IsQIsometry Q s) :
     ((ibGens M OL (factorsF P16 O15 O11 O6 S) (RadicalRemoval.radicalPerms P16 S)).map fun gT =>
@@ -897,6 +969,7 @@ theorem prod_relIndex_ibGens_le (hRob : RobinsonBound) (hQ : Q.PosDef)
   have : (K.subgroupOf E).Normal := hEprod.normal_subgroupOf
   exact natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound hRob Em hEm
     ((QuotientGroup.mk' (K.subgroupOf E)).comp ι) ((QuotientGroup.mk'_surjective _).comp hιsurj)
+    (eq_bot_of_normal_of_isSimpleProductMod hEprod)
 
 end Facts
 
@@ -919,8 +992,8 @@ explicit constants `[G : J] ≤ |T| ≤ 2^{24 d}` and `|Ω| ≤ 17 d` (running t
 
 For a positive definite `Q` and `Q`-isometries `S` generating `G`, assuming [HM16, Thm. 1.1]
 (`HalasiMaroti`, for Lemma 9), [GK00] (`GuralnickKantor`, generating pairs) and
-[Rob24, Thm. 1.2 and Cor. 1.7] (`RobinsonBound`, for `|S_B| ≤ 240^d`), and for oracles meeting
-their specifications ([KL90] P6, P11(iii), P15, P16; [LST26, Thm. 2.11]; constructive
+[Rob24, Thm. 1.2(i), the bound on `α`] (`RobinsonBound`, for `|S_B| ≤ 240^d`), and for oracles
+meeting their specifications ([KL90] P6, P11(iii), P15, P16; [LST26, Thm. 2.11]; constructive
 membership), the output of `lemma10F` satisfies `IsLemma10Output` with `ρ = rhoF`:
 `J = ⟨gens⟩ ≤ G`, `ρ` multiplicative and injective on `J` with `perms = gens.map ρ`, `T` a left
 transversal of `G/J` with `|T| ≤ 2^{24 d}`, and `|Ω| = m ≤ 17 d`. -/

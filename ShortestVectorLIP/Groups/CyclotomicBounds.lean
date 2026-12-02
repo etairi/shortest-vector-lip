@@ -8,17 +8,16 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 # Elementary cyclotomic bounds
 
 This module proves the elementary number theory used in the paper *Lattice Isomorphism in
-Single-Exponential Time via the Geometry of Shortest Vectors*, in the proofs of Lemma 10 (a
-faithful permutation action of small degree) and Lemma 12 (indices controlled by the permutation
-action).
+Single-Exponential Time via the Geometry of Shortest Vectors*, in the proof of Lemma 12 (indices
+controlled by the permutation action).
 
-* `k ≤ 2 φ(k)²` for every `k ≥ 1`. The paper writes `φ(k)² / k = ∏_{p^j ∥ k} p^{j-2} (p - 1)²` and
-  notes that every factor is at least `1/2`, with the value `1/2` only for `p = 2, j = 1`. Here we
-  split `k = 2^a m` with `m` odd. For an odd prime power, `p^j ≤ φ(p^j)² = p^{2j-2} (p-1)²` because
-  `p ≤ (p - 1)²` for `p ≥ 3`; multiplicativity of `φ` (induction on coprime factorizations) gives
-  `m ≤ φ(m)²` for every odd `m`. For the `2`-part, `2^a ≤ 2 φ(2^a)²` (it is `1 ≤ 2` for `a = 0`
-  and `2^a ≤ 2^{2a-1}` for `a ≥ 1`), and the two bounds multiply since `φ(2^a m) = φ(2^a) φ(m)`.
-* `k ≤ 4^{φ(k)}` for every `k ≥ 1` (Lemma 10), from the previous bound and `2 x² ≤ 4^x`.
+* `k ≤ 2 φ(k)²` for every `k ≥ 1`, which Lemma 12 uses. In the product
+  `φ(k)² / k = ∏_{p^j ∥ k} p^{j-2} (p - 1)²` every factor is at least `1/2`, with the value `1/2`
+  only for `p = 2, j = 1`. Here we split `k = 2^a m` with `m` odd. For an odd prime power,
+  `p^j ≤ φ(p^j)² = p^{2j-2} (p-1)²` because `p ≤ (p - 1)²` for `p ≥ 3`; multiplicativity of `φ`
+  (induction on coprime factorizations) gives `m ≤ φ(m)²` for every odd `m`. For the `2`-part,
+  `2^a ≤ 2 φ(2^a)²` (it is `1 ≤ 2` for `a = 0` and `2^a ≤ 2^{2a-1}` for `a ≥ 1`), and the two
+  bounds multiply since `φ(2^a m) = φ(2^a) φ(m)`.
 * A finite subgroup `C` of the units of a field `F` of characteristic zero that is
   finite-dimensional over `ℚ` is cyclic of order `k = |C|`, and `φ(k) ≤ [F : ℚ]` (Lemma 12):
   a generator `ζ` is a primitive `k`-th root of unity, its minimal polynomial over `ℚ` is the
@@ -30,7 +29,6 @@ action).
 
 * `ShortestVectorLIP.le_totient_sq_of_odd`: `m ≤ φ(m)²` for odd `m`.
 * `ShortestVectorLIP.le_two_mul_totient_sq`: `k ≤ 2 φ(k)²` for `k ≥ 1`.
-* `ShortestVectorLIP.le_four_pow_totient`: `k ≤ 4 ^ φ(k)` for `k ≥ 1`.
 * `ShortestVectorLIP.totient_card_le_finrank`: `φ(|C|) ≤ [F : ℚ]` for a finite subgroup
   `C ≤ Fˣ`.
 * `ShortestVectorLIP.card_le_two_mul_finrank_sq`: `|C| ≤ 2 [F : ℚ]²` for a finite subgroup
@@ -77,7 +75,7 @@ theorem two_pow_le_two_mul_totient_sq (a : ℕ) : 2 ^ a ≤ 2 * Nat.totient (2 ^
       _ ≤ 2 * (2 ^ a * 2 ^ a) := Nat.mul_le_mul (le_refl 2) (Nat.le_mul_of_pos_right _ hpos)
       _ = 2 * (2 ^ a) ^ 2 := by ring
 
-/-- `φ(k)²/k ≥ 1/2`, i.e. `k ≤ 2 φ(k)²` for every `k ≥ 1` (proof of Lemma 10 and Lemma 12):
+/-- `φ(k)²/k ≥ 1/2`, i.e. `k ≤ 2 φ(k)²` for every `k ≥ 1` (proof of Lemma 12):
 `φ(k)²/k = ∏_{p^j ∥ k} p^{j-2} (p-1)²`, and each factor is at least `1/2`, with equality only for
 `p = 2, j = 1`, which occurs at most once. -/
 theorem le_two_mul_totient_sq (k : ℕ) (hk : 1 ≤ k) : k ≤ 2 * Nat.totient k ^ 2 := by
@@ -87,21 +85,6 @@ theorem le_two_mul_totient_sq (k : ℕ) (hk : 1 ≤ k) : k ≤ 2 * Nat.totient k
   calc 2 ^ a * m ≤ (2 * Nat.totient (2 ^ a) ^ 2) * Nat.totient m ^ 2 :=
         Nat.mul_le_mul (two_pow_le_two_mul_totient_sq a) (le_totient_sq_of_odd hm)
     _ = 2 * (Nat.totient (2 ^ a) * Nat.totient m) ^ 2 := by ring
-
-/-- `2 x² ≤ 4^x` for every natural number `x`. -/
-theorem two_mul_sq_le_four_pow (x : ℕ) : 2 * x ^ 2 ≤ 4 ^ x := by
-  induction x with
-  | zero => norm_num
-  | succ n ih =>
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · norm_num
-    · have hn1 : 1 ≤ n := hn
-      rw [pow_succ 4 n]
-      nlinarith
-
-/-- `k ≤ 4^{φ(k)}` for every `k ≥ 1` (proof of Lemma 10). -/
-theorem le_four_pow_totient (k : ℕ) (hk : 1 ≤ k) : k ≤ 4 ^ Nat.totient k :=
-  (le_two_mul_totient_sq k hk).trans (two_mul_sq_le_four_pow _)
 
 /-- A finite subgroup of the units of a field of characteristic zero that is finite-dimensional
 over `ℚ` is cyclic of some order `k` with `φ(k) ≤ [F : ℚ]` (proof of Lemma 12). -/

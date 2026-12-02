@@ -7,6 +7,7 @@ import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.IsSubnormal
+import Mathlib.GroupTheory.Nilpotent
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.Solvable
 import Mathlib.GroupTheory.SpecificGroups.Alternating
@@ -41,9 +42,10 @@ source. Every hypothesis is a consequence of the quoted statement, never stronge
   `CollinsCorollary3` is proved, with `f n = 25^{n²}` after Müller [Mul26], in
   `ShortestVectorLIP.Groups.Jordan` (`collinsCorollary3_holds`), so it is not a hypothesis of the
   final theorem; the lemmas of this module still take it as an argument.
-* `RobinsonBound` ([Rob24, Theorem 1.2 and Corollary 1.7]): a finite subgroup of `GL(n, ℂ)` none
-  of whose composition factors is an alternating group of degree greater than `151` has an
-  abelian normal subgroup of index at most `60^{n-1}`. Used in Lemma 10.
+* `RobinsonBound` ([Rob24, Theorem 1.2(i)], the bound on `α`): a finite subgroup `H` of `GL(n, ℂ)`
+  none of whose composition factors is an alternating group of degree greater than `151` has a
+  nilpotent normal subgroup of index at most `60^{n-1}`, that is, `[H : F(H)] ≤ 60^{n-1}` for the
+  Fitting subgroup `F(H)`. Used in Lemma 10.
 
 ## Conventions
 
@@ -58,6 +60,9 @@ source. Every hypothesis is a consequence of the quoted statement, never stronge
   complement), `IsBaseGL` (trivial pointwise stabilizer) and `IsStrongBaseGL` (every element
   fixing each line is scalar).
 * `HasAbelianNormalOfIndexLE G k`: `G` has an abelian normal subgroup of index at most `k`.
+* Nilpotent normal subgroups of bounded index (`RobinsonBound`) are stated with Mathlib's
+  `Group.IsNilpotent`, `Subgroup.Normal` and `Subgroup.index`. No Fitting subgroup is defined:
+  "some nilpotent normal subgroup has index at most `k`" is equivalent to `[G : F(G)] ≤ k`.
 
 ## Sanity checks proved here
 
@@ -71,8 +76,10 @@ source. Every hypothesis is a consequence of the quoted statement, never stronge
   subgroup), the kernel argument of Lemma 10.
 * [Col07]: `collins_uniform` (the bound `(2n)^{Cn}` for all `n`) and `collins_image_bound` (the
   image of the lift, as in Lemma 12).
-* [Rob24]: `RobinsonBound.of_int` (Lemma 10's step for a finite group of integral matrices with
-  no alternating composition factor of degree greater than six),
+* [Rob24]: `RobinsonBound.of_int` (Lemma 10's step: a nilpotent normal subgroup of index at most
+  `60^{n-1}` in a finite group of integral matrices with no alternating composition factor of
+  degree greater than six), `RobinsonBound.of_injective` (through
+  `exists_isNilpotent_normal_index_le_of_mulEquiv`, transport along isomorphisms),
   `CompositionFactorsSatisfy.notAlternatingAbove_of_solvable_normal` (composition factors come
   from a solvable normal subgroup and the quotient).
 
@@ -85,6 +92,11 @@ source. Every hypothesis is a consequence of the quoted statement, never stronge
   convention issue (it disappears if strong bases must be nonempty); [LS02] was not consulted.
   What holds in general is `b(G) ≤ max(b*(G), 1)` (`IsStrongBaseGL.exists_isBaseGL`). Since the
   bounds of [HM16, Theorem 1.1] are at least `2`, the paper's use is unaffected.
+* [Rob24]: the bound on `γ` in Theorem 1.2(i) (abelian normal subgroups), on which Corollary 1.7
+  rests, is not proved in full. The reduction to primitive groups in the proof of Lemma 2.1 is only
+  asserted, and Remark 8.4 (Remark 10.2 in arXiv v7) says that the arguments would have to be
+  repeated; see the docstring of `RobinsonBound`. The paper's Lemma 10 cites the bound on `α` (the
+  Fitting subgroup), which Proposition 8.3 proves, and `RobinsonBound` states only that bound.
 * No discrepancy between the paper's use and the four sources was found. In particular the
   paper's hypothesis for [Rob24] (no alternating composition factor of degree greater than six)
   is stronger than Robinson's (none of degree greater than `151`), and Robinson's setting
@@ -103,7 +115,8 @@ source. Every hypothesis is a consequence of the quoted statement, never stronge
   `ShortestVectorLIP.Groups.Jordan`).
 * [Rob24] G. R. Robinson, *Bounding the order of complex linear groups and permutation groups
   with selected composition factors*, Trans. Amer. Math. Soc. 377 (2024), 2205–2230; full
-  version arXiv:2303.06011v7 (statements quoted from it).
+  version arXiv:2303.06011v7 (statements quoted from the published version; the full version has
+  the same text, and the docstrings give the page numbers of both).
 * [LS02] M. W. Liebeck and A. Shalev, *Bases of primitive linear groups*, J. Algebra 252 (2002),
   95–113, as listed in [HM16, reference 14] (cited there for `b ≤ b* ≤ b + 1`; not consulted
   here).
@@ -672,7 +685,7 @@ theorem collins_image_bound (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
   have : Finite ρ.range := Finite.of_surjective _ ρ.rangeRestrict_surjective
   exact ((hC r ρ.range inferInstance).of_mulEquiv (MonoidHom.ofInjective hρ)).map π hπ
 
-/-! ## [Rob24]: Jordan's theorem with selected composition factors -/
+/-! ## [Rob24]: the Fitting subgroup of linear groups with selected composition factors -/
 
 section Robinson
 
@@ -723,69 +736,109 @@ theorem CompositionFactorsSatisfy.notAlternatingAbove_of_solvable_normal {c : �
   intro Q Q' _ _ e hQ
   exact hQ.of_mulEquiv e
 
-/-- **[Rob24, Theorem 1.2 and Corollary 1.7]** (Robinson; quoted from the full version
-arXiv:2303.06011v7, pp. 3 and 5):
+/-- **[Rob24, Theorem 1.2(i)], the bound on `α`** (Robinson; quoted from the published version,
+pp. 2206–2207; the full version arXiv:2303.06011v7 has the same text on pp. 2–3):
 
-> **Corollary 1.7:** Let `H` be a finite subgroup of `GL(n, ℂ)`. If `H` has any non-Abelian
-> alternating composition factor, let `m ≥ 5` be the largest integer such that `Alt_m` is a
-> composition factor of `H`. Then either `H` has an Abelian normal subgroup of index at most
-> `60^{n−1}`, or else `n + 1 ≥ m > 151`, and `H` has an Abelian normal subgroup `A` with
-> `m!/2 ≤ [H : A] ≤ (m!)^{(n−1)/(m−2)} ≤ (n + 1)!`.
-
-> **Theorem 1.2:** Let `Q` be an extant normally hereditary property of finite groups. Then the
+> **Theorem 1.2.** Let `Q` be an extant normally hereditary property of finite groups. Then the
 > sets `A(Q)`, `B(Q)`, and `C(Q)` are all bounded above if and only if there are only finitely
-> many alternating groups with property `Q`. Furthermore, when these sets are all bounded above,
-> and we let `m` denote the largest integer such that `Alt_m` has property `Q`, then we have:
-> i) If `m ≤ 151`, then `max{α(Q), β(Q), γ(Q)} ≤ 60`.
-> ii) If `m > 151`, then `(m!/2)^{1/(m−1)} ≤ min{α(Q), β(Q), γ(Q)}` and
-> `max{α(Q), β(Q), γ(Q)} ≤ (m!)^{1/(m−2)}`.
+> many alternating groups with property `Q`.
+> Furthermore, when these sets are all bounded above, and we let `m` denote the largest integer
+> such that `Alt_m` has property `Q`, then we have:
+> (i) If `m ≤ 151`, then `max{α(Q), β(Q), γ(Q)} ≤ 60`.
 
-Here `γ(Q)` is the least upper bound of "`C(Q) = {[G : A]^{1/(n−1)} : n ≥ 2, G is a finite
-subgroup of GL(n, ℂ) with property Q, A is an Abelian normal subgroup of G of maximal order}`"
-(p. 2). The proof of Corollary 1.7 applies Theorem 1.2 to the property "the finite group `G` has
-property `Q` if and only if either `G` is trivial, or else every composition factor of `G` occurs
-as a composition factor of `H`", and states: "If `H` has no non-Abelian alternating composition
-factor, then we are done by Theorem 1.2."
+Here (p. 2206; arXiv v7, p. 2) "we let `F(G)` denote the Fitting subgroup of `G`, that is, the
+subgroup of `G` generated by all nilpotent normal subgroups of `G` (which is also the unique largest
+nilpotent normal subgroup of `G`)", and
+
+> `A(Q) = {[G : F(G)]^{1/(n−1)} : n ≥ 2, G is a finite subgroup of GL(n, ℂ) with property Q}`,
+
+where "`α(Q)` is the least upper bound of `A(Q)`" (p. 2210, proof of Lemma 2.1; arXiv v7, p. 7).
+So `[G : F(G)] ≤ α(Q)^{n−1}` for every finite `G ≤ GL(n, ℂ)` with property `Q` and `n ≥ 2`. The
+bound on `α` is Proposition 8.3, `α(Q) ≤ max{720^{1/3}, ℓ(Q)}` (pp. 2224–2229; arXiv v7,
+pp. 25–31), with `ℓ(Q) ≤ 60` by Remark 7.4 (p. 2223; arXiv v7, p. 23).
 
 **Use in the paper.** Lemma 10, proof: "Let `E` be the preimage of `S_B` in `G`. Its composition
 factors come from `R` and the `S_i` for `i ∈ I_B`. Thus none is alternating of degree greater than
-six. Robinson's bound gives an abelian normal subgroup `A ◁ E` with `[E : A] ≤ 60^{d−1}` [Rob24,
-Thm. 1.2 and Cor. 1.7]." Here `E` is a finite group of integral `d × d` matrices, hence a finite
-subgroup of `GL(d, ℂ)`. This step is `RobinsonBound.of_int`, and
-`CompositionFactorsSatisfy.notAlternatingAbove_of_solvable_normal` is the sentence on composition
-factors.
+six. Robinson's bound for the Fitting subgroup `F(E)`, the largest nilpotent normal subgroup of
+`E`, gives `[E : F(E)] ≤ 60^{d−1}` [Rob24, Thm. 1.2(i), the bound on `α`]. Since `F(E)` is solvable
+and normal in `E`, and `E/R ≃ S_B` has no nontrivial solvable normal subgroup, `F(E) ≤ R`. Hence
+`|S_B| = [E : R] ≤ 60^{d−1} ≤ 240^d`." Here `E` is a finite group of integral `d × d` matrices,
+hence a finite subgroup of `GL(d, ℂ)`. The citation is `RobinsonBound.of_int`; the sentence on
+composition factors is `CompositionFactorsSatisfy.notAlternatingAbove_of_solvable_normal`; the
+step `F(E) ≤ R` is `le_ker_of_isNilpotent_of_noAbelianNormal` (`Groups/DegreeBound.lean`).
 
-**Specialization.** The first alternative of Corollary 1.7, under the hypothesis that no
-composition factor of `H` is isomorphic to `Alt_m` with `m > 151`: then either `H` has no
-non-Abelian alternating composition factor, or the largest such `m` satisfies `m ≤ 151`, which
-excludes the second alternative. Stated for `n ≥ 1`, where `60^{n-1}` is meant (for `n = 1`,
-`GL(1, ℂ)` is abelian and the bound is `1`). The paper's hypothesis (no alternating composition
-factor of degree greater than `6`) is stronger, and its setting (integral matrices) is a special
-case, so the paper's use matches the source. -/
+**Specialization.** The bound on `α` in (i), for the property `Q_H` of the proof of Corollary 1.7
+(p. 2208; arXiv v7, p. 5): "the finite group `G` has property `Q` if and only if either `G` is
+trivial, or else every composition factor of `G` occurs as a composition factor of `H`", which is
+normally hereditary and extant and has only finitely many alternating groups, as Robinson notes
+there. If no composition factor of `H` is isomorphic to `Alt_m` with `m > 151`, then no `Alt_m`
+with `m > 151` has `Q_H` (it is simple, so its only composition factor is itself). So `m ≤ 151`,
+and `α(Q_H) ≤ 60`. As `H` has `Q_H`, `[H : F(H)] ≤ 60^{n−1}` for `n ≥ 2`; for `n = 1`, `GL(1, ℂ)` is
+abelian and `F(H) = H`. Since `F(H)` is nilpotent and normal and contains every nilpotent normal
+subgroup, "`H` has a nilpotent normal subgroup of index at most `60^{n−1}`" is equivalent to
+`[H : F(H)] ≤ 60^{n−1}`, so no Fitting subgroup is needed in Lean. The paper's hypothesis (no
+alternating composition factor of degree greater than `6`) is stronger, and its setting (integral
+matrices) is a special case.
+
+**The bound on `γ` is not used.** The bound on `γ` in (i), an abelian normal subgroup of index at
+most `60^{n−1}` (the form of Corollary 1.7, which the paper and this hypothesis used before), is not
+proved in full in [Rob24]. The proof of Lemma 2.1 only asserts that "the determination of whether
+`C(Q)` is bounded above may be reduced to considering primitive subgroups `G ≤ GL(n, ℂ)` with
+property `Q`" (p. 2210; arXiv v7, p. 7), and Remark 8.4 (p. 2229; Remark 10.2 on p. 31 of arXiv v7)
+says: "Strictly speaking, we should repeat the arguments with 24 in place of `720^{1/3}` to obtain
+`γ(Q) ≤ max{24, ℓ(Q)}`." The repetition is not routine, because `Q` is only normally hereditary.
+For an imprimitive group, the induction applies to the kernel of the action on the blocks and to
+its projections, and their abelian normal subgroups give a subgroup normal in that kernel, not in
+the whole group; the block stabilizers need not have `Q` (for `Alt₅` acting monomially on `ℂ⁵` the
+block stabilizer is `Alt₄`). No counterexample was found: this is a gap in the proof, not a
+refutation. The bound on `α` suffices for Lemma 10. -/
 def RobinsonBound : Prop :=
   ∀ n : ℕ, 0 < n → ∀ H : Subgroup (GL (Fin n) ℂ), Finite H →
     CompositionFactorsSatisfy H (NotAlternatingAbove 151) →
-      HasAbelianNormalOfIndexLE H (60 ^ (n - 1))
+      ∃ N : Subgroup H, N.Normal ∧ Group.IsNilpotent N ∧ N.index ≤ 60 ^ (n - 1)
 
-/-- [Rob24] for a finite group with a faithful `n`-dimensional complex representation. -/
+/-- Nilpotent normal subgroups of bounded index transport along isomorphisms: the preimage of a
+nilpotent normal subgroup `N` of `H` under `e : G ≃* H` is nilpotent and normal, of the same
+index. -/
+theorem exists_isNilpotent_normal_index_le_of_mulEquiv {G : Type u} {H : Type v} [Group G]
+    [Group H] (e : G ≃* H) {k : ℕ}
+    (h : ∃ N : Subgroup H, N.Normal ∧ Group.IsNilpotent N ∧ N.index ≤ k) :
+    ∃ N : Subgroup G, N.Normal ∧ Group.IsNilpotent N ∧ N.index ≤ k := by
+  obtain ⟨N, hNn, hNnil, hNk⟩ := h
+  refine ⟨N.comap (e : G →* H), hNn.comap _, ?_, ?_⟩
+  · -- `N.comap e` embeds into `N`, so the kernel is trivial, hence central
+    have : Group.IsNilpotent N := hNnil
+    refine Subgroup.isNilpotent_of_ker_le_center ((e : G →* H).subgroupComap N) fun x hx => ?_
+    have hx1 : e (x : G) = e 1 := by
+      have := congrArg Subtype.val (MonoidHom.mem_ker.1 hx)
+      rw [map_one]
+      exact this
+    rw [show x = 1 from Subtype.ext (e.injective hx1)]
+    exact one_mem _
+  · rw [Subgroup.index_comap_of_surjective N (f := (e : G →* H)) e.surjective]
+    exact hNk
+
+/-- [Rob24] for a finite group with a faithful `n`-dimensional complex representation: a
+nilpotent normal subgroup of index at most `60^{n-1}`. -/
 theorem RobinsonBound.of_injective (hR : RobinsonBound) {n : ℕ} (hn : 0 < n) {H : Type u}
     [Group H] [Finite H] (ρ : H →* GL (Fin n) ℂ) (hρ : Function.Injective ρ)
     (hH : CompositionFactorsSatisfy H (NotAlternatingAbove 151)) :
-    HasAbelianNormalOfIndexLE H (60 ^ (n - 1)) := by
+    ∃ N : Subgroup H, N.Normal ∧ Group.IsNilpotent N ∧ N.index ≤ 60 ^ (n - 1) := by
   have : Finite ρ.range := Finite.of_surjective _ ρ.rangeRestrict_surjective
   have hcf : CompositionFactorsSatisfy ρ.range (NotAlternatingAbove 151) := by
     refine hH.of_mulEquiv ?_ (MonoidHom.ofInjective hρ)
     intro Q Q' _ _ e hQ
     exact hQ.of_mulEquiv e
-  exact (hR n hn ρ.range inferInstance hcf).of_mulEquiv (MonoidHom.ofInjective hρ)
+  exact exists_isNilpotent_normal_index_le_of_mulEquiv (MonoidHom.ofInjective hρ)
+    (hR n hn ρ.range inferInstance hcf)
 
 /-- **Lemma 10, Robinson's step.** A finite group `E` of invertible integral `n × n` matrices
-(`n ≥ 1`) none of whose composition factors is alternating of degree greater than six has an
-abelian normal subgroup of index at most `60^{n-1}`. -/
+(`n ≥ 1`) none of whose composition factors is alternating of degree greater than six has a
+nilpotent normal subgroup of index at most `60^{n-1}`, that is, `[E : F(E)] ≤ 60^{n-1}`. -/
 theorem RobinsonBound.of_int (hR : RobinsonBound) {n : ℕ} (hn : 0 < n)
     (E : Subgroup (GL (Fin n) ℤ)) [Finite E]
     (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) :
-    HasAbelianNormalOfIndexLE E (60 ^ (n - 1)) := by
+    ∃ N : Subgroup E, N.Normal ∧ Group.IsNilpotent N ∧ N.index ≤ 60 ^ (n - 1) := by
   refine hR.of_injective hn ((Matrix.GeneralLinearGroup.map (Int.castRingHom ℂ)).comp E.subtype)
     ?_ (hE.mono fun _ _ h => h.mono (by norm_num))
   intro a b hab

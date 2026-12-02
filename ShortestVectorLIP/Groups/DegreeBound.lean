@@ -28,25 +28,24 @@ import ShortestVectorLIP.Groups.IntegralGroups
 
 This module proves the counting in the proof of Lemma 10 (*A faithful permutation action of small
 degree*, §4) of the paper *Lattice Isomorphism in Single-Exponential Time via the Geometry of
-Shortest Vectors*. The proof states (third and fourth paragraphs):
+Shortest Vectors*. The proof states (third to fifth paragraphs):
 
 > To bound its degree, put `m = ⌊d/2⌋` and write `v₂` for the 2-adic valuation. The order formula
 > for `GL_d(3)` gives `∑_{i∈I_A} v₂(t_i!/2) ≤ v₂(|GL_d(3)|) = d + 2m + v₂(m!) ≤ 5d/2`. Here
 > `v₂(3^j − 1) = 1` for odd `j` and `2 + v₂(j)` for even `j`. Since `v₂(t!/2) ≥ ⌊t/2⌋ − 1`,
-> `∑_{i∈I_A} t_i = O(d)`. Let `E` be the preimage of `S_B` in `G`. [...] Robinson's bound gives an
-> abelian normal subgroup `A ◁ E` with `[E : A] ≤ 60^{d−1}` [Rob24, Thm. 1.2 and Cor. 1.7]. Each
-> irreducible rational constituent of `A` has cyclic image of some order `k` and dimension `φ(k)`.
-> As `φ(k)²/k = ∏_{p^j ∥ k} p^{j−2}(p − 1)² ≥ 1/2`, we have `k ≤ 4^{φ(k)}`. Faithfulness on `V`
-> embeds `A` into the product of the constituent images, so `|A| ≤ 4^d` and `|S_B| ≤ 240^d`.
-> [...] Finally `|I_B| ≤ log₂ |S_B|` and `|Ω| = O(d)`, `[G : J] ≤ 3^{3d} 2^{3d} |S_B|² = 2^{O(d)}`.
+> `∑_{i∈I_A} t_i = O(d)`. Let `E` be the preimage of `S_B` in `G`. [...] Robinson's bound for the
+> Fitting subgroup `F(E)`, the largest nilpotent normal subgroup of `E`, gives
+> `[E : F(E)] ≤ 60^{d−1}` [Rob24, Thm. 1.2(i), the bound on `α`]. Since `F(E)` is solvable and
+> normal in `E`, and `E/R ≃ S_B` has no nontrivial solvable normal subgroup, `F(E) ≤ R`. Hence
+> `|S_B| = [E : R] ≤ 60^{d−1} ≤ 240^d`. [...] Finally `|I_B| ≤ log₂ |S_B|` and `|Ω| = O(d)`,
+> `[G : J] ≤ 3^{3d} 2^{3d} |S_B|² = 2^{O(d)}`.
 
 Here `v₂` is `multiplicity 2` (the current Mathlib API on `ℕ`); the main valuation statements also
 have `padicValNat 2` forms. The explicit constants are:
 
 * `2 ∑_{i∈I_A} (⌊t_i/2⌋ − 1) ≤ 5d`; hence `∑ t_i ≤ 5d + 3|I_A|` (so `≤ 5d + 4|I_A|`), and
   `4 ∑ t_i ≤ 35 d`, so `∑ t_i ≤ 9 d`, when every `t_i ≥ 7`;
-* `|A| ≤ 4^d` for every finite abelian group of invertible rational `d × d` matrices;
-* `|E| ≤ 60^{d−1} 4^d ≤ 240^d` and `|S_B| ≤ 240^d` (assuming `RobinsonBound`);
+* `|S_B| ≤ 60^{d−1} ≤ 240^d` (assuming `RobinsonBound`);
 * `|I_B| ≤ log₂ |S_B| ≤ 8 d`, `|Ω| = ∑_{i∈I_A} t_i + |I_B| ≤ 17 d`, and
   `3^{3d} 2^{3d} |S_B|² ≤ 2^{24 d}` (as `3³ · 2³ · 240² = 12441600 ≤ 2^{24}`).
 
@@ -74,45 +73,28 @@ have `padicValNat 2` forms. The explicit constants are:
 * Consequences: `sum_le_five_mul_add_three_mul_card`, `sum_le_five_mul_add_four_mul_card`,
   `four_mul_sum_le_thirty_five_mul`, `sum_le_nine_mul`.
 
-## Part 2: finite abelian groups of rational matrices
+## Part 2: Robinson's bound (hypothesis `RobinsonBound`) and `F(E) ≤ R`
 
-`natCard_le_four_pow_finrank`: a finite abelian group `A` with a faithful representation on a
-finite-dimensional rational vector space `V` has `|A| ≤ 4^{dim V}`. Matrix forms:
-`natCard_le_four_pow_of_GL_rat`, `natCard_le_four_pow_of_GL_int`,
-`natCard_le_four_pow_of_subgroup_GL_int`, and `natCard_le_four_pow_of_injective_GL_rat`,
-`natCard_le_four_pow_of_injective_GL_int` for faithful homomorphisms.
-
-The proof is by induction on `dim V`; it does not decompose `V` into irreducible constituents
-(no Maschke theorem):
-
-* If some `A`-invariant subspace satisfies `0 < W < V`, then `A` embeds into the product of its
-  images in `GL(W)` and `GL(V/W)`: an element acting trivially on `W` and on `V/W` is `1 + N` with
-  `N² = 0`, and `(1 + N)^{|A|} = 1 + |A| N = 1` forces `N = 0` in characteristic zero. The
-  induction hypothesis applies to both images, and `dim W + dim V/W = dim V`.
-* Otherwise the commutative subalgebra `F = ℚ[ρ(A)] ⊆ End(V)` is a domain (the kernel of a nonzero
-  `x ∈ F` is invariant, hence zero). So `A ↪ Fˣ` is cyclic of order `k = |A|`
-  (`isCyclic_of_injective_ringHom`), a generator acts as a primitive `k`-th root of unity whose
-  minimal polynomial over `ℚ` is the irreducible cyclotomic polynomial `Φ_k`, and Cayley–Hamilton
-  gives `φ(k) = deg Φ_k ≤ dim V`. Hence `k ≤ 4^{φ(k)} ≤ 4^{dim V}` (`le_four_pow_totient`).
-
-This is the paper's bound: the irreducible case is one constituent, with cyclic image of order
-`k` and `φ(k) ≤ dim V`, and the induction replaces the decomposition into constituents.
-
-## Part 3: Robinson's bound (hypothesis `RobinsonBound`)
-
-* `exists_abelian_normal_index_le_natCard_le_of_robinsonBound`: a finite `E ≤ GL_d(ℤ)` with no
-  alternating composition factor of degree greater than six has an abelian normal subgroup `A`
-  with `[E : A] ≤ 60^{d−1}` (`RobinsonBound.of_int`) and `|A| ≤ 4^d` (Part 2).
-* `natCard_le_sixty_pow_mul_four_pow_of_robinsonBound`,
-  `natCard_le_two_hundred_forty_pow_of_robinsonBound`: `|E| ≤ 60^{d−1} 4^d ≤ 240^d`.
+* `le_ker_of_isNilpotent_of_noAbelianNormal`: if `f : E → S` is onto and every abelian normal
+  subgroup of `S` is trivial, then every nilpotent normal subgroup of `E` lies in `ker f`. The
+  image of such a subgroup is nilpotent and normal in `S`, and if it were nontrivial, its centre
+  would be nontrivial (`Group.IsNilpotent.center_ne_bot`) and would give a nontrivial abelian
+  normal subgroup of `S`. In Lemma 10, `f` is the quotient map `E → E/R ≅ S_B` and the nilpotent
+  normal subgroup is `F(E)`, so this is the step `F(E) ≤ R`. The paper uses that `S_B` has no
+  nontrivial solvable normal subgroup; for the nilpotent `F(E)` the abelian case suffices, and it
+  is what `Algorithm/Lemma10F.lean` derives from the product structure of `S_B`
+  (`Lemma10.eq_bot_of_normal_of_isSimpleProductMod`).
+* `natCard_le_sixty_pow_of_surjective_of_robinsonBound`: for a finite `E ≤ GL_d(ℤ)` with no
+  alternating composition factor of degree greater than six and such an `f : E → S_B`,
+  `|S_B| ≤ [E : N] ≤ 60^{d−1}`, with `N` the nilpotent normal subgroup of `RobinsonBound.of_int`.
 * `natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound`,
-  `natCard_quotient_le_two_hundred_forty_pow_of_robinsonBound`: every quotient `S_B` of such an
-  `E` has `|S_B| ≤ 240^d`.
+  `natCard_quotient_le_two_hundred_forty_pow_of_robinsonBound`: `|S_B| ≤ 240^d`, the bound the
+  paper states and the rest of the proof uses.
 
 These statements include `d = 0` (then `GL_0(ℤ)` is trivial), although `RobinsonBound` is stated
 for `n ≥ 1`.
 
-## Part 4: the number of factors, `|Ω|` and the index
+## Part 3: the number of factors, `|Ω|` and the index
 
 * `two_pow_card_le_natCard_pi`, `card_le_log_two_natCard_of_injective`: `|I_B| ≤ log₂ |S_B|`
   when a product of `|I_B|` nontrivial finite groups embeds into `S_B` (each factor has order at
@@ -131,6 +113,12 @@ No gap was found in this part of the paper's argument. The valuation formula
 `∑_{i∈I_A} v₂(t_i!/2) ≤ v₂(|GL_d(3)|)` uses that `∏_{i∈I_A} |S_i|` divides `|G|` (the `S_i` are
 distinct direct factors of the socle of `G/R`); here that divisibility is a hypothesis, or follows
 from an embedding of `∏ Alt(t_i)` into `G` or into a section of `G`.
+
+An earlier version of Lemma 10 bounded `|S_B|` through an abelian normal subgroup `A ◁ E` of index
+at most `60^{d−1}` ([Rob24, Cor. 1.7], whose proof in [Rob24] is incomplete; see `RobinsonBound`)
+and the cyclotomic estimate `|A| ≤ 4^d`. With the Fitting subgroup the estimate on `A` is not
+needed. The paper keeps the weaker bound `240^d`, so the constants downstream (`2^{24 d}`) are
+unchanged.
 -/
 
 namespace ShortestVectorLIP
@@ -462,231 +450,7 @@ theorem two_mul_sum_div_two_sub_one_le_of_section {d : ℕ} (G : Subgroup (GL (F
 
 end Alternating
 
-/-! ## Part 2: finite abelian groups of rational matrices -/
-
-section AbelianBound
-
-universe u v
-
-/-- `(1 + N)^n = 1 + n N` when `N² = 0`. -/
-private theorem degreeBound_one_add_pow_of_mul_self_eq_zero {R : Type*} [Ring R] {N : R}
-    (hN : N * N = 0) (n : ℕ) : (1 + N) ^ n = 1 + (n : R) * N := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, Nat.cast_succ]
-    have h : (k : R) * N * N = 0 := by rw [mul_assoc, hN, mul_zero]
-    calc (1 + (k : R) * N) * (1 + N) = 1 + N + (k : R) * N + (k : R) * N * N := by noncomm_ring
-      _ = 1 + ((k : R) + 1) * N := by rw [h]; noncomm_ring
-
-/-- An endomorphism `f` of a rational vector space with `(f − 1)² = 0` and `f^m = 1` for some
-`m ≠ 0` is the identity: `f^m = 1 + m (f − 1)`. -/
-private theorem degreeBound_eq_one_of_sub_one_mul_self {V : Type*} [AddCommGroup V] [Module ℚ V]
-    {f : Module.End ℚ V} (hf : (f - 1) * (f - 1) = 0) {m : ℕ} (hm : m ≠ 0) (hfm : f ^ m = 1) :
-    f = 1 := by
-  have hpow := degreeBound_one_add_pow_of_mul_self_eq_zero hf m
-  rw [add_sub_cancel, hfm] at hpow
-  have h0 : (m : Module.End ℚ V) * (f - 1) = 0 := by
-    have := congrArg (· - 1) hpow
-    simpa using this.symm
-  have h0' : (m : ℚ) • (f - 1) = 0 := by
-    rw [Nat.cast_smul_eq_nsmul, nsmul_eq_mul, h0]
-  rcases smul_eq_zero.mp h0' with h | h
-  · exact absurd h (Nat.cast_ne_zero.mpr hm)
-  · exact sub_eq_zero.mp h
-
-/-- The quotient of a group by the kernel of a homomorphism into a monoid embeds into the
-monoid. -/
-private theorem degreeBound_injective_lift_ker {G M : Type*} [Group G] [Monoid M] (f : G →* M) :
-    Function.Injective (QuotientGroup.lift f.ker f le_rfl) := by
-  intro x y hxy
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  rw [QuotientGroup.lift_mk, QuotientGroup.lift_mk] at hxy
-  rw [QuotientGroup.eq, MonoidHom.mem_ker, map_mul, ← hxy, ← map_mul, inv_mul_cancel, map_one]
-
-/-- The induction behind `natCard_le_four_pow_finrank`, on the dimension. -/
-private theorem degreeBound_natCard_le_aux : ∀ (n : ℕ) (V : Type u) [AddCommGroup V] [Module ℚ V]
-    [FiniteDimensional ℚ V], Module.finrank ℚ V = n → ∀ (A : Type v) [CommGroup A] [Finite A]
-    (ρ : Representation ℚ A V), Function.Injective ρ → Nat.card A ≤ 4 ^ n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-  intro V _ _ _ hn A _ _ ρ hρ
-  by_cases hred : ∃ W : Submodule ℚ V, W ≠ ⊥ ∧ W ≠ ⊤ ∧ ∀ (a : A), ∀ v ∈ W, ρ a v ∈ W
-  · -- A proper nonzero invariant subspace `W`: the kernel of the action on `W × V/W` is trivial.
-    obtain ⟨W, hbot, htop, hinv⟩ := hred
-    let σ : Subrepresentation ρ := ⟨W, fun a v hv => hinv a v hv⟩
-    let ρW : Representation ℚ A W := σ.toRepresentation
-    let ρQ : Representation ℚ A (V ⧸ W) := σ.quotient
-    have hsum := Submodule.finrank_quotient_add_finrank W
-    have hWlt : Module.finrank ℚ W < n := hn ▸ Submodule.finrank_lt htop
-    have hWpos : 1 ≤ Module.finrank ℚ W := Submodule.one_le_finrank_iff.mpr hbot
-    have hQlt : Module.finrank ℚ (V ⧸ W) < n := by omega
-    have hW := ih _ hWlt W rfl (A ⧸ ρW.ker) (QuotientGroup.lift ρW.ker ρW le_rfl)
-      (degreeBound_injective_lift_ker ρW)
-    have hQ := ih _ hQlt (V ⧸ W) rfl (A ⧸ ρQ.ker) (QuotientGroup.lift ρQ.ker ρQ le_rfl)
-      (degreeBound_injective_lift_ker ρQ)
-    -- an element acting trivially on `W` and on `V/W` is unipotent of finite order, hence `1`
-    have hker : ∀ c : A, c ∈ ρW.ker → c ∈ ρQ.ker → c = 1 := by
-      intro c hcW hcQ
-      rw [MonoidHom.mem_ker] at hcW hcQ
-      have hfixW : ∀ w ∈ W, ρ c w = w := by
-        intro w hw
-        have := LinearMap.congr_fun hcW ⟨w, hw⟩
-        exact congrArg Subtype.val this
-      have hfixQ : ∀ v : V, ρ c v - v ∈ W := by
-        intro v
-        have := LinearMap.congr_fun hcQ (Submodule.Quotient.mk v)
-        exact (Submodule.Quotient.eq W).mp this
-      have hsq : (ρ c - 1) * (ρ c - 1) = 0 := by
-        ext v
-        simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
-          LinearMap.zero_apply]
-        rw [hfixW _ (hfixQ v), sub_self]
-      have hpow : ρ c ^ Nat.card A = 1 := by
-        rw [← map_pow, pow_card_eq_one', map_one]
-      have h1 := degreeBound_eq_one_of_sub_one_mul_self hsq Nat.card_pos.ne' hpow
-      exact hρ (h1.trans (map_one ρ).symm)
-    have hinj : Function.Injective
-        (fun a : A => ((a : A ⧸ ρW.ker), (a : A ⧸ ρQ.ker))) := by
-      intro a b hab
-      simp only [Prod.mk.injEq, QuotientGroup.eq] at hab
-      have := hker _ hab.1 hab.2
-      rw [inv_mul_eq_one] at this
-      exact this
-    calc Nat.card A ≤ Nat.card ((A ⧸ ρW.ker) × (A ⧸ ρQ.ker)) :=
-          Nat.card_le_card_of_injective _ hinj
-      _ = Nat.card (A ⧸ ρW.ker) * Nat.card (A ⧸ ρQ.ker) := Nat.card_prod _ _
-      _ ≤ 4 ^ Module.finrank ℚ W * 4 ^ Module.finrank ℚ (V ⧸ W) := Nat.mul_le_mul hW hQ
-      _ = 4 ^ n := by rw [← pow_add]; congr 1; omega
-  · -- Every invariant subspace is `⊥` or `⊤`.
-    have hirr : ∀ W : Submodule ℚ V, (∀ (a : A), ∀ v ∈ W, ρ a v ∈ W) → W = ⊥ ∨ W = ⊤ := by
-      intro W hW
-      by_contra h
-      push Not at h
-      exact hred ⟨W, h.1, h.2, hW⟩
-    rcases subsingleton_or_nontrivial V with hV | hV
-    · -- `V = 0`: `ρ` is injective into a trivial monoid.
-      have : Subsingleton A := ⟨fun a b => hρ (Subsingleton.elim _ _)⟩
-      calc Nat.card A = 1 := Nat.card_of_subsingleton (1 : A)
-        _ ≤ 4 ^ n := Nat.one_le_pow _ _ (by norm_num)
-    · -- `F = ℚ[ρ(A)]` is a commutative domain, so `A` is cyclic of some order `k`, a generator
-      -- acts with minimal polynomial `Φ_k`, and `φ(k) ≤ dim V`.
-      let F : Subalgebra ℚ (Module.End ℚ V) := Algebra.adjoin ℚ (Set.range ρ)
-      have hcomm : (Set.range ρ).Pairwise Commute := by
-        rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ _
-        change ρ a * ρ b = ρ b * ρ a
-        rw [← map_mul, ← map_mul, mul_comm]
-      have : IsMulCommutative F := Algebra.isMulCommutative_adjoin ℚ hcomm
-      let _ : CommRing F := IsMulCommutative.instCommRing
-      have hmem : ∀ a, ρ a ∈ F := fun a => Algebra.subset_adjoin ⟨a, rfl⟩
-      have : NoZeroDivisors F := by
-        refine ⟨fun {x y} hxy => ?_⟩
-        by_cases hx : x = 0
-        · exact Or.inl hx
-        right
-        have hcx : ∀ a : A, (x : Module.End ℚ V) * ρ a = ρ a * x := fun a =>
-          congrArg Subtype.val (mul_comm x ⟨ρ a, hmem a⟩)
-        have hinvk : ∀ (a : A), ∀ v ∈ LinearMap.ker (x : Module.End ℚ V),
-            ρ a v ∈ LinearMap.ker (x : Module.End ℚ V) := by
-          intro a v hv
-          rw [LinearMap.mem_ker] at hv ⊢
-          have := LinearMap.congr_fun (hcx a) v
-          simp only [mul_apply_eq_comp] at this
-          rw [this, hv, map_zero]
-        rcases hirr _ hinvk with hk | hk
-        · have hinj := LinearMap.ker_eq_bot.mp hk
-          apply Subtype.ext
-          ext v
-          have h0 := LinearMap.congr_fun (congrArg Subtype.val hxy) v
-          simp only [Subalgebra.coe_mul, mul_apply_eq_comp, Subalgebra.coe_zero,
-            LinearMap.zero_apply] at h0
-          exact hinj (h0.trans (map_zero _).symm)
-        · exact absurd (Subtype.ext (LinearMap.ker_eq_top.mp hk)) hx
-      have : IsDomain F := NoZeroDivisors.to_isDomain F
-      let ι : A →* F :=
-        { toFun := fun a => ⟨ρ a, hmem a⟩
-          map_one' := Subtype.ext (map_one ρ)
-          map_mul' := fun a b => Subtype.ext (map_mul ρ a b) }
-      have hι : Function.Injective ι := fun a b hab => hρ (congrArg Subtype.val hab)
-      have : IsCyclic A := isCyclic_of_injective_ringHom ι hι
-      obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := A)
-      have hk : 0 < Nat.card A := Nat.card_pos
-      have hprim : IsPrimitiveRoot (ι g) (Nat.card A) := by
-        rw [← hg, ← orderOf_injective ι hι g]
-        exact IsPrimitiveRoot.orderOf _
-      have hroot : Polynomial.aeval (ι g) (Polynomial.cyclotomic (Nat.card A) ℚ) = 0 := by
-        rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, Polynomial.map_cyclotomic]
-        exact hprim.isRoot_cyclotomic hk
-      have hroot' : Polynomial.aeval (ρ g) (Polynomial.cyclotomic (Nat.card A) ℚ) = 0 := by
-        have := Polynomial.aeval_subalgebra_coe (Polynomial.cyclotomic (Nat.card A) ℚ) F (ι g)
-        rw [hroot] at this
-        exact this.symm
-      have hmin := minpoly.eq_of_irreducible_of_monic
-        (Polynomial.cyclotomic.irreducible_rat hk) hroot' (Polynomial.cyclotomic.monic _ ℚ)
-      have hdeg : Nat.totient (Nat.card A) ≤ n := by
-        rw [← Polynomial.natDegree_cyclotomic (Nat.card A) ℚ, hmin, ← hn,
-          ← LinearMap.charpoly_natDegree (ρ g)]
-        exact Polynomial.natDegree_le_of_dvd (LinearMap.minpoly_dvd_charpoly _)
-          (LinearMap.charpoly_monic _).ne_zero
-      calc Nat.card A ≤ 4 ^ Nat.totient (Nat.card A) := le_four_pow_totient _ hk
-        _ ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) hdeg
-
-/-- **Lemma 10, the abelian part.** A finite abelian group with a faithful representation on a
-finite-dimensional rational vector space `V` has order at most `4^{dim V}`. -/
-theorem natCard_le_four_pow_finrank {V : Type u} [AddCommGroup V] [Module ℚ V]
-    [FiniteDimensional ℚ V] {A : Type v} [CommGroup A] [Finite A] (ρ : Representation ℚ A V)
-    (hρ : Function.Injective ρ) : Nat.card A ≤ 4 ^ Module.finrank ℚ V :=
-  degreeBound_natCard_le_aux _ V rfl A ρ hρ
-
-/-- **Lemma 10, the abelian part, for rational matrices.** A finite abelian group with a faithful
-homomorphism into `GL_d(ℚ)` has order at most `4^d`. -/
-theorem natCard_le_four_pow_of_injective_GL_rat {d : ℕ} {A : Type*} [Group A]
-    [IsMulCommutative A] [Finite A] (f : A →* GL (Fin d) ℚ) (hf : Function.Injective f) :
-    Nat.card A ≤ 4 ^ d := by
-  let _ : CommGroup A := IsMulCommutative.instCommGroup
-  let e : Matrix (Fin d) (Fin d) ℚ ≃ₐ[ℚ] Module.End ℚ (Fin d → ℚ) := Matrix.toLinAlgEquiv'
-  let ρ : Representation ℚ A (Fin d → ℚ) :=
-    e.toRingEquiv.toMonoidHom.comp ((Units.coeHom _).comp f)
-  have hρ : Function.Injective ρ := fun a b hab => hf (Units.ext (e.injective hab))
-  have := natCard_le_four_pow_finrank ρ hρ
-  rwa [Module.finrank_fin_fun] at this
-
-/-- **Lemma 10, the abelian part, for integral matrices.** A finite abelian group with a faithful
-homomorphism into `GL_d(ℤ)` has order at most `4^d`. -/
-theorem natCard_le_four_pow_of_injective_GL_int {d : ℕ} {A : Type*} [Group A]
-    [IsMulCommutative A] [Finite A] (f : A →* GL (Fin d) ℤ) (hf : Function.Injective f) :
-    Nat.card A ≤ 4 ^ d := by
-  refine natCard_le_four_pow_of_injective_GL_rat
-    ((Matrix.GeneralLinearGroup.map (Int.castRingHom ℚ)).comp f) ?_
-  intro a b hab
-  apply hf
-  ext i j
-  have := congrArg (fun g : GL (Fin d) ℚ => (g : Matrix (Fin d) (Fin d) ℚ) i j) hab
-  simpa [Matrix.GeneralLinearGroup.map_apply] using this
-
-/-- **Lemma 10, the abelian part.** A finite abelian subgroup of `GL_d(ℚ)` has order at most
-`4^d`. -/
-theorem natCard_le_four_pow_of_GL_rat {d : ℕ} (A : Subgroup (GL (Fin d) ℚ)) [Finite A]
-    [IsMulCommutative A] : Nat.card A ≤ 4 ^ d :=
-  natCard_le_four_pow_of_injective_GL_rat A.subtype A.subtype_injective
-
-/-- A finite abelian subgroup of `GL_d(ℤ)` has order at most `4^d`. -/
-theorem natCard_le_four_pow_of_GL_int {d : ℕ} (A : Subgroup (GL (Fin d) ℤ)) [Finite A]
-    [IsMulCommutative A] : Nat.card A ≤ 4 ^ d :=
-  natCard_le_four_pow_of_injective_GL_int A.subtype A.subtype_injective
-
-/-- An abelian subgroup `A` of a finite group `E ≤ GL_d(ℤ)` has order at most `4^d` (the form used
-with Robinson's bound). -/
-theorem natCard_le_four_pow_of_subgroup_GL_int {d : ℕ} {E : Subgroup (GL (Fin d) ℤ)}
-    (A : Subgroup E) [Finite A] [IsMulCommutative A] : Nat.card A ≤ 4 ^ d :=
-  natCard_le_four_pow_of_injective_GL_int (E.subtype.comp A.subtype)
-    (E.subtype_injective.comp A.subtype_injective)
-
-end AbelianBound
-
-/-! ## Part 3: Robinson's bound and `|S_B| ≤ 240^d` -/
+/-! ## Part 2: Robinson's bound, `F(E) ≤ R` and `|S_B| ≤ 60^{d−1} ≤ 240^d` -/
 
 section Robinson
 
@@ -694,71 +458,98 @@ section Robinson
 private theorem degreeBound_subsingleton_GL_zero : Subsingleton (GL (Fin 0) ℤ) :=
   ⟨fun _ _ => Units.ext (Matrix.ext fun i _ => i.elim0)⟩
 
-/-- **Lemma 10, Robinson's step with the abelian bound.** Assume `RobinsonBound` ([Rob24,
-Theorem 1.2 and Corollary 1.7]). A finite group `E ≤ GL_d(ℤ)` none of whose composition factors
-is alternating of degree greater than six has an abelian normal subgroup `A` with
-`[E : A] ≤ 60^{d−1}` and `|A| ≤ 4^d`. (For `d = 0` the group is trivial.) -/
-theorem exists_abelian_normal_index_le_natCard_le_of_robinsonBound (hR : RobinsonBound) {d : ℕ}
+/-- **Lemma 10, `F(E) ≤ R`.** Let `f : E → S` be onto, where every abelian normal subgroup of `S` is
+trivial (as for `S = S_B ≅ E/R`, a direct product of nonabelian simple groups). Then every
+nilpotent normal subgroup `N` of `E` lies in `ker f`. The image `f(N)` is nilpotent and normal in
+`S`; if it were nontrivial, its centre would be nontrivial (`Group.IsNilpotent.center_ne_bot`), and
+`f(N) ⊓ C_S(f(N))` would be a nontrivial abelian normal subgroup of `S`. -/
+theorem le_ker_of_isNilpotent_of_noAbelianNormal {E S : Type*} [Group E] [Group S] (f : E →* S)
+    (hf : Function.Surjective f) (hS : ∀ A : Subgroup S, A.Normal → IsMulCommutative A → A = ⊥)
+    (N : Subgroup E) (hN : N.Normal) (hNnil : Group.IsNilpotent N) : N ≤ f.ker := by
+  rw [← Subgroup.map_eq_bot_iff]
+  by_contra hne
+  set M : Subgroup S := N.map f
+  have hMn : M.Normal := hN.map f hf
+  have : Group.IsNilpotent M :=
+    Group.nilpotent_of_surjective (f.subgroupMap N) (f.subgroupMap_surjective N)
+  have : Nontrivial M := (Subgroup.nontrivial_iff_ne_bot M).2 hne
+  obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 (Group.IsNilpotent.center_ne_bot M)
+  -- `A = M ⊓ C_S(M)` is an abelian normal subgroup of `S` containing the central `z ≠ 1` of `M`.
+  let A : Subgroup S := M ⊓ Subgroup.centralizer (M : Set S)
+  have hAn : A.Normal := by
+    refine ⟨fun a ha s => Subgroup.mem_inf.2 ⟨hMn.conj_mem a (Subgroup.mem_inf.1 ha).1 s, ?_⟩⟩
+    rw [Subgroup.mem_centralizer_iff]
+    intro m hm
+    have hm' : s⁻¹ * m * s ∈ M := by simpa using hMn.conj_mem m hm s⁻¹
+    have key : s⁻¹ * m * s * a = a * (s⁻¹ * m * s) :=
+      Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 ha).2 _ hm'
+    calc m * (s * a * s⁻¹) = s * (s⁻¹ * m * s * a) * s⁻¹ := by group
+      _ = s * (a * (s⁻¹ * m * s)) * s⁻¹ := by rw [key]
+      _ = s * a * s⁻¹ * m := by group
+  have hAc : IsMulCommutative A := by
+    refine isMulCommutative_iff.2 fun x y => Subtype.ext ?_
+    exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 x.2).2 y
+      (Subgroup.mem_inf.1 y.2).1).symm
+  have hzA : ((z : M) : S) ∈ A := by
+    refine Subgroup.mem_inf.2 ⟨(z : M).2, Subgroup.mem_centralizer_iff.2 fun m hm => ?_⟩
+    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 z.2 ⟨m, hm⟩)
+  have hz : ((z : M) : S) = 1 := by
+    have := hS A hAn hAc ▸ hzA
+    exact (Subgroup.mem_bot).1 this
+  exact hz1 (Subtype.ext (Subtype.ext hz))
+
+/-- **Lemma 10, `|S_B| ≤ 60^{d−1}`.** Assume `RobinsonBound` ([Rob24, Theorem 1.2(i)], the bound on
+`α`). Let `E ≤ GL_d(ℤ)` be finite with no alternating composition factor of degree greater than
+six, and let `f : E → S_B` be onto a group with no nontrivial abelian normal subgroup. Then
+`|S_B| = [E : ker f] ≤ [E : N] ≤ 60^{d−1}`, where `N` is a nilpotent normal subgroup of index at
+most `60^{d−1}` (`RobinsonBound.of_int`), which lies in `ker f`
+(`le_ker_of_isNilpotent_of_noAbelianNormal`). (For `d = 0` the group is trivial.) -/
+theorem natCard_le_sixty_pow_of_surjective_of_robinsonBound (hR : RobinsonBound) {d : ℕ}
     (E : Subgroup (GL (Fin d) ℤ)) [Finite E]
-    (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) :
-    ∃ A : Subgroup E, A.Normal ∧ IsMulCommutative A ∧ A.index ≤ 60 ^ (d - 1) ∧
-      Nat.card A ≤ 4 ^ d := by
+    (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) {S : Type*} [Group S]
+    (f : E →* S) (hf : Function.Surjective f)
+    (hS : ∀ A : Subgroup S, A.Normal → IsMulCommutative A → A = ⊥) :
+    Nat.card S ≤ 60 ^ (d - 1) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · have : Subsingleton (GL (Fin 0) ℤ) := degreeBound_subsingleton_GL_zero
     have : Subsingleton E := ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
-    refine ⟨⊤, inferInstance, isMulCommutative_iff.mpr fun a b => Subsingleton.elim _ _, ?_, ?_⟩
-    · rw [Subgroup.index_top]
-      norm_num
-    · rw [Nat.card_of_subsingleton (1 : (⊤ : Subgroup E))]
-      norm_num
-  · obtain ⟨A, hAn, hAc, hAi⟩ := hR.of_int hd E hE
-    exact ⟨A, hAn, hAc, hAi, natCard_le_four_pow_of_subgroup_GL_int A⟩
+    calc Nat.card S ≤ Nat.card E := Nat.card_le_card_of_surjective f hf
+      _ = 1 := Nat.card_of_subsingleton (1 : E)
+      _ ≤ 60 ^ (0 - 1) := by norm_num
+  · obtain ⟨N, hNn, hNnil, hNi⟩ := hR.of_int hd E hE
+    have hNK := le_ker_of_isNilpotent_of_noAbelianNormal f hf hS N hNn hNnil
+    calc Nat.card S = f.ker.index := by
+          rw [Subgroup.index_ker, MonoidHom.range_eq_top_of_surjective f hf, Subgroup.card_top]
+      _ ≤ N.index := Subgroup.index_antitone hNK
+      _ ≤ 60 ^ (d - 1) := hNi
 
-/-- **Lemma 10.** Under `RobinsonBound`, a finite `E ≤ GL_d(ℤ)` with no alternating composition
-factor of degree greater than six has `|E| ≤ 60^{d−1} · 4^d`. -/
-theorem natCard_le_sixty_pow_mul_four_pow_of_robinsonBound (hR : RobinsonBound) {d : ℕ}
-    (E : Subgroup (GL (Fin d) ℤ)) [Finite E]
-    (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) :
-    Nat.card E ≤ 60 ^ (d - 1) * 4 ^ d := by
-  obtain ⟨A, -, -, hAi, hAc⟩ :=
-    exists_abelian_normal_index_le_natCard_le_of_robinsonBound hR E hE
-  rw [← A.index_mul_card]
-  exact Nat.mul_le_mul hAi hAc
-
-/-- **Lemma 10.** Under `RobinsonBound`, a finite `E ≤ GL_d(ℤ)` with no alternating composition
-factor of degree greater than six has `|E| ≤ 240^d`. -/
-theorem natCard_le_two_hundred_forty_pow_of_robinsonBound (hR : RobinsonBound) {d : ℕ}
-    (E : Subgroup (GL (Fin d) ℤ)) [Finite E]
-    (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) :
-    Nat.card E ≤ 240 ^ d := by
-  refine (natCard_le_sixty_pow_mul_four_pow_of_robinsonBound hR E hE).trans ?_
-  calc 60 ^ (d - 1) * 4 ^ d ≤ 60 ^ d * 4 ^ d :=
-        Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (Nat.sub_le d 1))
-    _ = 240 ^ d := by rw [← mul_pow]; norm_num
-
-/-- **Lemma 10, `|S_B| ≤ 240^d`.** Under `RobinsonBound`, every quotient `S_B` of a finite
-`E ≤ GL_d(ℤ)` with no alternating composition factor of degree greater than six has
-`|S_B| ≤ 240^d`. -/
+/-- **Lemma 10, `|S_B| ≤ 240^d`.** Under `RobinsonBound`, for a finite `E ≤ GL_d(ℤ)` with no
+alternating composition factor of degree greater than six, every group `S_B` onto which `E` maps
+and which has no nontrivial abelian normal subgroup has `|S_B| ≤ 60^{d−1} ≤ 240^d`. -/
 theorem natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound (hR : RobinsonBound)
     {d : ℕ} (E : Subgroup (GL (Fin d) ℤ)) [Finite E]
     (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) {S : Type*} [Group S]
-    (f : E →* S) (hf : Function.Surjective f) : Nat.card S ≤ 240 ^ d :=
-  (Nat.card_le_card_of_surjective f hf).trans
-    (natCard_le_two_hundred_forty_pow_of_robinsonBound hR E hE)
+    (f : E →* S) (hf : Function.Surjective f)
+    (hS : ∀ A : Subgroup S, A.Normal → IsMulCommutative A → A = ⊥) : Nat.card S ≤ 240 ^ d := by
+  refine (natCard_le_sixty_pow_of_surjective_of_robinsonBound hR E hE f hf hS).trans ?_
+  calc 60 ^ (d - 1) ≤ 60 ^ d := Nat.pow_le_pow_right (by norm_num) (Nat.sub_le d 1)
+    _ ≤ 240 ^ d := Nat.pow_le_pow_left (by norm_num) d
 
-/-- **Lemma 10, `|S_B| ≤ 240^d`, quotient form.** Under `RobinsonBound`, for a finite
-`E ≤ GL_d(ℤ)` with no alternating composition factor of degree greater than six and any normal
-`R ◁ E` (in Lemma 10, `S_B ≅ E/R`), `|E/R| ≤ 240^d`. -/
+/-- **Lemma 10, `|S_B| ≤ 240^d`, quotient form** (the paper's `|S_B| = [E : R] ≤ 60^{d−1} ≤ 240^d`).
+Under `RobinsonBound`, for a finite `E ≤ GL_d(ℤ)` with no alternating composition factor of degree
+greater than six and a normal `R ◁ E` such that `E/R` has no nontrivial abelian normal subgroup (in
+Lemma 10, `E/R ≅ S_B` is a direct product of nonabelian simple groups), `|E/R| ≤ 240^d`. -/
 theorem natCard_quotient_le_two_hundred_forty_pow_of_robinsonBound (hR : RobinsonBound) {d : ℕ}
     (E : Subgroup (GL (Fin d) ℤ)) [Finite E]
-    (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) (R : Subgroup E) [R.Normal] :
+    (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) (R : Subgroup E) [R.Normal]
+    (hER : ∀ A : Subgroup (E ⧸ R), A.Normal → IsMulCommutative A → A = ⊥) :
     Nat.card (E ⧸ R) ≤ 240 ^ d :=
   natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound hR E hE (QuotientGroup.mk' R)
-    (QuotientGroup.mk'_surjective R)
+    (QuotientGroup.mk'_surjective R) hER
 
 end Robinson
 
-/-! ## Part 4: `|I_B| ≤ log₂ |S_B|`, `|Ω| ≤ 17 d` and the index bound -/
+/-! ## Part 3: `|I_B| ≤ log₂ |S_B|`, `|Ω| ≤ 17 d` and the index bound -/
 
 section Count
 
@@ -817,30 +608,35 @@ theorem sum_add_le_seventeen_mul {d kB sB : ℕ} {ι : Type*} (IA : Finset ι) (
   omega
 
 /-- **Lemma 10, the number of non-alternating factors.** Under `RobinsonBound`, if a product of
-`|ι|` nontrivial finite groups is a quotient of a finite `E ≤ GL_d(ℤ)` with no alternating
+`|ι|` nontrivial finite groups with no nontrivial abelian normal subgroup (in Lemma 10, the
+nonabelian simple `S_i`, `i ∈ I_B`) is a quotient of a finite `E ≤ GL_d(ℤ)` with no alternating
 composition factor of degree greater than six, then `|ι| ≤ 8 d`. -/
 theorem card_le_eight_mul_of_robinsonBound (hR : RobinsonBound) {d : ℕ}
     (E : Subgroup (GL (Fin d) ℤ)) [Finite E]
     (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) {ι : Type*} [Fintype ι]
     (S : ι → Type*) [∀ i, Group (S i)] [∀ i, Finite (S i)] [∀ i, Nontrivial (S i)]
-    (f : E →* ((i : ι) → S i)) (hf : Function.Surjective f) : Fintype.card ι ≤ 8 * d :=
+    (f : E →* ((i : ι) → S i)) (hf : Function.Surjective f)
+    (hS : ∀ A : Subgroup ((i : ι) → S i), A.Normal → IsMulCommutative A → A = ⊥) :
+    Fintype.card ι ≤ 8 * d :=
   le_eight_mul_of_two_pow_le (two_pow_card_le_natCard_pi S)
-    (natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound hR E hE f hf)
+    (natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound hR E hE f hf hS)
 
 /-- **Lemma 10, final bounds.** Assume `RobinsonBound`. Let `G ≤ GL_d(ℤ)` be finite with
 `∏_{i ∈ I_A} t_i!/2` dividing `|G|` and every `t_i ≥ 7`; let `E ≤ GL_d(ℤ)` be finite with no
-alternating composition factor of degree greater than six, and `S_B` a quotient of `E` with
-`2^{k_B} ≤ |S_B|` (`k_B = |I_B|`). Then `|Ω| = ∑_{i ∈ I_A} t_i + k_B ≤ 17 d` and
-`3^{3d} 2^{3d} |S_B|² ≤ 2^{24 d}`. -/
+alternating composition factor of degree greater than six, and `S_B` a quotient of `E` with no
+nontrivial abelian normal subgroup and with `2^{k_B} ≤ |S_B|` (`k_B = |I_B|`). Then
+`|Ω| = ∑_{i ∈ I_A} t_i + k_B ≤ 17 d` and `3^{3d} 2^{3d} |S_B|² ≤ 2^{24 d}`. -/
 theorem degree_le_and_index_le_of_robinsonBound (hR : RobinsonBound) {d : ℕ}
     (G : Subgroup (GL (Fin d) ℤ)) [Finite G] {ι : Type*} (IA : Finset ι) (t : ι → ℕ)
     (ht : ∀ i ∈ IA, 7 ≤ t i) (hdvd : (∏ i ∈ IA, (t i)! / 2) ∣ Nat.card G)
     (E : Subgroup (GL (Fin d) ℤ)) [Finite E]
     (hE : CompositionFactorsSatisfy E (NotAlternatingAbove 6)) {SB : Type*} [Group SB]
-    (π : E →* SB) (hπ : Function.Surjective π) {kB : ℕ} (hkB : 2 ^ kB ≤ Nat.card SB) :
+    (π : E →* SB) (hπ : Function.Surjective π)
+    (hab : ∀ A : Subgroup SB, A.Normal → IsMulCommutative A → A = ⊥) {kB : ℕ}
+    (hkB : 2 ^ kB ≤ Nat.card SB) :
     ∑ i ∈ IA, t i + kB ≤ 17 * d ∧
       3 ^ (3 * d) * 2 ^ (3 * d) * Nat.card SB ^ 2 ≤ 2 ^ (24 * d) := by
-  have hSB := natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound hR E hE π hπ
+  have hSB := natCard_le_two_hundred_forty_pow_of_surjective_of_robinsonBound hR E hE π hπ hab
   exact ⟨sum_add_le_seventeen_mul IA t ht (two_mul_sum_div_two_sub_one_le G IA t hdvd) hkB hSB,
     three_pow_mul_two_pow_mul_sq_le hSB⟩
 

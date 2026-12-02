@@ -20,12 +20,13 @@ paper cites rather than proves, each stated as close to its source as possible:
 
 - four structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
   reducible linear groups), [GK00] (finite nonabelian simple groups are 2-generated), [Rob24]
-  (abelian normal subgroups of index at most `60^{n-1}` in finite linear groups without large
-  alternating composition factors), and [Col07] Theorem A (Jordan's theorem with index at most
-  `(n + 1)!` for `n ≥ 71`). [GK00], [Rob24] and [Col07] Theorem A depend on the classification of
-  finite simple groups, as do [Bab16], [KL90] and [LST26] below. So does the proof of [HM16] as
-  stated, through its case of almost quasisimple groups; the formalization applies [HM16] only to
-  solvable groups, where that case does not arise;
+  (Theorem 1.2(i), the bound on the Fitting subgroup: a nilpotent normal subgroup of index at most
+  `60^{n-1}` in finite linear groups without large alternating composition factors; its abelian
+  form, Corollary 1.7, is not proved in full in [Rob24] and is not used), and [Col07] Theorem A
+  (Jordan's theorem with index at most `(n + 1)!` for `n ≥ 71`). [GK00], [Rob24] and [Col07]
+  Theorem A depend on the classification of finite simple groups, as do [Bab16], [KL90] and
+  [LST26] below. So does the proof of [HM16] as stated, through its case of almost quasisimple
+  groups; the formalization applies [HM16] only to solvable groups, where that case does not arise;
 - for each of seven cited algorithms, an executable oracle with its specification together with a
   word-RAM code meeting a contract with the cited running time: [Bab16] (graph isomorphism),
   [SW19] (canonical labeling), four quotient-group algorithms of [KL90] (P16, P15, P11, P6) and
@@ -168,7 +169,7 @@ and `Quot.sound`.
 | [Shell/Threshold.lean](ShortestVectorLIP/Shell/Threshold.lean) | Lemma 6 for configurations (5): star dimension, positivity, recentering, Eqs. (8)–(9) |
 | [Geometry/SubspaceIso.lean](ShortestVectorLIP/Geometry/SubspaceIso.lean) | Isometries between subspaces: composition, inverse, restriction, orthogonal sums |
 | [Lattice/Restriction.lean](ShortestVectorLIP/Lattice/Restriction.lean) | Lattice and point transporters; Lemma 3; rank identity of Proposition 1 |
-| [Groups/CyclotomicBounds.lean](ShortestVectorLIP/Groups/CyclotomicBounds.lean) | Totient bounds and finite unit groups of number fields (Lemmas 10, 12) |
+| [Groups/CyclotomicBounds.lean](ShortestVectorLIP/Groups/CyclotomicBounds.lean) | Totient bounds and finite unit groups of number fields (Lemma 12) |
 | [Groups/IntegralGroups.lean](ShortestVectorLIP/Groups/IntegralGroups.lean) | Lemma 8: Minkowski-type faithfulness, entry bound (20), finiteness of isometry groups |
 | [Groups/ScalarCommutators.lean](ShortestVectorLIP/Groups/ScalarCommutators.lean) | Lemma 13 and its necessary nontriviality hypothesis |
 | [Shell/ThresholdBound.lean](ShortestVectorLIP/Shell/ThresholdBound.lean) | Lemma 6, Eq. (7), and the reciprocal bound `1/s ≤ M_h` |
