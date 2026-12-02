@@ -750,6 +750,17 @@ import ShortestVectorLIP.WordRAM.SW19.ToolMinOrbit
 import ShortestVectorLIP.WordRAM.SW19.ToolRestrEq
 import ShortestVectorLIP.WordRAM.SW19.ToolSubset
 import ShortestVectorLIP.WordRAM.SW19.ToolSwaps
+import ShortestVectorLIP.WordRAM.SW19.CoApi
+import ShortestVectorLIP.WordRAM.SW19.CoApiLayout
+import ShortestVectorLIP.WordRAM.SW19.CoApiGet
+import ShortestVectorLIP.WordRAM.SW19.CoApiBranch
+import ShortestVectorLIP.WordRAM.SW19.CoApiBranch2
+import ShortestVectorLIP.WordRAM.SW19.CoPoint
+import ShortestVectorLIP.WordRAM.SW19.CoInt
+import ShortestVectorLIP.WordRAM.SW19.CoIntInduce
+import ShortestVectorLIP.WordRAM.SW19.CoIntStart
+import ShortestVectorLIP.WordRAM.SW19.CoIntResume
+import ShortestVectorLIP.WordRAM.SW19.CoIntCost
 
 /-!
 # ShortestVectorLIP

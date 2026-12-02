@@ -690,6 +690,17 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.WordRAM.SW19.ToolRestrEq,
     `ShortestVectorLIP.WordRAM.SW19.ToolSubset,
     `ShortestVectorLIP.WordRAM.SW19.ToolSwaps,
+    `ShortestVectorLIP.WordRAM.SW19.CoApi,
+    `ShortestVectorLIP.WordRAM.SW19.CoApiLayout,
+    `ShortestVectorLIP.WordRAM.SW19.CoApiGet,
+    `ShortestVectorLIP.WordRAM.SW19.CoApiBranch,
+    `ShortestVectorLIP.WordRAM.SW19.CoApiBranch2,
+    `ShortestVectorLIP.WordRAM.SW19.CoPoint,
+    `ShortestVectorLIP.WordRAM.SW19.CoInt,
+    `ShortestVectorLIP.WordRAM.SW19.CoIntInduce,
+    `ShortestVectorLIP.WordRAM.SW19.CoIntStart,
+    `ShortestVectorLIP.WordRAM.SW19.CoIntResume,
+    `ShortestVectorLIP.WordRAM.SW19.CoIntCost,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
