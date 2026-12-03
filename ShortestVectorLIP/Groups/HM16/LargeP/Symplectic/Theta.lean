@@ -11,8 +11,8 @@ the commutators of `N` lie in `Z` (the derived-series step `exists_abelian_mod` 
 
 **The θ-argument** (`docs/notes/M5-WS5-review.md`, §B.1, repairing [HP16, §5] where
 `N = R ⋆ Z` with `R` extraspecial is asserted without proof): `M = {x ∈ N | x^r ∈ Z^r}` is a
-subgroup normalized by `G` when `r` is odd or `-1` is a square (`(xy)^r = x^r y^r ⁅y,x⁆^(r choose 2)`),
-and `M = Z` would make `N` abelian (`Z ≅ 𝔽_q^×` is cyclic). So `M = N`: every coset `xZ`
+subgroup normalized by `G` when `r` is odd or `-1` is a square
+(`(xy)^r = x^r y^r ⁅y,x⁆^(r choose 2)`), and `M = Z` would make `N` abelian (`Z ≅ 𝔽_q^×` is cyclic). So `M = N`: every coset `xZ`
 contains an element of order dividing `r` (`exists_pow_eq_one_of_theta`). For `r = 2` and `-1`
 not a square, every coset contains an element with `x² = ±1` (`exists_sq_eq_one_or_neg`).
 
