@@ -12,6 +12,17 @@ require «cslib-frontier» from git
   "https://github.com/cslib-community/cslib-frontier.git" @
     "8d2c13693386a60dd7ea085d3fb64f1fde9bd17f"
 
+-- Optional CFSG mode, `lake build -R -Kcfsg=on` (README, "Optional CFSG mode"): AxiomMath's
+-- proof of the classification of finite simple groups, from which the library
+-- `ShortestVectorLIPWithCFSG` (at the end of this file) proves Schreier's conjecture and the
+-- Feit–Thompson theorem. The default build never loads it. Lake caches the configuration
+-- together with the `-K` options of its last reconfiguration, so pass `-R` whenever the mode
+-- changes. Keep this `require` before Mathlib's.
+meta if get_config? cfsg = some "on" then
+require cfsg from git
+  "https://github.com/AxiomMath/CFSG" @
+    "b74053fde8c09f763d5537cedc5270ef8a8676b0"
+
 -- Mathlib is pinned separately, to its `v4.36.0` tag, overriding the Mathlib that
 -- cslib-frontier's manifest pins. Lake resolves the root's own requires before any inherited pin,
 -- and reads the manifests of the root's dependencies starting from the last `require`. Keep this
@@ -970,4 +981,15 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Groups.HM16.LargeP.Symplectic.Interface,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
+  allowNonModules := true
+
+-- Only in the CFSG mode (`lake build -R -Kcfsg=on`): Schreier's conjecture and the Feit–Thompson
+-- theorem proved from AxiomMath/CFSG, and Theorem 1 without them as hypotheses.
+meta if get_config? cfsg = some "on" then
+@[default_target]
+lean_lib ShortestVectorLIPWithCFSG where
+  roots := #[`ShortestVectorLIPWithCFSG.Classification, `ShortestVectorLIPWithCFSG.FeitThompson,
+    `ShortestVectorLIPWithCFSG.Schreier, `ShortestVectorLIPWithCFSG.Main,
+    `ShortestVectorLIPWithCFSG.Audit]
+  -- AxiomMath/CFSG, TauCeti and Mathlib use the module system; these files do not.
   allowNonModules := true

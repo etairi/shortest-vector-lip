@@ -1,0 +1,36 @@
+import ShortestVectorLIPWithCFSG.Main
+import Lean.Util.CollectAxioms
+
+/-!
+# Kernel audit of the CFSG build
+
+Every declaration of the modules of `ShortestVectorLIPWithCFSG` is checked recursively: its axiom
+dependencies may only be Lean's standard foundations `propext`, `Classical.choice` and
+`Quot.sound`. The check follows every constant used, so it runs through AxiomMath's proof of the
+classification of finite simple groups, of Schreier's conjecture and of the Feit–Thompson
+theorem, and through the default library `ShortestVectorLIP` (whose declarations its own
+`Audit.lean` checks in the default build). In particular no `sorryAx` and no `Lean.ofReduceBool`
+(`native_decide`) is used. The axioms of the main results are also printed. This checks proof
+dependencies; it does not check that a statement says what its name claims.
+-/
+
+open Lean Elab Command in
+run_elab do
+  let env ← getEnv
+  let allowed : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  for moduleName in env.header.moduleNames, data in env.header.moduleData do
+    if (`ShortestVectorLIPWithCFSG).isPrefixOf moduleName then
+      for name in data.constNames do
+        let axioms ← Lean.collectAxioms name
+        for axiomName in axioms do
+          unless allowed.contains axiomName do
+            throwError "Unexpected axiom {axiomName} in {name}"
+        checked := checked + 1
+  for name in [``ShortestVectorLIP.classificationStatement_holds,
+      ``ShortestVectorLIP.schreierConjecture_holds, ``ShortestVectorLIP.feitThompson_holds,
+      ``ShortestVectorLIP.compactLatticeIsomorphismTheorem_of_citedCore,
+      ``ShortestVectorLIP.compactLatticeIsomorphismTheorem_of_cfsg_unbundled] do
+    logInfo m!"{name} depends on axioms: {← Lean.collectAxioms name}"
+  logInfo m!"ShortestVectorLIPWithCFSG: checked {checked} declarations; only propext, \
+    Classical.choice and Quot.sound occur."

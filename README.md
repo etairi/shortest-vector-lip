@@ -35,8 +35,9 @@ paper cites rather than proves, each stated as close to its source as possible:
   order theorem on which the proof of the classification builds. All three follow from AxiomMath's
   Lean libraries: Feit–Thompson is proved in AxiomMath/CFSG, Schreier's conjecture follows from its
   theorem for the groups of the catalog together with the classification it proves (as in
-  AxiomMath/LeanEval-solutions), and [GK00] is proved in AxiomMath/CFSGCorollary. A separate build
-  mode, planned and not yet in the repository, is to discharge them from there;
+  AxiomMath/LeanEval-solutions), and [GK00] is proved in AxiomMath/CFSGCorollary. The optional
+  CFSG build mode (see [Build](#build)) discharges Schreier's conjecture and the Feit–Thompson
+  theorem from AxiomMath/CFSG;
 - for the one cited algorithm left, [Bab16] (graph isomorphism), an executable oracle with its
   specification together with a word-RAM code meeting a contract with the cited running time.
 
@@ -161,6 +162,72 @@ The default target checks every proof module, the root module
 [`ShortestVectorLIP.lean`](ShortestVectorLIP.lean), which imports all of them, and
 [`Audit.lean`](ShortestVectorLIP/Audit.lean). Mathlib's cache supplies precompiled Mathlib;
 the needed cslib and cslib-frontier modules are compiled locally.
+
+This default build does not depend on the classification of finite simple groups (CFSG): the
+headline theorem takes the three results tied to it, bundled as `CFSGConsequences` ([GK00],
+Schreier's conjecture, the Feit–Thompson theorem), as hypotheses, together with the other cited
+results.
+
+### Optional CFSG mode
+
+```sh
+lake exe cache get
+sudo sysctl -w vm.max_map_count=4194304   # Linux: see the requirements below
+ulimit -n 1048576                         # not needed in our tests, harmless
+lake build -R -Kcfsg=on
+```
+
+With `-Kcfsg=on`, Lake also requires [AxiomMath/CFSG](https://github.com/AxiomMath/CFSG) (commit
+`b74053fde8c09f763d5537cedc5270ef8a8676b0`, Lean v4.36.0, Mathlib `fc4f59e`: the same toolchain
+and Mathlib as this repository). AxiomMath/CFSG proves TauCeti's `ClassificationStatement`. The
+build also checks the library
+[`ShortestVectorLIPWithCFSG`](ShortestVectorLIPWithCFSG/), which proves Schreier's conjecture
+and the Feit–Thompson theorem from AxiomMath's results
+([`Schreier.lean`](ShortestVectorLIPWithCFSG/Schreier.lean),
+[`FeitThompson.lean`](ShortestVectorLIPWithCFSG/FeitThompson.lean)) and states Theorem 1 without
+them ([`Main.lean`](ShortestVectorLIPWithCFSG/Main.lean)):
+
+```lean
+theorem compactLatticeIsomorphismTheorem_of_citedCore (h : CitedResultsCore)
+    (hGK : GuralnickKantor.{0}) : CompactLatticeIsomorphismTheorem
+```
+
+What remains a hypothesis:
+
+- `CitedResultsCore`: [HM16], [Rob24], [Col07] Theorem A, and the oracle of [Bab16] with its
+  word-RAM code. These are not consequences of the classification that AxiomMath proves.
+- [GK00]. AxiomMath proves it in
+  [AxiomMath/CFSGCorollary](https://github.com/AxiomMath/CFSGCorollary), which is not yet on
+  Lean v4.36.0.
+
+[`Audit.lean`](ShortestVectorLIPWithCFSG/Audit.lean) checks that the declarations of this library,
+including everything they use from AxiomMath's proof of the classification, depend only on
+`propext`, `Classical.choice` and `Quot.sound`.
+
+- **Pass `-R` whenever you switch modes.** Lake caches the configuration together with the `-K`
+  options of its last reconfiguration.
+  - Without `-R`, `lake build -Kcfsg=on` silently keeps the previous mode.
+  - After a CFSG-mode command, every later `lake` command stays in that mode until `lake build -R`.
+- **Requirements of the import.** Lean maps every imported `.olean` file into memory, and a
+  module that imports the classification maps the files of about 240,000 modules.
+  - On Linux, `vm.max_map_count` must be well above one million. The default is 65,530; even
+    1,048,576 failed with "failed to read file '….olean.private'", every `mmap` returning `ENOMEM`.
+    Our runs peaked at about 1.2 million mappings per process, with
+    `sudo sysctl -w vm.max_map_count=4194304`.
+  - The open-file limit does not matter: the import also succeeded with the usual soft limit of
+    1024 (Lean closes each file after mapping it). Our builds raise it anyway
+    (`ulimit -n 1048576`).
+  - Importing the classification took 117–201 s, with a maximum resident set of 129 GB. Plan on
+    about 130 GB of memory for each process that imports it.
+- **Cost.** AxiomMath/CFSG has about 230,000 modules.
+  - AxiomMath reports a full build in under 24 hours, using changes to Lake that are not public.
+  - With stock Lake, 100 parallel jobs on a 128-core machine took about 39 hours.
+  - AxiomMath gives about 230 GB for the build products, and publishes prebuilt files for
+    Linux x86_64 (see AxiomMath/CFSGCorollary's README).
+- **The manifest.** `lake-manifest.json` also records the two CFSG-mode dependencies, `cfsg` and
+  TauCeti. The default build ignores these entries and never downloads them.
+  - Update dependencies only with `lake update -R -Kcfsg=on …`.
+  - A `lake update` in the default mode removes the CFSG entries.
 
 ## Docker Support
 
@@ -290,5 +357,12 @@ cslib-frontier is pinned to commit `8d2c13693386a60dd7ea085d3fb64f1fde9bd17f`; i
 word-RAM model and the standard encodings, and pins cslib. Mathlib is pinned separately to its
 `v4.36.0` tag, commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, overriding the Mathlib pinned by
 cslib-frontier.
+
+In the CFSG mode only, AxiomMath/CFSG is pinned to commit
+`b74053fde8c09f763d5537cedc5270ef8a8676b0`, and its manifest pins TauCeti to
+`d91980bdc255e6e50506be147ad9bcb88eb9fcc0`. All of their other dependencies are at the same
+revisions as this repository's. The proof of Schreier's conjecture in
+[`ShortestVectorLIPWithCFSG/Schreier.lean`](ShortestVectorLIPWithCFSG/Schreier.lean) follows
+`outer_solvable` of AxiomMath/LeanEval-solutions (Apache-2.0).
 
 This repository is licensed under Apache License 2.0; see [`LICENSE`](LICENSE).
