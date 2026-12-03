@@ -909,6 +909,16 @@ import ShortestVectorLIP.Algorithm.KL90.PNSBlocks
 import ShortestVectorLIP.Algorithm.KL90.PNSPass
 import ShortestVectorLIP.Algorithm.KL90.PNS
 import ShortestVectorLIP.Algorithm.KL90.PNSSpec
+import ShortestVectorLIP.WordRAM.KL90.ActionW
+import ShortestVectorLIP.Algorithm.KL90.SocleSubnormal
+import ShortestVectorLIP.Algorithm.KL90.SocleSearch
+import ShortestVectorLIP.Algorithm.KL90.SocleConj
+import ShortestVectorLIP.Algorithm.KL90.Socle
+import ShortestVectorLIP.Algorithm.KL90.SocleSpec
+import ShortestVectorLIP.Algorithm.KL90.ChiefMax
+import ShortestVectorLIP.Algorithm.KL90.ChiefSeries
+import ShortestVectorLIP.Algorithm.KL90.SocleBridge
+import ShortestVectorLIP.WordRAM.KL90.ActionW2
 
 /-!
 # ShortestVectorLIP

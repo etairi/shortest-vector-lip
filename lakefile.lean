@@ -849,6 +849,16 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Algorithm.KL90.PNSPass,
     `ShortestVectorLIP.Algorithm.KL90.PNS,
     `ShortestVectorLIP.Algorithm.KL90.PNSSpec,
+    `ShortestVectorLIP.WordRAM.KL90.ActionW,
+    `ShortestVectorLIP.Algorithm.KL90.SocleSubnormal,
+    `ShortestVectorLIP.Algorithm.KL90.SocleSearch,
+    `ShortestVectorLIP.Algorithm.KL90.SocleConj,
+    `ShortestVectorLIP.Algorithm.KL90.Socle,
+    `ShortestVectorLIP.Algorithm.KL90.SocleSpec,
+    `ShortestVectorLIP.Algorithm.KL90.ChiefMax,
+    `ShortestVectorLIP.Algorithm.KL90.ChiefSeries,
+    `ShortestVectorLIP.Algorithm.KL90.SocleBridge,
+    `ShortestVectorLIP.WordRAM.KL90.ActionW2,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
