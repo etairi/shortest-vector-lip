@@ -1014,6 +1014,20 @@ import ShortestVectorLIP.Groups.HM16.Cert.Normalizer
 import ShortestVectorLIP.Groups.HM16.Cert.GL83
 import ShortestVectorLIP.Groups.HM16.Cert.Small
 import ShortestVectorLIP.Groups.HM16.Cert.Bridge
+import ShortestVectorLIP.Groups.HM16.Bounds.Sp2
+import ShortestVectorLIP.Groups.HM16.Bounds.PermPrimitive
+import ShortestVectorLIP.Groups.HM16.Bounds.Blocks
+import ShortestVectorLIP.Groups.HM16.Bounds.BlockPrimitive
+import ShortestVectorLIP.Groups.HM16.Bounds.PWArith
+import ShortestVectorLIP.Groups.HM16.Bounds.PalfyWolf
+import ShortestVectorLIP.Groups.HM16.SpecialBases
+import ShortestVectorLIP.Groups.HM16.LargeP.SpecialBase
+import ShortestVectorLIP.Groups.HM16.LargeP.GL2
+import ShortestVectorLIP.Groups.HM16.LargeP.GL2Lemmas
+import ShortestVectorLIP.Groups.HM16.Seress.Imprimitive
+import ShortestVectorLIP.Groups.HM16.Bounds.Sp42
+import ShortestVectorLIP.Groups.HM16.Bounds.SmallGL
+import ShortestVectorLIP.Groups.HM16.LargeP.Symplectic.Interface
 
 /-!
 # ShortestVectorLIP

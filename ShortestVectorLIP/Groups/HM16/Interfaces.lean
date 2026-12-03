@@ -15,7 +15,8 @@ All statements quantify over prime fields `ZMod p` and spaces `V : Type`.
 * **WS1** (structure of maximal solvable primitive groups, [Ser96, Lemmas 2.2–2.3] after
   Suprunenko [Sup76, §§19–20] and Gluck–Manz [GM87, Prop. 4]): the data `SeressData p G` and
   `MaxPrimitiveStructure` (every maximal solvable primitive `G` carries such data, with the
-  order bound `SeressData.CardCBound` and the fixed-point bounds `SeressData.FixedPoints`).
+  order bound `SeressData.CardCBound` and the fixed-point bounds `SeressData.FixedPoints`), and
+  `PrimeOrdTransferAll` (for `e = 16`, `C/B` inherits the dichotomy of `Sp82Dichotomy`).
   `SeressData.fixedSpace_eq_bot_of_mem_A` ([Ser96, Lemma 2.3(a)]) is proved here from the fields.
 * **WS2** (order bounds): `PalfyWolf` ([MW93, Thm 3.5(a)] with exponent `9/4`),
   `SolvableSpBound`, `Sp82Dichotomy`, and `SmallSpBounds` (the symplectic bounds used in
@@ -31,7 +32,7 @@ All statements quantify over prime fields `ZMod p` and spaces `V : Type`.
 
 ## Targets (the signatures each workstream is to prove)
 
-* WS1: `MaxPrimitiveStructure`.
+* WS1: `MaxPrimitiveStructure` and `PrimeOrdTransferAll`.
 * WS2: `PalfyWolf` and `SmallSpBounds`, from `MaxPrimitiveStructure`.
 * WS3b: `SeressCertificates`.
 * WS3a: `SeressPrimitive (· ≤ 3)`, from `MaxPrimitiveStructure`, `PalfyWolf`, `SmallSpBounds`,
@@ -47,13 +48,16 @@ All statements quantify over prime fields `ZMod p` and spaces `V : Type`.
   `24⁴ ≤ 1`, which is false ([MW93] assumes `V ≠ 0` implicitly).
 * `SeressData.CardCBound` asks the symplectic bound only at the primes `q ∣ e` and the dimension
   `2 v_q(e)`, with `N : ℕ → ℕ`; the plan's form (all `q`, `l`) follows by instantiation.
-* `SeressData` has the extra field `A_normal` (Seress: `A` is the unique maximal abelian normal
-  subgroup).
+* `SeressData` has the extra fields `A_normal` and `A_max` (Seress: `A` is the unique maximal
+  abelian normal subgroup; `A_max` added 2026-12-03 for `PrimeOrdTransferAll`).
 * `SeressCertificates` also assumes `IsMaxSolvablePrimitive G` (weaker, so easier for WS3b; WS3a
   has it at hand).
 * `SmallSpBounds` also contains `SolvableSpBound q 2 (q ^ 3 - q)` (`|Sp(2, q)| = q³ - q`): the
   plan's Lemma 2.8 uses the full orders of `Sp(2, q)` (finding 7), so WS3a needs them from
   somewhere.
+* `SmallSpBounds.sp43` is `2304`, not the `1152` of [Ser96, Lemma 2.10] (decision of
+  2026-12-03): `1152` needs the type of `B` in `GL(4, 3)`; the use at `(p^a, e) = (4, 9)` needs
+  only `2304`.
 
 ## References
 
@@ -96,12 +100,14 @@ def Sp82Dichotomy : Prop :=
         Nat.card G ≤ 5184 ∨ Nat.card {g : G // (orderOf g).Prime} ≤ 1883
 
 /-- **The symplectic bounds of [Ser96, §2]** for `p ∈ {2, 3}`: `|Sp(2, q)| = q³ - q`; solvable
-subgroups of `Sp(4, 2) ≅ S₆` have order at most `72`; [Ser96, Lemma 2.10] (`Sp(4, 3)`: at most
-`1152`); and `Sp82Dichotomy`. -/
+subgroups of `Sp(4, 2) ≅ S₆` have order at most `72`; solvable subgroups of `Sp(4, 3)` have
+order at most `2304` (weakened from the `1152` of [Ser96, Lemma 2.10]: the only use, the case
+`(p^a, e) = (4, 9)` of [Ser96, Lemma 2.5], needs `|C/B| ≤ 3584`, and `2304` follows from
+`MaxPrimitiveStructure` without identifying `B` in `GL(4, 3)`); and `Sp82Dichotomy`. -/
 structure SmallSpBounds : Prop where
   sp2 : ∀ q : ℕ, SolvableSpBound q 2 (q ^ 3 - q)
   sp42 : SolvableSpBound 2 4 72
-  sp43 : SolvableSpBound 3 4 1152
+  sp43 : SolvableSpBound 3 4 2304
   sp82 : Sp82Dichotomy
 
 /-- **Pálfy–Wolf** ([MW93, Theorem 3.5(a)]; [HM16, §1]: "a solvable irreducible subgroup `G` of
@@ -141,6 +147,11 @@ structure SeressData (p : ℕ) [Fact p.Prime] {V : Type*} [AddCommGroup V] [Modu
   B_le_C : B ≤ C
   C_le_G : C ≤ G
   A_normal : ∀ g ∈ G, ∀ x ∈ A, g * x * g⁻¹ ∈ A
+  /-- `A` is maximal among the abelian subgroups of `G` normalized by `G` (Seress: `A` is the
+  unique maximal abelian normal subgroup); used for the complete reducibility of `C/B` on
+  `B/A`. -/
+  A_max : ∀ X : Subgroup (V ≃ₗ[ZMod p] V), X ≤ G → (∀ g ∈ G, ∀ x ∈ X, g * x * g⁻¹ ∈ X) →
+    (∀ x ∈ X, ∀ y ∈ X, x * y = y * x) → A ≤ X → X ≤ A
   B_normal : ∀ g ∈ G, ∀ x ∈ B, g * x * g⁻¹ ∈ B
   C_normal : ∀ g ∈ G, ∀ x ∈ C, g * x * g⁻¹ ∈ C
   C_eq : ∀ g, g ∈ C ↔ g ∈ G ∧ ∀ x ∈ A, g * x = x * g
@@ -210,6 +221,34 @@ def MaxPrimitiveStructure : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (V : Type) [AddCommGroup V] [Module (ZMod p) V]
     [FiniteDimensional (ZMod p) V] (G : Subgroup (V ≃ₗ[ZMod p] V)),
     IsMaxSolvablePrimitive G → ∃ D : SeressData p G, D.CardCBound ∧ D.FixedPoints
+
+namespace SeressData
+
+variable {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
+  {G : Subgroup (V ≃ₗ[ZMod p] V)}
+
+/-- `B` is normal in `C` (from `B_normal` and `C ≤ G`), so `C/B` is a group. -/
+instance normal_B_subgroupOf_C (D : SeressData p G) : (D.B.subgroupOf D.C).Normal where
+  conj_mem x hx g := by
+    rw [Subgroup.mem_subgroupOf] at hx ⊢
+    exact D.B_normal g (D.C_le_G g.2) x hx
+
+/-- **The transfer of `Sp82Dichotomy` to `C/B`** for `e = 16` (the case `(p^a, e) = (3, 16)` of
+[Ser96, §2], after [Ser96, Lemma 2.9]: `C/B` is a solvable completely reducible subgroup of
+`Sp(8, 2)`, so by [Ser96, Lemma 2.11(b)] `|C/B| ≤ 5184` or `C/B` has at most `1883` elements of
+prime order). -/
+def PrimeOrdTransfer (D : SeressData p G) : Prop :=
+  D.e = 16 → Sp82Dichotomy → Nat.card D.C ≤ 5184 * Nat.card D.B ∨
+    Nat.card {g : D.C ⧸ D.B.subgroupOf D.C // (orderOf g).Prime} ≤ 1883
+
+end SeressData
+
+/-- **WS1 target, the case `(3, 16)`** ([Ser96, Lemma 2.9] with [Ser96, Lemma 2.11(b)]):
+`SeressData.PrimeOrdTransfer` for every `SeressData` of a maximal solvable primitive group. -/
+def PrimeOrdTransferAll : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (V : Type) [AddCommGroup V] [Module (ZMod p) V]
+    [FiniteDimensional (ZMod p) V] (G : Subgroup (V ≃ₗ[ZMod p] V)) (D : SeressData p G),
+    IsMaxSolvablePrimitive G → D.PrimeOrdTransfer
 
 /-! ## WS3: [Ser96, Theorem 2.1] -/
 
