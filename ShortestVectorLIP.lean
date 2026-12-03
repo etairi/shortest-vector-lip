@@ -1005,6 +1005,15 @@ import ShortestVectorLIP.WordRAM.KL90.P6CodeW
 import ShortestVectorLIP.WordRAM.KL90.Lemma93W
 import ShortestVectorLIP.WordRAM.KL90.Lemma93W2
 import ShortestVectorLIP.WordRAM.KL90.Lemma93Cost
+import ShortestVectorLIP.Groups.HM16.Defs
+import ShortestVectorLIP.Groups.HM16.Interfaces
+import ShortestVectorLIP.Groups.HM16.Assembly
+import ShortestVectorLIP.Groups.HM16.Cert.Count
+import ShortestVectorLIP.Groups.HM16.Cert.Code
+import ShortestVectorLIP.Groups.HM16.Cert.Normalizer
+import ShortestVectorLIP.Groups.HM16.Cert.GL83
+import ShortestVectorLIP.Groups.HM16.Cert.Small
+import ShortestVectorLIP.Groups.HM16.Cert.Bridge
 
 /-!
 # ShortestVectorLIP

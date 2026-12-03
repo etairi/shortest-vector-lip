@@ -335,9 +335,9 @@ section bound of Lemma 12 is proved, in the weaker form `|U/V| ≤ |ker σ| · 2
 (`card_quotient_le_two_pow`, `Groups/AbelianQuotientBound.lean`), so [KP89] is not a hypothesis.
 -/
 structure CitedResults where
-  /-- **[HM16, Theorem 1.1]** (Halasi–Maróti, `HalasiMaroti`): a `p`-solvable completely reducible
-  linear group over `𝔽_p` has a strong base of size at most `3` (at most `2` for `p ≥ 5`). Used in
-  Lemma 9, hence in Lemma 10. -/
+  /-- **[HM16, Theorem 1.1]** (Halasi–Maróti, `HalasiMaroti`) for solvable groups, as the paper
+  uses it: a solvable completely reducible linear group over `𝔽_p` has a strong base of size at
+  most `3` (at most `2` for `p ≥ 5`). Used in Lemma 9, hence in Lemma 10. -/
   halasiMaroti : HalasiMaroti
   /-- **The results tied to the classification of finite simple groups**
   (`CFSGConsequences`): [GK00, Theorem 8.1] (two-generation, used in Lemma 10;
