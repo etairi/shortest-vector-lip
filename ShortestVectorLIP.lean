@@ -869,6 +869,19 @@ import ShortestVectorLIP.Groups.AltRecognition.TwoGen
 import ShortestVectorLIP.Groups.AltRecognition.Partition
 import ShortestVectorLIP.Groups.AltRecognition.PartitionBound
 import ShortestVectorLIP.Groups.AltRecognition.Search
+import ShortestVectorLIP.Algorithm.KL90.Centralizer
+import ShortestVectorLIP.Algorithm.KL90.SolvTools
+import ShortestVectorLIP.Algorithm.KL90.PrimAction
+import ShortestVectorLIP.Algorithm.KL90.AbelianAction
+import ShortestVectorLIP.Algorithm.KL90.Lemma92
+import ShortestVectorLIP.Algorithm.KL90.Lemma93
+import ShortestVectorLIP.Algorithm.KL90.SolNorm
+import ShortestVectorLIP.Algorithm.KL90.RadicalChain
+import ShortestVectorLIP.Algorithm.KL90.RadicalSpec
+import ShortestVectorLIP.Cited.GroupFacts
+import ShortestVectorLIP.Algorithm.KL90.RepCoset
+import ShortestVectorLIP.Algorithm.KL90.RepSearch
+import ShortestVectorLIP.Algorithm.KL90.RepOracle
 
 /-!
 # ShortestVectorLIP
