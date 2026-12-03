@@ -17,6 +17,7 @@ import ShortestVectorLIP.WordRAM.KL90.RepW10
 import ShortestVectorLIP.WordRAM.KL90.RadQuotWCost
 import ShortestVectorLIP.WordRAM.KL90.Lemma93Cost
 import ShortestVectorLIP.Cited.CFSGConsequences
+import ShortestVectorLIP.Groups.HM16.Theorem
 
 /-!
 # The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
@@ -26,11 +27,13 @@ Isomorphism in Single-Exponential Time via the Geometry of Shortest Vectors*: Th
 RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 
 * **the cited results** (`CitedResults`): the structural results on finite groups that the proofs
-  use, namely [HM16], [Rob24] and [Col07] Theorem A of `Cited/Structural.lean` and the three
-  results tied to the classification of finite simple groups (`CFSGConsequences`,
-  `Cited/CFSGConsequences.lean`: [GK00], Schreier's conjecture, the Feit–Thompson theorem); Jordan's
-  theorem [Col07, Corollary 3] is proved, with Müller's bound `25^{n²}`, in `Groups/Jordan.lean`,
-  and `CitedResults.collins3` gives it; and, for the one cited algorithm left, graph isomorphism
+  use, namely [Rob24] and [Col07] Theorem A of `Cited/Structural.lean` and the three results tied
+  to the classification of finite simple groups (`CFSGConsequences`,
+  `Cited/CFSGConsequences.lean`: [GK00], Schreier's conjecture, the Feit–Thompson theorem); [HM16]
+  Theorem 1.1 for solvable groups, which Lemma 9 uses, is proved in `Groups/HM16/`
+  (`HM16.halasiMaroti_holds`), and `CitedResults.halasiMaroti` gives it; Jordan's theorem
+  [Col07, Corollary 3] is proved, with Müller's bound `25^{n²}`, in `Groups/Jordan.lean`, and
+  `CitedResults.collins3` gives it; and, for the one cited algorithm left, graph isomorphism
   ([Bab16]), a Level-F oracle (function and specification) together with a word-RAM code meeting
   its contract (`WordRAM/OracleContracts.lean`); constructive membership, the Hermite normal form,
   factoring over `ℚ`, the Voronoi-relevant vectors, the smallest shrunk subspace, the canonical
@@ -77,7 +80,9 @@ valid data, and validity cannot be carried by the answers of the recursion (the 
 * `CitedResults` (fields documented with their citations); `nonempty_citedResults_iff`: an
   element exists exactly when the structural results hold (with the three tied to the
   classification bundled in `CFSGConsequences`) and some graph-isomorphism oracle has a code
-  (`∃ O, Nonempty (GraphIsoCode O)`). `h.guralnickKantor` is `h.cfsg.guralnickKantor`.
+  (`∃ O, Nonempty (GraphIsoCode O)`). `h.guralnickKantor` is `h.cfsg.guralnickKantor`;
+  `h.halasiMaroti` is `HM16.halasiMaroti_holds` and `h.collins3` is `collinsCorollary3_holds`, both
+  proved.
 * Derived from `h : CitedResults`: the point filter `h.PF = guardedPF (pointFilterOf …)` (Corollary
   1, Level F; pruned and with valid outputs, `h.PF_pruned`, `h.PF_validOut`, as the cost analysis
   needs) with its total word-RAM code `h.P = PointFilterClosed.pointFilterCodeFixed …` (from the
@@ -327,18 +332,17 @@ procedure of `Algorithm/KL90/RepOracle.lean` and its word-RAM code. P16(i), P15(
 rest on Schreier's conjecture and the Feit–Thompson theorem (`h.cfsg`); P6(i) and the
 representation procedure on no cited result. An
 element exists exactly when every cited statement holds (`nonempty_citedResults_iff`). The
-structural results [HM16], [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
-[Col07, Theorem A] through Lemma 12 (Lemma 16 only). Jordan's theorem [Col07, Corollary 3], which
-Lemma 12 uses with Theorem A, is proved with Müller's bound `25^{n²}` (`collinsCorollary3_holds`,
-`Groups/Jordan.lean`), so it is not a field: `CitedResults.collins3` supplies it. The abelian
+structural results [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
+[Col07, Theorem A] through Lemma 12 (Lemma 16 only). [HM16, Theorem 1.1], which Lemma 9 (hence
+Lemma 10) uses for solvable groups, is proved for them (`HM16.halasiMaroti_holds`,
+`Groups/HM16/`), so it is not a field: `CitedResults.halasiMaroti` supplies it. Jordan's theorem
+[Col07, Corollary 3], which Lemma 12 uses with Theorem A, is proved with Müller's bound `25^{n²}`
+(`collinsCorollary3_holds`, `Groups/Jordan.lean`), so it is not a field: `CitedResults.collins3`
+supplies it. The abelian
 section bound of Lemma 12 is proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses
 (`card_quotient_le_two_pow`, `Groups/AbelianQuotientBound.lean`), so [KP89] is not a hypothesis.
 -/
 structure CitedResults where
-  /-- **[HM16, Theorem 1.1]** (Halasi–Maróti, `HalasiMaroti`) for solvable groups, as the paper
-  uses it: a solvable completely reducible linear group over `𝔽_p` has a strong base of size at
-  most `3` (at most `2` for `p ≥ 5`). Used in Lemma 9, hence in Lemma 10. -/
-  halasiMaroti : HalasiMaroti
   /-- **The results tied to the classification of finite simple groups**
   (`CFSGConsequences`): [GK00, Theorem 8.1] (two-generation, used in Lemma 10;
   `CitedResults.guralnickKantor`), Schreier's conjecture and the Feit–Thompson theorem (used by
@@ -363,17 +367,17 @@ structure CitedResults where
   CG : GraphIsoCode GO
 
 /-- **The cited results exist exactly when every cited statement holds**: the structural results
-([HM16], [Rob24], [Col07] Theorem A, and `CFSGConsequences`: [GK00], Schreier's conjecture, the
+([Rob24], [Col07] Theorem A, and `CFSGConsequences`: [GK00], Schreier's conjecture, the
 Feit–Thompson theorem), and an oracle for graph isomorphism ([Bab16]) together with a word-RAM code
-meeting its contract. -/
+meeting its contract. [HM16] is proved (`CitedResults.halasiMaroti`), so it is not among them. -/
 theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
-    (HalasiMaroti ∧ CFSGConsequences ∧ RobinsonBound ∧ CollinsTheoremA) ∧
+    (CFSGConsequences ∧ RobinsonBound ∧ CollinsTheoremA) ∧
     (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) := by
   constructor
   · rintro ⟨h⟩
-    exact ⟨⟨h.halasiMaroti, h.cfsg, h.robinson, h.collinsA⟩, ⟨h.GO, ⟨h.CG⟩⟩⟩
-  · rintro ⟨⟨h1, h2, h3, h4⟩, ⟨GO, ⟨CG⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, h4, GO, CG⟩⟩
+    exact ⟨⟨h.cfsg, h.robinson, h.collinsA⟩, ⟨h.GO, ⟨h.CG⟩⟩⟩
+  · rintro ⟨⟨h1, h2, h3⟩, ⟨GO, ⟨CG⟩⟩⟩
+    exact ⟨⟨h1, h2, h3, GO, CG⟩⟩
 
 namespace CitedResults
 
@@ -384,6 +388,14 @@ proved, with Müller's bound `f(n) = 25^{n²}` (`collinsCorollary3_holds`, `Grou
 This theorem keeps the former field name, so `h.collins3` still provides it. -/
 theorem collins3 (_h : CitedResults) : CollinsCorollary3 :=
   collinsCorollary3_holds
+
+/-- **[HM16, Theorem 1.1] is not a hypothesis**: for solvable groups, as the paper uses it in
+Lemma 9 (a solvable completely reducible linear group over `𝔽_p` has a strong base of size at
+most `3`, and at most `2` for `p ≥ 5`; `HalasiMaroti`), it is proved
+(`HM16.halasiMaroti_holds`, `Groups/HM16/Theorem.lean`). This theorem keeps the former field name,
+so `h.halasiMaroti` still provides it. -/
+theorem halasiMaroti (_h : CitedResults) : HalasiMaroti :=
+  HM16.halasiMaroti_holds
 
 /-- **[GK00, Theorem 8.1]** (two-generation of finite nonabelian simple groups), one of the
 results tied to the classification (`h.cfsg`). This theorem keeps the former field name, so
@@ -683,8 +695,8 @@ theorem CQ_eq (h : CitedResults) :
   rfl
 
 /-- **The point filter of the final theorem** (Corollary 1, Level F): `pointFilterOf` (Lemma 10
-from [HM16], [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of [SW19])
-under the guard `pfGuard` (`guardedPF`). -/
+from [HM16] (proved), [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of
+[SW19]) under the guard `pfGuard` (`guardedPF`). -/
 def PF : PointFilter :=
   guardedPF (pointFilterOf h.halasiMaroti h.guralnickKantor h.robinson h.CL h.MO h.P16 h.O15
     h.O11 h.O6 h.OL)
@@ -937,9 +949,10 @@ end RemainingCodes
 /-! ### The final theorem -/
 
 /-- **Theorem 1 on the word RAM from the cited results and the remaining codes.** Given the cited
-results `h` (the structural results [HM16], [Rob24], [Col07] Theorem A and the consequences of the
+results `h` (the structural results [Rob24], [Col07] Theorem A and the consequences of the
 classification `h.cfsg` ([GK00], Schreier's conjecture, the Feit–Thompson theorem), the oracle of
-[Bab16] with its word-RAM code, and the implemented algorithms with their codes) and the remaining
+[Bab16] with its word-RAM code, the implemented algorithms with their codes, and the proved [HM16]
+(`h.halasiMaroti`) and Jordan's theorem (`h.collins3`)) and the remaining
 pieces `R` (the codes of Steps 4 and 5 with instance-independent code parts, and the cost bound on
 the instances with `n = n'`), `CompactLatticeIsomorphismTheorem` holds, with the one program
 `R.program` (`RemainingCodes.program_spec`). Proof:

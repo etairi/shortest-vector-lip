@@ -22,10 +22,13 @@ and the argument `hGK` below goes away.
 The other cited results are not consequences of the classification that AxiomMath proves. They
 remain hypotheses in both builds (`CitedResultsCore`):
 
-* [HM16, Theorem 1.1] (for solvable groups);
 * [Rob24, Theorem 1.2(i)];
 * [Col07, Theorem A];
 * the graph-isomorphism oracle of [Bab16] with its word-RAM code.
+
+[HM16, Theorem 1.1], for solvable groups as the paper uses it, is a hypothesis of neither build: it
+is proved in `ShortestVectorLIP/Groups/HM16/` (`HM16.halasiMaroti_holds`), and
+`CitedResults.halasiMaroti` supplies it.
 
 ## Main definitions
 
@@ -53,11 +56,9 @@ theorem cfsgConsequences_of_guralnickKantor (hGK : GuralnickKantor.{0}) : CFSGCo
   ⟨hGK, schreierConjecture_holds, feitThompson_holds⟩
 
 /-- **The cited results other than the consequences of the classification**: the fields of
-`CitedResults` except `cfsg`. These are [HM16, Theorem 1.1], [Rob24, Theorem 1.2(i)],
-[Col07, Theorem A], and the graph-isomorphism oracle of [Bab16] with its word-RAM code. -/
+`CitedResults` except `cfsg`. These are [Rob24, Theorem 1.2(i)], [Col07, Theorem A], and the
+graph-isomorphism oracle of [Bab16] with its word-RAM code. -/
 structure CitedResultsCore where
-  /-- **[HM16, Theorem 1.1]** (`HalasiMaroti`), as in `CitedResults.halasiMaroti`. -/
-  halasiMaroti : HalasiMaroti
   /-- **[Rob24, Theorem 1.2(i)], the bound on `α`** (`RobinsonBound`), as in
   `CitedResults.robinson`. -/
   robinson : RobinsonBound
@@ -72,7 +73,6 @@ namespace CitedResultsCore
 
 /-- **The cited results from the core results and the consequences of the classification.** -/
 def toCitedResults (h : CitedResultsCore) (hC : CFSGConsequences) : CitedResults where
-  halasiMaroti := h.halasiMaroti
   cfsg := hC
   robinson := h.robinson
   collinsA := h.collinsA
@@ -81,17 +81,15 @@ def toCitedResults (h : CitedResultsCore) (hC : CFSGConsequences) : CitedResults
 
 end CitedResultsCore
 
-/-- **The core results exist exactly when each of them holds**: [HM16], [Rob24], [Col07]
-Theorem A, and an oracle for graph isomorphism ([Bab16]) with a word-RAM code meeting its
-contract. -/
+/-- **The core results exist exactly when each of them holds**: [Rob24], [Col07] Theorem A, and
+an oracle for graph isomorphism ([Bab16]) with a word-RAM code meeting its contract. -/
 theorem nonempty_citedResultsCore_iff : Nonempty CitedResultsCore ↔
-    (HalasiMaroti ∧ RobinsonBound ∧ CollinsTheoremA) ∧
-    (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) := by
+    (RobinsonBound ∧ CollinsTheoremA) ∧ (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) := by
   constructor
   · rintro ⟨h⟩
-    exact ⟨⟨h.halasiMaroti, h.robinson, h.collinsA⟩, ⟨h.GO, ⟨h.CG⟩⟩⟩
-  · rintro ⟨⟨h1, h2, h3⟩, ⟨GO, ⟨CG⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, GO, CG⟩⟩
+    exact ⟨⟨h.robinson, h.collinsA⟩, ⟨h.GO, ⟨h.CG⟩⟩⟩
+  · rintro ⟨⟨h1, h2⟩, ⟨GO, ⟨CG⟩⟩⟩
+    exact ⟨⟨h1, h2, GO, CG⟩⟩
 
 /-- **The hypotheses left in the CFSG build**: the cited results hold exactly when the core
 results and [GK00, Theorem 8.1] hold. Schreier's conjecture and the Feit–Thompson theorem are no
@@ -100,17 +98,18 @@ theorem nonempty_citedResults_iff_core :
     Nonempty CitedResults ↔ Nonempty CitedResultsCore ∧ GuralnickKantor.{0} := by
   constructor
   · rintro ⟨h⟩
-    exact ⟨⟨⟨h.halasiMaroti, h.robinson, h.collinsA, h.GO, h.CG⟩⟩, h.cfsg.guralnickKantor⟩
+    exact ⟨⟨⟨h.robinson, h.collinsA, h.GO, h.CG⟩⟩, h.cfsg.guralnickKantor⟩
   · rintro ⟨⟨h⟩, hGK⟩
     exact ⟨h.toCitedResults (cfsgConsequences_of_guralnickKantor hGK)⟩
 
 /-- **Theorem 1 of the paper on the word RAM, without Schreier's conjecture and the Feit–Thompson
-theorem.** The hypotheses are the core cited results `h` ([HM16], [Rob24], [Col07] Theorem A, and
-the oracle of [Bab16] with its word-RAM code) and [GK00, Theorem 8.1] (`hGK`). The conclusion is
+theorem.** The hypotheses are the core cited results `h` ([Rob24], [Col07] Theorem A, and the
+oracle of [Bab16] with its word-RAM code) and [GK00, Theorem 8.1] (`hGK`). The conclusion is
 `CompactLatticeIsomorphismTheorem`: one fixed word-RAM program computes a correct compact answer
 within `2^{c n} (b + 1)^c` instructions at every word size `w ≥ k (n + ⌊log₂ b⌋ + 1)`. Schreier's
 conjecture and the Feit–Thompson theorem come from AxiomMath/CFSG
-(`cfsgConsequences_of_guralnickKantor`). -/
+(`cfsgConsequences_of_guralnickKantor`), and [HM16, Theorem 1.1] for solvable groups is proved
+(`HM16.halasiMaroti_holds`). -/
 theorem compactLatticeIsomorphismTheorem_of_citedCore (h : CitedResultsCore)
     (hGK : GuralnickKantor.{0}) : CompactLatticeIsomorphismTheorem :=
   compactLatticeIsomorphismTheorem_of_citedResults
@@ -118,14 +117,14 @@ theorem compactLatticeIsomorphismTheorem_of_citedCore (h : CitedResultsCore)
 
 /-- **Theorem 1 of the paper on the word RAM, without Schreier's conjecture and the Feit–Thompson
 theorem, with the remaining cited results as separate hypotheses.** These are the structural
-theorems [HM16], [GK00], [Rob24] and [Col07] Theorem A, and an oracle for graph isomorphism
-([Bab16]) together with a word-RAM code meeting its contract. -/
+theorems [GK00], [Rob24] and [Col07] Theorem A, and an oracle for graph isomorphism ([Bab16])
+together with a word-RAM code meeting its contract. -/
 theorem compactLatticeIsomorphismTheorem_of_cfsg_unbundled
-    (hS : HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA)
+    (hS : GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA)
     (hB : ∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) :
     CompactLatticeIsomorphismTheorem :=
   compactLatticeIsomorphismTheorem_of_nonempty_citedResults
     (nonempty_citedResults_iff_core.2
-      ⟨nonempty_citedResultsCore_iff.2 ⟨⟨hS.1, hS.2.2.1, hS.2.2.2⟩, hB⟩, hS.2.1⟩)
+      ⟨nonempty_citedResultsCore_iff.2 ⟨⟨hS.2.1, hS.2.2⟩, hB⟩, hS.1⟩)
 
 end ShortestVectorLIP

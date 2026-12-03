@@ -15,18 +15,16 @@ theorem compactLatticeIsomorphismTheorem_of_citedResults (h : CitedResults) :
 ```
 
 ([`Main.lean`](ShortestVectorLIP/Main.lean); its axioms are `propext`, `Classical.choice` and
-`Quot.sound`). [`CitedResults`](ShortestVectorLIP/Final.lean) bundles exactly the results the
-paper cites rather than proves, each stated as close to its source as possible:
+`Quot.sound`). [`CitedResults`](ShortestVectorLIP/Final.lean) bundles the results that the
+paper cites rather than proves and that this repository does not prove either, each stated as
+close to its source as possible:
 
-- three structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
-  reducible linear groups), [Rob24] (Theorem 1.2(i), the bound on the Fitting subgroup: a
+- two structural theorems: [Rob24] (Theorem 1.2(i), the bound on the Fitting subgroup: a
   nilpotent normal subgroup of index at most `60^{n-1}` in finite linear groups without large
   alternating composition factors; its abelian form, Corollary 1.7, is not proved in full in
   [Rob24] and is not used), and [Col07] Theorem A (Jordan's theorem with index at most `(n + 1)!`
-  for `n ≥ 71`). [Rob24] and [Col07] Theorem A depend on the classification of finite simple
-  groups, as does [Bab16] below. So does the proof of [HM16] as stated, through its case
-  of almost quasisimple groups; the formalization applies [HM16] only to solvable groups, where
-  that case does not arise;
+  for `n ≥ 71`). Both depend on the classification of finite simple groups, as does [Bab16]
+  below;
 - three results on finite groups tied to the classification, bundled as `CFSGConsequences`
   ([`Cited/CFSGConsequences.lean`](ShortestVectorLIP/Cited/CFSGConsequences.lean)): [GK00]
   (finite nonabelian simple groups are 2-generated) and Schreier's conjecture (the outer
@@ -42,8 +40,83 @@ paper cites rather than proves, each stated as close to its source as possible:
   specification together with a word-RAM code meeting a contract with the cited running time.
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
-(`nonempty_citedResults_iff`). Jordan's theorem in its original form, [Col07] Corollary 3, which
-Lemma 12 uses for the degrees `n ≤ 70` that Theorem A does not cover, is proved:
+(`nonempty_citedResults_iff`).
+
+[HM16] Theorem 1.1, which Lemma 9 uses, is proved for solvable groups:
+[`Groups/HM16/`](ShortestVectorLIP/Groups/HM16/) proves `HM16.halasiMaroti_holds : HalasiMaroti`
+with no hypothesis, and `CitedResults.halasiMaroti` supplies it. `HalasiMaroti` states the theorem
+as the paper uses it: a solvable completely reducible subgroup of `GL(n, 𝔽_p)` has a strong base
+of size 3, and of size 2 when `p ≥ 5`. [HM16] (Z. Halasi and A. Maróti, *The minimal base size for
+a p-solvable linear group*, Proc. Amer. Math. Soc. 144 (2016)) states it for `p`-solvable groups;
+its proof of the general case uses the classification of finite simple groups in the case of
+almost quasisimple groups (§10), which does not arise for solvable groups. The proof follows
+[HM16] and the works it rests on:
+
+- for `p ∈ {2, 3}`, Á. Seress, *The minimal base size of primitive solvable permutation groups*
+  (J. London Math. Soc. (2) 53 (1996)): bases of size 3 for primitive solvable linear groups over
+  `𝔽₂` and `𝔽₃` (his Theorem 2.1), from the structure of maximal primitive solvable linear groups
+  after D. A. Suprunenko, *Matrix Groups* (§§19–20), and D. Gluck and O. Manz (Bull. London Math.
+  Soc. 19 (1987), Proposition 4), the Pálfy–Wolf bound as proved in O. Manz and T. R. Wolf,
+  *Representations of Solvable Groups* (Theorem 3.5), and bounds on solvable subgroups of small
+  symplectic groups; Seress's distinguishing colourings of solvable permutation groups (his
+  Theorem 1.2) for imprimitive groups; and [HM16] §§3–4 for strong bases and completely
+  reducible groups;
+- for `p ≥ 5`, [HM16] §§3–8, with §5 of Z. Halasi and K. Podoski, *Every coprime linear group
+  admits a base of size two* (Trans. Amer. Math. Soc. 368 (2016); arXiv:1212.0199v2) for the
+  groups of symplectic type, and with the two lemmas that [HM16] §7 cites from M. W. Liebeck and
+  A. Shalev (J. Algebra 252 (2002), Lemma 3.3(ii)) and from P. Kleidman and M. Liebeck's book on
+  the finite classical groups (Lemma 4.4.3(ii)) reproved.
+
+The cases that Seress and Halasi–Podoski settle with GAP (Seress's in `GL(4, 3)`, `GL(6, 2)` and
+`GL(8, 3)`, and Halasi–Podoski's Theorem 5.9(3) in `GL(4, 5)`) are proved by orbit-product
+certificates checked by the kernel (`decide +kernel`, no `native_decide`). A close reading of the
+sources found the following points. Each is repaired or avoided in the formalization; none changes
+the statement of [HM16] Theorem 1.1 for solvable groups.
+
+- Seress 1996:
+  - the proof of Lemma 2.4 for `e ≥ 5` treats `p^a ≥ 9`, `7` and `5` and skips `p^a ∈ {3, 4, 8}`;
+    at `(p^a, e) = (3, 8)` its inequality (3) is false (`10080 > 6560`). That pair is one of the
+    computer cases. The formalization replaces (3) by a count over the cosets of `A` in `B`,
+    which covers every other case;
+  - Theorem 3.1 needs the second clause of Theorem 2.1 (at least five non-equivalent bases of
+    size 3 when no base of size 2 exists). Among the computer cases, the text checks it only for
+    `e = 8`; the certificates also prove it in `GL(4, 3)` and `GL(6, 2)`;
+  - in the proof of Lemma 2.10, the reason "`D∘D` contains elements of determinant −1" is false:
+    in its 4-dimensional representation over `𝔽₃` every element of `D∘D` has determinant 1. The
+    formalization proves and uses the weaker bound 2304 instead of 1152, which avoids that step;
+  - in the printed inequality (5) of Lemma 2.5, the exponent can be read as `⌊e/4⌋` or as
+    `⌈e/4⌉`. The proof gives the ceiling, which the formalization uses; with the floor, (5) fails
+    at `(p^a, e) = (4, 9)`;
+  - the fact that `Sp(4, 2) ≅ S₆` has no element of order 15, which bounds
+    `|ΓL(1, 16) ∩ Sp(4, 2)|` by 20, is replaced by the weaker bound 50, proved directly from the
+    symplectic form; it suffices.
+- Halasi–Podoski §5:
+  - Theorem 5.13 (the non-monomial case `r = 2`, `q ≡ 3 mod 4`) has no proof ("Omitted."), and
+    Theorem 5.14, which rests on it, is only sketched. Both are proved here; two sub-claims of
+    Theorem 5.13 are inaccurate as stated (2(c) depends on the choice of basis, 3(c) fails in
+    dimension 4) and are not needed;
+  - §5 asserts, without proof, that `N = R ∘ Z` with `R` extraspecial. This does not follow from
+    the assumptions of §5 (a counterexample has `q = 19`, `r = 3`). It holds when `N/Z` is a
+    minimal normal subgroup of `G/Z`, which [HM16] §8 supplies, and the formalization proves it
+    from that;
+  - [HM16] relies on Remark 5.15 (§5 uses coprimality only for `q = 4`, `n = 3` and for `q = 3`,
+    `n = 2^k`), which the source leaves to the reader to check. The formalization proves what
+    [HM16] uses of §5 for every finite field of characteristic at least 5, without coprimality.
+- [HM16]:
+  - Theorem 3.1(1) uses Hering's theorem; for solvable groups in characteristic at least 5 an
+    elementary argument replaces it (a primitive solvable subgroup of `GL(2, q)` has order prime
+    to `p`). §5 uses Theorem 2.3 of Halasi–Podoski, which rests on lists of primitive groups
+    obtained with the classification and GAP; Seress's Theorem 1.2 replaces it;
+  - in §6, Theorem 6.1 applies Corollary 3.2 to a subgroup `H` without showing that `H` contains
+    the scalars `T^×`, which Corollary 3.2 assumes, or that `H` is completely reducible over `T`,
+    and writes `p^d` for `q^d` in its count. The formalization proves Corollary 3.2(1) without
+    the scalars, proves the complete reducibility by Clifford's argument over `T`, and replaces
+    the count by a union bound;
+  - §7 writes `G/Z ≅ (G₁/Z) × (G₂/Z)`, but `G` is only a subdirect product; the argument needs
+    only that `G₁` and `G₂` are solvable and irreducible, which holds.
+
+Jordan's theorem in its original form, [Col07] Corollary 3, which Lemma 12 uses for the degrees
+`n ≤ 70` that Theorem A does not cover, is proved:
 [`Groups/Jordan.lean`](ShortestVectorLIP/Groups/Jordan.lean) follows Müller's note [Mul26] (P.
 Müller, *A note about Jordan's bound on the size of finite linear groups*,
 [arXiv:2603.15813](https://arxiv.org/abs/2603.15813)), a variant of Frobenius's argument that uses
@@ -194,8 +267,9 @@ theorem compactLatticeIsomorphismTheorem_of_citedCore (h : CitedResultsCore)
 
 What remains a hypothesis:
 
-- `CitedResultsCore`: [HM16], [Rob24], [Col07] Theorem A, and the oracle of [Bab16] with its
-  word-RAM code. These are not consequences of the classification that AxiomMath proves.
+- `CitedResultsCore`: [Rob24], [Col07] Theorem A, and the oracle of [Bab16] with its word-RAM
+  code. These are not consequences of the classification that AxiomMath proves. ([HM16] is a
+  hypothesis of neither build: it is proved for solvable groups, see [Status](#status).)
 - [GK00]. AxiomMath proves it in
   [AxiomMath/CFSGCorollary](https://github.com/AxiomMath/CFSGCorollary), which is not yet on
   Lean v4.36.0.
@@ -339,7 +413,14 @@ and `Quot.sound`.
 | [Algorithm/](ShortestVectorLIP/Algorithm/) `ShellData`, `Dichotomy`, `BranchF`, `GramGraph`, `BaseCosets`, `Step3F`, `GlueF` | Finite side (`Shell_D` Steps 1–3, Lemmas 4, 5, 7) |
 | [Algorithm/](ShortestVectorLIP/Algorithm/) `SLP`, `PermGroups`, `MatrixGroups`, `Cosets`, `TupleTransporter`, `Isotypic` | Group layer (straight-line programs, permutation groups, Lemma 8, compact cosets, Lemmas 11, 15, 17) |
 | [Groups/CentralSimpleIndex.lean](ShortestVectorLIP/Groups/CentralSimpleIndex.lean), [Groups/RadicalBase.lean](ShortestVectorLIP/Groups/RadicalBase.lean) | Lemma 12 (second part) and Lemma 9's existence argument |
-| [Cited/Structural.lean](ShortestVectorLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([HM16], [GK00], [Col07] Theorem A, [Rob24]); the statement of [Col07] Corollary 3, proved in `Groups/Jordan.lean` |
+| [Cited/Structural.lean](ShortestVectorLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([GK00], [Col07] Theorem A, [Rob24]); the statements of [HM16] Theorem 1.1 for solvable groups, proved in `Groups/HM16/`, and of [Col07] Corollary 3, proved in `Groups/Jordan.lean` |
+| [Groups/HM16/](ShortestVectorLIP/Groups/HM16/) `Defs`, `Interfaces`, `Assembly`, `SpecialBases`, `Theorem` | [HM16] Theorem 1.1 for solvable groups (`HM16.halasiMaroti_holds : HalasiMaroti`): the interfaces between the parts below, [HM16] §4 (completely reducible groups) and §3 for `q = 3` (special and strong bases), and the final assembly |
+| [Groups/HM16/Structure/](ShortestVectorLIP/Groups/HM16/Structure/) (14 files) | Maximal primitive solvable linear groups: the subgroups `A ≤ B ≤ C` after Suprunenko §§19–20 and Seress's Lemmas 2.2–2.3, `|B : A| = e²`, the commutator form on `B/A`, the order of `C/B`, Skolem–Noether for finite simple rings |
+| [Groups/HM16/Bounds/](ShortestVectorLIP/Groups/HM16/Bounds/) (19 files) | The Pálfy–Wolf bound (Manz–Wolf Theorem 3.5), bounds on solvable completely reducible subgroups of `Sp(4, 2)`, `Sp(4, 3)`, `Sp(6, 2)`, `Sp(8, 2)` and of small linear groups, and counts of elements of prime order, as Seress's counting uses them |
+| [Groups/HM16/Seress/](ShortestVectorLIP/Groups/HM16/Seress/) (17 files), [Groups/HM16/Cert/](ShortestVectorLIP/Groups/HM16/Cert/) (6 files) | Seress 1996: Theorem 2.1 for primitive solvable groups over `𝔽₂` and `𝔽₃` (Lemmas 2.3–2.9, the cases `e ≤ 2`), its computer cases in `GL(4, 3)`, `GL(6, 2)` and `GL(8, 3)` (identification of the groups, order bounds by stabilizer chains, and kernel-checked orbit-product certificates), and Theorem 3.1 (imprimitive groups) |
+| [Groups/HM16/Perm/](ShortestVectorLIP/Groups/HM16/Perm/) (4 files) | Seress 1996, Theorem 1.2: distinguishing 5-colourings of solvable permutation groups (4-colourings of primitive ones by Gluck's counting method, small cases by explicit colourings) |
+| [Groups/HM16/LargeP/](ShortestVectorLIP/Groups/HM16/LargeP/) (11 files) | [HM16] for `p ≥ 5`: Theorem 3.1(1) without Hering's theorem, Corollaries 3.2(1) and 3.3, the reducible (§4), imprimitive (§5), semilinear (§6) and tensor (§7) cases, and the induction over all finite fields of characteristic at least 5 |
+| [Groups/HM16/LargeP/Symplectic/](ShortestVectorLIP/Groups/HM16/LargeP/Symplectic/) (24 files) | [HM16] §8 with Halasi–Podoski §5: groups of symplectic type, the extraspecial decomposition from minimality, the monomial basis and Theorems 5.4–5.12, the non-monomial case (Theorems 5.13–5.14, with proofs), and a kernel certificate for Theorem 5.9(3) in `GL(4, 5)` |
 | [Cited/GroupFacts.lean](ShortestVectorLIP/Cited/GroupFacts.lean), [Cited/CFSGConsequences.lean](ShortestVectorLIP/Cited/CFSGConsequences.lean) | Schreier's conjecture and the Feit–Thompson theorem, stated as in AxiomMath's libraries; `CFSGConsequences`, the three hypotheses tied to the classification ([GK00], Schreier, Feit–Thompson) |
 | [Algorithm/KL90/](ShortestVectorLIP/Algorithm/KL90/) (37 files) | The [KL90] quotient-group algorithms after Luks (1987, 1993): the permutation-group toolkit, the radical chain and SOL-NORM, centralizers (`kl90CentralizerOracle`, `CitedResults.O6`), Luks's simplicity test, the simple factors of the socle and the socle (`kl90SocleOracle`, `CitedResults.O15`), the solvable radical of a quotient (`kl90SolvableRadicalOracleCited`, `CitedResults.P16`), the chief series of a semisimple quotient (`kl90ChiefSeriesOracle`, `CitedResults.O11`), and the representation of a simple quotient for [LST26] Theorem 2.11 (`kl90SimpleQuotientRepOracle`, `CitedResults.OL`) |
 | [Groups/AltRecognition/](ShortestVectorLIP/Groups/AltRecognition/) `Bochert`, `TwoGen`, `ThreeCycles`, `Lemma61`, `KSet`, `Partition`, `PartitionBound`, `Search` | Recognition of the natural action of an alternating group: Bochert's bound, 2-generation of `Alt(t)`, Kantor's Lemma 6.1 (alternating case), and the completeness of the search that replaces Kantor's §7 |
