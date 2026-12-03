@@ -12,13 +12,16 @@ every word size `w ≥ k (n + ⌊log₂ b⌋ + 1)`, a correct compact answer for
 within `2^{c n} (b + 1)^c` instructions.
 
 The only hypotheses are the cited results of the paper, bundled in `CitedResults` (`Final.lean`):
-four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the six
-cited algorithms, an oracle with its specification and a word-RAM code meeting its contract
-([Bab16], the four [KL90] quotient algorithms and [LST26]).
-`nonempty_citedResults_iff` unbundles them. Jordan's theorem [Col07, Corollary 3], which Lemma 12
-uses with [Col07, Theorem A], is proved with Müller's bound `25^{n²}` (`collinsCorollary3_holds`,
-`Groups/Jordan.lean`), so it is not among them. Six algorithms the paper cites are
-implemented instead, so they are not among them either: constructive membership in permutation
+the structural theorems [HM16], [Rob24] and [Col07] Theorem A; the three results on finite groups
+tied to the classification of finite simple groups, bundled in `CFSGConsequences`
+(`Cited/CFSGConsequences.lean`: [GK00], Schreier's conjecture and the Feit–Thompson theorem, all
+proved in AxiomMath's CFSG libraries, from which a separate build mode is to discharge them); and,
+for the one cited algorithm left, graph isomorphism ([Bab16]), an oracle with its specification and
+a word-RAM code meeting its contract. `nonempty_citedResults_iff` unbundles them. Jordan's theorem
+[Col07, Corollary 3], which Lemma 12 uses with [Col07, Theorem A], is proved with Müller's bound
+`25^{n²}` (`collinsCorollary3_holds`, `Groups/Jordan.lean`), so it is not among them. Eleven
+algorithms the paper cites are implemented instead, so they are not among them either:
+constructive membership in permutation
 groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its word-RAM code
 `WordRAM/Groups/SchreierSimsW*.lean`), the Hermite normal form of [KB79]
 (`Algorithm/HNFMod.lean`, computed modulo the determinant, with its word-RAM code
@@ -27,9 +30,15 @@ groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its wor
 `WordRAM/FactorLLL82/`), the Voronoi-relevant vectors by the algorithm of [MV13]
 (`Algorithm/VoronoiMV13.lean`, with `MV13/` and the word-RAM code `WordRAM/MV13/`), the
 smallest shrunk subspace of [FSG23] by the deterministic algorithm of [IQS18]
-(`Algorithm/ShrunkIQS.lean`, with `ShrunkSubspace/` and the word-RAM code `WordRAM/IQS/`), and
+(`Algorithm/ShrunkIQS.lean`, with `ShrunkSubspace/` and the word-RAM code `WordRAM/IQS/`),
 the canonical labeling of hereditarily finite objects by the algorithm of [SW19]
-(`Algorithm/CanonSW19.lean`, with `Algorithm/SW19/` and the word-RAM code `WordRAM/SW19/`).
+(`Algorithm/CanonSW19.lean`, with `Algorithm/SW19/` and the word-RAM code `WordRAM/SW19/`), the
+four quotient-group algorithms of [KL90] that Lemmas 9 and 10 use, P16(i) (the solvable radical),
+P15(i) (the socle), P11(iii) (a chief series) and P6(i) (centralizers), after Luks 1987 and 1993
+(`Algorithm/KL90/`, with the word-RAM codes `WordRAM/KL90/`; P16(i), P15(i) and P11(iii) use
+Schreier's conjecture and the Feit–Thompson theorem), and the minimal-degree representation of a
+simple quotient, [LST26, Thm. 2.11] (`Algorithm/KL90/RepOracle.lean`, with the word-RAM code
+`WordRAM/KL90/RepW10.lean`).
 The Kovács–Praeger bound [KP89] is not among them: the abelian-section bound of Lemma 12 is
 proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
 `Groups/AbelianQuotientBound.lean`). [KP89] itself is also proved (`kovacsPraeger`,
@@ -37,8 +46,10 @@ proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card
 
 ## Main results
 
-* **`compactLatticeIsomorphismTheorem_of_citedResults`**: `CitedResults → CompactLatticeIsomorphismTheorem`.
-* `compactLatticeIsomorphismTheorem_of_nonempty_citedResults`: the same from `Nonempty CitedResults`.
+* **`compactLatticeIsomorphismTheorem_of_citedResults`**:
+  `CitedResults → CompactLatticeIsomorphismTheorem`.
+* `compactLatticeIsomorphismTheorem_of_nonempty_citedResults`: the same from
+  `Nonempty CitedResults`.
 * `compactLatticeIsomorphismTheorem_of_cited_unbundled`: the same with the cited results as
   separate hypotheses.
 
@@ -49,9 +60,10 @@ the cited results and a time bound for the word-RAM code of Lemma 16 (`CitedResu
 which `CitedResults.bsCodeW_time_le` (`Cost/Lemma16TimeStep2.lean`) supplies. Behind these: the
 correctness of the executable algorithm (`isCompactIso_lipF`), the word-RAM program and its
 refinement of the explicit-stack machine (`TopLevelW`, `MachineDriver`, the transition codes of the
-lattice step and of Steps 3, 4 and 5, Lemma 18's assembly with its own stack, Lemma 16, Corollary 1),
-and the cost analysis (`Cost/*`: the node bound `2^{2^199 n}` of the executed recursion, Lemma 20
-heights, uniform bounds on every executed transition, and their closed forms `2^{O(n)} poly(b)`).
+lattice step and of Steps 3, 4 and 5, Lemma 18's assembly with its own stack, Lemma 16,
+Corollary 1), and the cost analysis (`Cost/*`: the node bound `2^{2^199 n}` of the executed
+recursion, Lemma 20 heights, uniform bounds on every executed transition, and their closed forms
+`2^{O(n)} poly(b)`).
 -/
 
 namespace ShortestVectorLIP
@@ -72,25 +84,23 @@ theorem compactLatticeIsomorphismTheorem_of_nonempty_citedResults (h : Nonempty 
   h.elim compactLatticeIsomorphismTheorem_of_citedResults
 
 /-- **Theorem 1 of the paper on the word RAM, with the cited results as separate hypotheses**: the
-four structural theorems ([HM16], [GK00], [Rob24], [Col07] Theorem A) and, for each of the six
-cited algorithms, an oracle together with a word-RAM code meeting its contract. Constructive
-membership, the Hermite normal form, factoring over `ℚ`, the Voronoi-relevant vectors, the
-smallest shrunk subspace and the canonical labeling of hereditarily finite objects are implemented,
-not assumed (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`,
-`CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`, `CitedResults.CV`, `CitedResults.SO`,
-`CitedResults.CS`, `CitedResults.CL`, `CitedResults.CLC`), and Jordan's theorem [Col07, Corollary 3]
-is proved (`collinsCorollary3_holds`, with Müller's bound `25^{n²}`). -/
+structural theorems ([HM16], [Rob24], [Col07] Theorem A, and `CFSGConsequences`: [GK00],
+Schreier's conjecture, the Feit–Thompson theorem) and an oracle for graph isomorphism ([Bab16])
+together with a word-RAM code meeting its contract. Constructive membership, the Hermite normal
+form, factoring over `ℚ`, the Voronoi-relevant vectors, the smallest shrunk subspace, the
+canonical labeling of hereditarily finite objects, the four [KL90] quotient-group algorithms
+(P16(i), P15(i), P11(iii), P6(i)) and the minimal-degree representation of a simple quotient
+([LST26]) are implemented, not assumed (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`,
+`CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`, `CitedResults.CV`,
+`CitedResults.SO`, `CitedResults.CS`, `CitedResults.CL`, `CitedResults.CLC`, `CitedResults.P16`,
+`CitedResults.CP`, `CitedResults.O15`, `CitedResults.C15`, `CitedResults.O11`,
+`CitedResults.C11`, `CitedResults.O6`, `CitedResults.C6`, `CitedResults.OL`, `CitedResults.CQ`),
+and Jordan's theorem [Col07, Corollary 3] is proved (`collinsCorollary3_holds`, with Müller's bound
+`25^{n²}`). -/
 theorem compactLatticeIsomorphismTheorem_of_cited_unbundled
-    (hS : HalasiMaroti ∧ GuralnickKantor.{0} ∧ RobinsonBound ∧ CollinsTheoremA)
-    (hB : ∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O))
-    (hP16 : ∃ O : QuotientSolvableRadicalOracle, Nonempty (QuotientSolvableRadicalCode O))
-    (hP15 : ∃ O : QuotientSocleOracle, Nonempty (QuotientSocleCode O))
-    (hP11 : ∃ O : QuotientChiefSeriesOracle, Nonempty (QuotientChiefSeriesCode O))
-    (hP6 : ∃ O : QuotientCentralizerOracle, Nonempty (QuotientCentralizerCode O))
-    (hQ : ∃ O : SimpleQuotientRepOracle, Nonempty (SimpleQuotientRepCode O)) :
+    (hS : HalasiMaroti ∧ CFSGConsequences ∧ RobinsonBound ∧ CollinsTheoremA)
+    (hB : ∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) :
     CompactLatticeIsomorphismTheorem :=
-  compactLatticeIsomorphismTheorem_of_nonempty_citedResults
-    (nonempty_citedResults_iff.2
-      ⟨hS, hB, hP16, hP15, hP11, hP6, hQ⟩)
+  compactLatticeIsomorphismTheorem_of_nonempty_citedResults (nonempty_citedResults_iff.2 ⟨hS, hB⟩)
 
 end ShortestVectorLIP

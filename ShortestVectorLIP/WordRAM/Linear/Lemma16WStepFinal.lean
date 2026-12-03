@@ -28,7 +28,7 @@ variable (h : CitedResults)
 
 /-- **The halving step of Lemma 16 on the word RAM for the final theorem** (`stepCode` from the
 membership code, the [LST26] code and the [LLL82] code of the cited results). -/
-def stepCodeW : StepCode h.MO h.FO h.P16 h.O15 h.O11 h.O6 h.OL :=
+noncomputable def stepCodeW : StepCode h.MO h.FO h.P16 h.O15 h.O11 h.O6 h.OL :=
   stepCode h.MC h.CQ h.CF
 
 /-- **The program of `h.stepCodeW`** depends only on the cited codes (`rfl`). -/

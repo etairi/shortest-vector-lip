@@ -939,6 +939,12 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.WordRAM.KL90.PNSWConcrete,
     `ShortestVectorLIP.WordRAM.KL90.ActCostW,
     `ShortestVectorLIP.WordRAM.KL90.PNSWCost,
+    `ShortestVectorLIP.Cited.CFSGConsequences,
+    `ShortestVectorLIP.WordRAM.KL90.BruteW,
+    `ShortestVectorLIP.WordRAM.KL90.P6CodeW,
+    `ShortestVectorLIP.WordRAM.KL90.Lemma93W,
+    `ShortestVectorLIP.WordRAM.KL90.Lemma93W2,
+    `ShortestVectorLIP.WordRAM.KL90.Lemma93Cost,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

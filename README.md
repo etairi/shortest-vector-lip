@@ -18,18 +18,27 @@ theorem compactLatticeIsomorphismTheorem_of_citedResults (h : CitedResults) :
 `Quot.sound`). [`CitedResults`](ShortestVectorLIP/Final.lean) bundles exactly the results the
 paper cites rather than proves, each stated as close to its source as possible:
 
-- four structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
-  reducible linear groups), [GK00] (finite nonabelian simple groups are 2-generated), [Rob24]
-  (Theorem 1.2(i), the bound on the Fitting subgroup: a nilpotent normal subgroup of index at most
-  `60^{n-1}` in finite linear groups without large alternating composition factors; its abelian
-  form, Corollary 1.7, is not proved in full in [Rob24] and is not used), and [Col07] Theorem A
-  (Jordan's theorem with index at most `(n + 1)!` for `n ≥ 71`). [GK00], [Rob24] and [Col07]
-  Theorem A depend on the classification of finite simple groups, as do [Bab16], [KL90] and
-  [LST26] below. So does the proof of [HM16] as stated, through its case of almost quasisimple
-  groups; the formalization applies [HM16] only to solvable groups, where that case does not arise;
-- for each of six cited algorithms, an executable oracle with its specification together with a
-  word-RAM code meeting a contract with the cited running time: [Bab16] (graph isomorphism), four
-  quotient-group algorithms of [KL90] (P16, P15, P11, P6) and [LST26].
+- three structural theorems: [HM16] (strong bases of size at most 3 for `p`-solvable completely
+  reducible linear groups), [Rob24] (Theorem 1.2(i), the bound on the Fitting subgroup: a
+  nilpotent normal subgroup of index at most `60^{n-1}` in finite linear groups without large
+  alternating composition factors; its abelian form, Corollary 1.7, is not proved in full in
+  [Rob24] and is not used), and [Col07] Theorem A (Jordan's theorem with index at most `(n + 1)!`
+  for `n ≥ 71`). [Rob24] and [Col07] Theorem A depend on the classification of finite simple
+  groups, as does [Bab16] below. So does the proof of [HM16] as stated, through its case
+  of almost quasisimple groups; the formalization applies [HM16] only to solvable groups, where
+  that case does not arise;
+- three results on finite groups tied to the classification, bundled as `CFSGConsequences`
+  ([`Cited/CFSGConsequences.lean`](ShortestVectorLIP/Cited/CFSGConsequences.lean)): [GK00]
+  (finite nonabelian simple groups are 2-generated) and Schreier's conjecture (the outer
+  automorphism group of a finite simple group is solvable), both consequences of the
+  classification, and the Feit–Thompson theorem (finite groups of odd order are solvable), the odd
+  order theorem on which the proof of the classification builds. All three follow from AxiomMath's
+  Lean libraries: Feit–Thompson is proved in AxiomMath/CFSG, Schreier's conjecture follows from its
+  theorem for the groups of the catalog together with the classification it proves (as in
+  AxiomMath/LeanEval-solutions), and [GK00] is proved in AxiomMath/CFSGCorollary. A separate build
+  mode, planned and not yet in the repository, is to discharge them from there;
+- for the one cited algorithm left, [Bab16] (graph isomorphism), an executable oracle with its
+  specification together with a word-RAM code meeting a contract with the cited running time.
 
 `compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
 (`nonempty_citedResults_iff`). Jordan's theorem in its original form, [Col07] Corollary 3, which
@@ -88,7 +97,37 @@ the coset toolkit, canonical keys and the bounds on call trees and sizes), over 
 oracle, [`Algorithm/CanonSW19.lean`](ShortestVectorLIP/Algorithm/CanonSW19.lean) the oracle, and
 `WordRAM/SW19/` runs the six procedures as one coroutine on the generic driver, one fixed program,
 within `2^{c N} (c (s + 1))^c` instructions for an object over `Fin N` of size `s` (the constant `c`
-exists; it is not computed). Everything else is proved:
+exists; it is not computed). The quotient-group algorithms of [KL90] that Lemmas 9 and 10 cite
+(P16(i), P15(i), P11(iii), P6(i)) and [LST26] Theorem 2.11 are implemented as well
+([`Algorithm/KL90/`](ShortestVectorLIP/Algorithm/KL90/)), on the inputs on which the paper's
+proofs apply them: the specifications in
+[`CitedOracles.lean`](ShortestVectorLIP/Algorithm/CitedOracles.lean) restrict the inputs of P15(i),
+P11(iii), P6(i) and of [LST26]'s minimality and keep the cited conclusions; P16(i) holds for
+every normal `K`. They follow E. M. Luks, *Computing the composition factors of a permutation
+group in polynomial time* (Combinatorica 7, 1987) and *Permutation groups and polynomial-time
+computation* (DIMACS Ser. 11, 1993). The radical chain of Luks 1993 §9 maps `G` onto `G/Rad G`,
+acting on the same points: each round finds a nontrivial solvable normal subgroup of the current
+image and divides out an abelian normal subgroup by Luks's action of his Lemma 9.5. The solvable
+normal subgroup is found by SOL-NORM, which targets the solvable radical directly, because Luks's
+`p`-NORM (Lemma 9.4) need not terminate (for `G = C_6`, `p = 2`, its second recursive call is on
+`G` again). Centralizers, P6(i), are computed in the image of the radical chain (Luks 1993,
+Proposition 7.3). The socle, P15(i), is generated by the simple factors found with Luks's
+simplicity test (Luks 1987 §5) and their conjugates; the solvable radical of a quotient, P16(i),
+recurses through these factors and the action on them. A chief series of a
+quotient `G/K` that is a direct product of nonabelian simple groups, P11(iii), is computed by
+Luks's chain of maximal normal subgroups (Luks 1987 §6). The simplicity test uses Schreier's
+conjecture and the Feit–Thompson theorem, so P16(i), P15(i) and P11(iii) rest on them; P6(i)
+uses no cited result. A faithful permutation representation of a nonabelian simple quotient,
+[LST26] Theorem 2.11, is computed by Luks's coset trick and the primitive action on the cosets of
+a maximal subgroup; for alternating quotients `Alt(t)`, `t ≥ 5` (the paper uses minimality only
+for `Alt(t)`, `t ≥ 7`), a search after Kantor's Lemma 6.1 (J. Algorithms 6, 1985) finds the
+natural action, whose degree is minimal. Kantor's own overgroup argument in his §7 is not
+followed: its Case 1 claim is false for `k ≥ 2`, and
+[`Groups/AltRecognition/`](ShortestVectorLIP/Groups/AltRecognition/) proves the completeness of
+the search instead. This algorithm uses no cited result. All five run on the word RAM
+([`WordRAM/KL90/`](ShortestVectorLIP/WordRAM/KL90/)), each as one fixed program over the
+Schreier–Sims code, within `(c (s + 1))^c` instructions (the constants exist; they are not
+computed). Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
@@ -234,6 +273,10 @@ and `Quot.sound`.
 | [Algorithm/](ShortestVectorLIP/Algorithm/) `SLP`, `PermGroups`, `MatrixGroups`, `Cosets`, `TupleTransporter`, `Isotypic` | Group layer (straight-line programs, permutation groups, Lemma 8, compact cosets, Lemmas 11, 15, 17) |
 | [Groups/CentralSimpleIndex.lean](ShortestVectorLIP/Groups/CentralSimpleIndex.lean), [Groups/RadicalBase.lean](ShortestVectorLIP/Groups/RadicalBase.lean) | Lemma 12 (second part) and Lemma 9's existence argument |
 | [Cited/Structural.lean](ShortestVectorLIP/Cited/Structural.lean) | Structural cited results as hypotheses ([HM16], [GK00], [Col07] Theorem A, [Rob24]); the statement of [Col07] Corollary 3, proved in `Groups/Jordan.lean` |
+| [Cited/GroupFacts.lean](ShortestVectorLIP/Cited/GroupFacts.lean), [Cited/CFSGConsequences.lean](ShortestVectorLIP/Cited/CFSGConsequences.lean) | Schreier's conjecture and the Feit–Thompson theorem, stated as in AxiomMath's libraries; `CFSGConsequences`, the three hypotheses tied to the classification ([GK00], Schreier, Feit–Thompson) |
+| [Algorithm/KL90/](ShortestVectorLIP/Algorithm/KL90/) (37 files) | The [KL90] quotient-group algorithms after Luks (1987, 1993): the permutation-group toolkit, the radical chain and SOL-NORM, centralizers (`kl90CentralizerOracle`, `CitedResults.O6`), Luks's simplicity test, the simple factors of the socle and the socle (`kl90SocleOracle`, `CitedResults.O15`), the solvable radical of a quotient (`kl90SolvableRadicalOracleCited`, `CitedResults.P16`), the chief series of a semisimple quotient (`kl90ChiefSeriesOracle`, `CitedResults.O11`), and the representation of a simple quotient for [LST26] Theorem 2.11 (`kl90SimpleQuotientRepOracle`, `CitedResults.OL`) |
+| [Groups/AltRecognition/](ShortestVectorLIP/Groups/AltRecognition/) `Bochert`, `TwoGen`, `ThreeCycles`, `Lemma61`, `KSet`, `Partition`, `PartitionBound`, `Search` | Recognition of the natural action of an alternating group: Bochert's bound, 2-generation of `Alt(t)`, Kantor's Lemma 6.1 (alternating case), and the completeness of the search that replaces Kantor's §7 |
+| [WordRAM/KL90/](ShortestVectorLIP/WordRAM/KL90/) (96 files) | The [KL90] and [LST26] algorithms on the word RAM: `radQuotCodeCited` (P16(i), `CitedResults.CP`), `SocleW.kl90SocleCodeC` (P15(i), `CitedResults.C15`), `ChiefW.kl90ChiefSeriesCodeC` (P11(iii), `CitedResults.C11`), `p6CodeOf` (P6(i), `CitedResults.C6`) and `kl90RepCode` ([LST26], `CitedResults.CQ`), each one fixed program within `(c (s + 1))^c` instructions |
 | [Cost/Heights.lean](ShortestVectorLIP/Cost/Heights.lean) | Heights and Lemma 1's bounds |
 | [WordRAM/LinAlg/](ShortestVectorLIP/WordRAM/LinAlg/) `Bareiss`, `RatSolve`, `RatVec`, `Proj`; [WordRAM/Bignum/Rat.lean](ShortestVectorLIP/WordRAM/Bignum/Rat.lean); [WordRAM/IO.lean](ShortestVectorLIP/WordRAM/IO.lean) | Word-RAM rationals, linear algebra and input/output |
 | [Final.lean](ShortestVectorLIP/Final.lean), [FinalCompose.lean](ShortestVectorLIP/FinalCompose.lean), [FinalCompose2.lean](ShortestVectorLIP/FinalCompose2.lean) | `CitedResults`, the guarded oracles, the reduction of Theorem 1 to the remaining codes and their costs |
