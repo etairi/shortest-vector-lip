@@ -882,6 +882,33 @@ import ShortestVectorLIP.Cited.GroupFacts
 import ShortestVectorLIP.Algorithm.KL90.RepCoset
 import ShortestVectorLIP.Algorithm.KL90.RepSearch
 import ShortestVectorLIP.Algorithm.KL90.RepOracle
+import ShortestVectorLIP.WordRAM.KL90.PairW
+import ShortestVectorLIP.WordRAM.KL90.KernelsW
+import ShortestVectorLIP.WordRAM.KL90.NormalClosureW
+import ShortestVectorLIP.WordRAM.KL90.DerivedW
+import ShortestVectorLIP.WordRAM.KL90.LastDerivedW
+import ShortestVectorLIP.WordRAM.KL90.PreimageW
+import ShortestVectorLIP.WordRAM.KL90.CostW
+import ShortestVectorLIP.Algorithm.KL90.RadQuotTools
+import ShortestVectorLIP.Algorithm.KL90.RadQuotFactors
+import ShortestVectorLIP.Algorithm.KL90.RadQuotSchreier
+import ShortestVectorLIP.Algorithm.KL90.RadQuot
+import ShortestVectorLIP.Algorithm.KL90.RadQuotSpec
+import ShortestVectorLIP.WordRAM.KL90.PartitionW
+import ShortestVectorLIP.WordRAM.KL90.PartitionW2
+import ShortestVectorLIP.Groups.ONanScott.SimpleFactors
+import ShortestVectorLIP.Groups.ONanScott.Scott
+import ShortestVectorLIP.Groups.ONanScott.ProdSetup
+import ShortestVectorLIP.Groups.ONanScott.Core
+import ShortestVectorLIP.Groups.ONanScott.Prop21
+import ShortestVectorLIP.Groups.ONanScott.Claims
+import ShortestVectorLIP.Algorithm.KL90.PNSTest
+import ShortestVectorLIP.Algorithm.KL90.PNSRound
+import ShortestVectorLIP.Algorithm.KL90.PNSLemma43
+import ShortestVectorLIP.Algorithm.KL90.PNSBlocks
+import ShortestVectorLIP.Algorithm.KL90.PNSPass
+import ShortestVectorLIP.Algorithm.KL90.PNS
+import ShortestVectorLIP.Algorithm.KL90.PNSSpec
 
 /-!
 # ShortestVectorLIP
