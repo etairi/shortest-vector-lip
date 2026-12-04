@@ -341,12 +341,13 @@ results `h`, whose [Bab16] code is still a hypothesis). The time constants of th
 and [LST26] codes are read off the existence proofs of their bounds by the command
 `extract_witness` ([`Tools/ExtractWitness.lean`](ShortestVectorLIP/Tools/ExtractWitness.lean)),
 which emits an ordinary definition and its specification theorem, both checked by the kernel. These
-constants are machine-generated terms, not readable numerals, and most are far too large to
-evaluate; they say nothing about the constants hidden in the paper's `O(·)`. The Jordan constant is
-the explicit `Σ_{i<71} 25^{i²} + 2`. Generic code builders whose cost facts were given only as
-propositions would need a choice of the constant, so the codes are built from the instantiated
-facts instead. The constants `c` and `k` of the headline statement are still obtained inside
-proofs.
+constants are machine-generated terms, not readable numerals. Those of the four [KL90] codes are too
+large for Lean's runtime to evaluate; at the Schreier–Sims code, `⌊log₂ c⌋` is 20645 for [SW19]
+and 2192 for [LST26]. They say nothing about the constants hidden in the paper's `O(·)`. The
+Jordan constant is the explicit `Σ_{i<71} 25^{i²} + 2`. Generic code builders whose cost facts
+were given only as propositions would need a choice of the constant, so the codes are built from
+the instantiated facts instead. The constants `c` and `k` of the headline statement are still
+obtained inside proofs.
 
 ## Kernel Audit
 

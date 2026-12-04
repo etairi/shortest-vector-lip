@@ -4,7 +4,7 @@ import Lean
 # Witnesses of existential proofs as computable definitions
 
 The time constants of several word-RAM codes (the `c` fields of the cited codes of [SW19],
-[KL90] and [LST26], see `WordRAM/KL90/RepW10.lean` and `WordRAM/SW19/CoCostBound.lean`) come
+[KL90] and [LST26], see `WordRAM/KL90/RepW10.lean` and `WordRAM/SW19/CoCostAll.lean`) come
 from existence proofs `∃ c, P c` built from the growth classes of `Cost/PolyB.lean`, whose
 witnesses `fun_prop` assembles inside proofs. Choosing the constant with `Classical.choose` makes
 the code, and every definition that carries it, noncomputable. This file provides a command that
@@ -21,21 +21,28 @@ definitions such as `PolyB`), may mention the binders and the section variables.
 
 * `def X (vars) (b₁ : β₁) … (bₖ : βₖ) : α := w`, compiled by the code generator (an error if it
   cannot be) and then made `@[irreducible]`, so that elaboration never unfolds the (typically
-  huge) term;
+  huge) term; universe metavariables of the binders become universe parameters, as in `def`;
 * `theorem X_spec (vars) (b₁ : β₁) … (bₖ : βₖ) : P (X vars b₁ … bₖ) := p`,
 
 where `vars` are the section variables that `proof` or the binder types mention, with their
 dependencies, in the order of the section. Both are checked by the kernel like any declaration
 (the type of `p` is `P w`, definitionally `P (X …)`), so the tool is not trusted: it introduces no
 axiom, no `implemented_by`, no `native_decide` and no `unsafe` code, and the emitted definition is
-computable in Lean's sense (it may still be far too large to evaluate).
+computable in Lean's sense (it may still be far too large to evaluate). The metaprogram itself is
+ordinary code: the reducer recurses on a fuel argument (no `partial`).
+
+A nested existence statement `∃ x y, P x y` is extracted in two steps: `extract_witness X := proof`
+gives `X_spec : ∃ y, P X y`, and `extract_witness Y := X_spec` gives `Y_spec : P X Y`
+(`FinalCost.rebaseConst`, `FinalCost.rebaseExp` in `Cost/FinalCost.lean`).
 
 ## The reduction
 
 `Meta.whnf` never unfolds theorems. The reducer brings the proof to weak head normal form at
 transparency `all`, and then
 
-* unfolds a theorem in head position (its value, instantiated and applied to the arguments);
+* unfolds a theorem in head position (its value, instantiated and applied to the arguments), and
+  likewise a definition that `whnf` leaves in head position (a matcher or a structurally recursive
+  definition whose discriminant is a proof that `whnf` cannot reduce, private ones included);
 * reduces the major premise of a stuck recursor (`Exists.rec`, `And.rec`, the `casesOn` behind
   `obtain` and `match`, `Quot.lift`, …) to a constructor, then retries;
 * reduces the structure of a stuck projection to a constructor, then retries;
@@ -136,6 +143,13 @@ def reduceToCtor : Nat → Expr → List Name → MetaM Expr
           reduceToCtor fuel e' trail
         | .type => stuck "a quotient type" e trail
       | some (.axiomInfo _) => stuck s!"the axiom `{n}`" e trail
+      | some (.defnInfo d) =>
+        -- `whnf` leaves a matcher (or a smart-unfolding definition) applied to a discriminant it
+        -- cannot reduce, such as a theorem: unfold it, and the recursor case reduces the major
+        if choiceConsts.contains n then
+          stuck s!"the choice function `{n}` (extract that constant first)" e trail
+        let v := d.value.instantiateLevelParams d.levelParams us
+        reduceToCtor fuel (v.betaRev args.reverse) trail
       | _ => stuck s!"the constant `{n}`, which does not unfold" e trail
     | .proj S i s =>
       let s' ← reduceToCtor fuel s trail
