@@ -82,8 +82,8 @@ factor `2^{k n}`). The same width gives `2 ≤ w`.
 
 * The exponent depends on `E`, on the constant `c = h.SO.c` of the [FSG23] code (through the
   heights of the answer) and on the constants `rebaseConst`, `rebaseExp` of the closed form of the
-  rebasing (chosen from an existential statement, as `latticeStepConst` in
-  `Cost/LatticeStepClosed.lean`); the summand `2^199` comes from the node bound `2^{2^199 n}` of the
+  rebasing (read off the proof of the existential statement `rebase_closedForm` by
+  `extract_witness`, `Tools/ExtractWitness.lean`, so that they are computable); the summand `2^199` comes from the node bound `2^{2^199 n}` of the
   executed call tree (`Cost/MachineGas.lean`).
 * No existing file is changed.
 -/
@@ -368,16 +368,19 @@ theorem rebase_closedForm : ∃ A e : ℕ, ∀ x : ℕ,
   obtain ⟨A, e, hA⟩ := h
   exact ⟨A, e, fun x => hA x⟩
 
-/-- The constant `A` of the closed form of the rebasing (`rebase_closedForm`). -/
-noncomputable def rebaseConst : ℕ := rebase_closedForm.choose
+/-- The constant `A` of the closed form of the rebasing: the first witness of `rebase_closedForm`,
+read off its proof by `extract_witness` (a computable term); `rebaseConst_spec` is the rest of the
+statement. -/
+extract_witness rebaseConst := rebase_closedForm
 
-/-- The exponent `e` of the closed form of the rebasing (`rebase_closedForm`). -/
-noncomputable def rebaseExp : ℕ := rebase_closedForm.choose_spec.choose
+/-- The exponent `e` of the closed form of the rebasing: the witness of `rebaseConst_spec`, read off
+its proof by `extract_witness` (a computable term); `rebaseExp_spec` is the bound. -/
+extract_witness rebaseExp := rebaseConst_spec
 
 /-- The rebasing in closed form, with the named constants. -/
 theorem rebase_le (x : ℕ) :
     RebaseW.time x x x x x x x + RebaseW.alloc x x x x x x x ≤ rebaseConst * (x + 1) ^ rebaseExp :=
-  rebase_closedForm.choose_spec.choose_spec x
+  rebaseExp_spec x
 
 end FinalCost
 
@@ -687,7 +690,7 @@ theorem lipAns_htCoset_le (a : Instance) (hnn : a.n = a.n') (hG : a.G.PosDef) (h
 
 /-- The exponent of the answer conversion: the rebasing (`rebaseConst`, `rebaseExp`) at the
 heights of the answer (`ansExp`), and the standard basis and the table. -/
-noncomputable def toAnswerExp (c : ℕ) : ℕ := (ansExp c + 3) * rebaseExp + rebaseConst + 9
+def toAnswerExp (c : ℕ) : ℕ := (ansExp c + 3) * rebaseExp + rebaseConst + 9
 
 /-- **The answer conversion of the top-level program** (`ToAnswerW.time` on the answer of the
 top-level call): for `n = n'`, at most `expPolyBound (toAnswerExp c) n b`, `c = SO.c`. The rebasing
@@ -995,7 +998,7 @@ open WordRAM WordRAM.TopLevelW Algorithm
 (`h.SO.c`) and the exponent `E` of the transition bound `2^{E (n + 1)} (b + 1)^E`: the driver
 (`2^199 + E`, from the gas `2 · 2^{2^199 n}`), the answer conversion (`toAnswerExp c`) and the
 remaining polynomial terms. -/
-noncomputable def finalExp (c E : ℕ) : ℕ := 2 ^ 199 + E + toAnswerExp c + 30
+def finalExp (c E : ℕ) : ℕ := 2 ^ 199 + E + toAnswerExp c + 30
 
 /-- The gas of the driver: `lipGas n = 2 · 2^{2^199 n} ≤ expPolyBound (2^199 + 1) n b`. -/
 theorem lipGas_le (n b : ℕ) : lipGas n ≤ expPolyBound (2 ^ 199 + 1) n b := by
@@ -1204,7 +1207,7 @@ theorem costBound_of_pointFilterTimeLeAll (h : CitedResults) (K : StepCodes h) (
 
 /-- **The remaining codes from bounded transitions**: codes `K` of Steps 4 and 5 whose executed
 transitions meet the hypothesis of `costBound_of_transitionBound` give `RemainingCodes h`. -/
-noncomputable def RemainingCodes.ofTransitionBound {h : CitedResults} (K : StepCodes h) (E : ℕ)
+def RemainingCodes.ofTransitionBound {h : CitedResults} (K : StepCodes h) (E : ℕ)
     (hB : ∀ a : Instance, a.n = a.n' → a.G.PosDef → a.G'.PosDef → ∀ w : ℕ, 2 ≤ w →
       TransitionBound h K a w (2 ^ (E * (a.n + 1)) * (a.bits + 1) ^ E)) : RemainingCodes h :=
   ⟨K, _, _, costBound_of_transitionBound h K E hB⟩

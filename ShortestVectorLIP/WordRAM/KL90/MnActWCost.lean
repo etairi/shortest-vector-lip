@@ -18,7 +18,8 @@ bound of the code `mnActCodeW C`. No result of the paper is proved here.
   `CosetPtsW.lenB/time/alloc`, `ActImagesW.pointTime/genTime/time/alloc`;
 * `MnActW.onB_polyB`, `MnActW.rawB_polyB`;
 * **`mnActCodeW_exists_time_le C`**: `∃ c, 2 ≤ c ∧ ∀ n s t, (mnActCodeW C).time n s t ≤
-  citedPolyBound c (n + s + t)`.
+  citedPolyBound c (n + s + t)`; its constant `mnActConst C`, read off the proof by
+  `extract_witness` (`Tools/ExtractWitness.lean`), and `mnActConst_spec`.
 -/
 
 namespace ShortestVectorLIP.WordRAM.KL90W
@@ -243,5 +244,10 @@ theorem mnActCodeW_exists_time_le (C : MembershipCode O) :
     (le_trans (le_max_left _ _) (le_max_right 1 _)), fun n s t => ?_⟩
   have h := mnwEnv3_le (B := MnActW.rawB C) (A := A) (e := e) (fun i j k => hAe (i, j, k)) n s t
   exact le_citedPolyBound_of_polyBound (h.trans (Nat.mul_le_mul_right _ (le_max_right 2 A)))
+
+/-- **The constant of the cited bound of the coset action**: the witness of
+`mnActCodeW_exists_time_le C`, read off its proof by `extract_witness` (a computable term in `C`);
+`mnActConst_spec` is its bound. -/
+extract_witness mnActConst (C : MembershipCode O) := mnActCodeW_exists_time_le C
 
 end ShortestVectorLIP.WordRAM.KL90W

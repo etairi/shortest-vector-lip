@@ -24,7 +24,7 @@ open WordRAM Lemma16W
 variable (h : CitedResults)
 
 /-- **The phases of the assembly for the final theorem**, relative to a halving-step code `SC`. -/
-noncomputable def phases (SC : StepCode h.MO h.FO h.P16 h.O15 h.O11 h.O6 h.OL) :
+def phases (SC : StepCode h.MO h.FO h.P16 h.O15 h.O11 h.O6 h.OL) :
     AsmCoW.Phases h.BS h.PF h.MO (LatticeCoW.hermiteOf h.O) :=
   AsmPhaseW.phasesOf h.CH h.MC h.glueCodes (h.bsCodeOfStep SC)
 
@@ -35,7 +35,7 @@ theorem phases_eq (SC : StepCode h.MO h.FO h.P16 h.O15 h.O11 h.O6 h.OL) :
 
 /-- **Lemma 18 on the word RAM for the final theorem**, relative to a halving-step code `SC`: the
 assembly code of `h.phases SC`. -/
-noncomputable def asmCode (SC : StepCode h.MO h.FO h.P16 h.O15 h.O11 h.O6 h.OL) :
+def asmCode (SC : StepCode h.MO h.FO h.P16 h.O15 h.O11 h.O6 h.OL) :
     Step4CoW.AssemblyCode h.BS h.PF h.MO (LatticeCoW.hermiteOf h.O) :=
   AsmCoW.assemblyCodeOfPhases (h.phases SC)
 

@@ -171,7 +171,7 @@ the coset toolkit, canonical keys and the bounds on call trees and sizes), over 
 oracle, [`Algorithm/CanonSW19.lean`](ShortestVectorLIP/Algorithm/CanonSW19.lean) the oracle, and
 `WordRAM/SW19/` runs the six procedures as one coroutine on the generic driver, one fixed program,
 within `2^{c N} (c (s + 1))^c` instructions for an object over `Fin N` of size `s` (the constant `c`
-exists; it is not computed). The quotient-group algorithms of [KL90] that Lemmas 9 and 10 cite
+is a computable term read off the existence proof of the bound, see *Computability* below). The quotient-group algorithms of [KL90] that Lemmas 9 and 10 cite
 (P16(i), P15(i), P11(iii), P6(i)) and [LST26] Theorem 2.11 are implemented as well
 ([`Algorithm/KL90/`](ShortestVectorLIP/Algorithm/KL90/)), on the inputs on which the paper's
 proofs apply them: the specifications in
@@ -200,8 +200,8 @@ followed: its Case 1 claim is false for `k ≥ 2`, and
 [`Groups/AltRecognition/`](ShortestVectorLIP/Groups/AltRecognition/) proves the completeness of
 the search instead. This algorithm uses no cited result. All five run on the word RAM
 ([`WordRAM/KL90/`](ShortestVectorLIP/WordRAM/KL90/)), each as one fixed program over the
-Schreier–Sims code, within `(c (s + 1))^c` instructions (the constants exist; they are not
-computed). Everything else is proved:
+Schreier–Sims code, within `(c (s + 1))^c` instructions (the constants are computable terms read
+off the proofs in the same way). Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
@@ -335,6 +335,19 @@ The conventions are explicit in the module:
   width an instruction bound of `2^{O(n)} poly(b)` is equivalent to the paper's bound on bit
   operations.
 
+**Computability.** Every definition that carries word-RAM code, up to the final program
+`RemainingCodes.program`, is computable for Lean's code generator (it is a function of the cited
+results `h`, whose [Bab16] code is still a hypothesis). The time constants of the [SW19], [KL90]
+and [LST26] codes are read off the existence proofs of their bounds by the command
+`extract_witness` ([`Tools/ExtractWitness.lean`](ShortestVectorLIP/Tools/ExtractWitness.lean)),
+which emits an ordinary definition and its specification theorem, both checked by the kernel. These
+constants are machine-generated terms, not readable numerals, and most are far too large to
+evaluate; they say nothing about the constants hidden in the paper's `O(·)`. The Jordan constant is
+the explicit `Σ_{i<71} 25^{i²} + 2`. Generic code builders whose cost facts were given only as
+propositions would need a choice of the constant, so the codes are built from the instantiated
+facts instead. The constants `c` and `k` of the headline statement are still obtained inside
+proofs.
+
 ## Kernel Audit
 
 [`Audit.lean`](ShortestVectorLIP/Audit.lean) recursively checks every declaration in the
@@ -430,6 +443,7 @@ every declaration of the vendored graph-iso-lean modules, and first for its head
 | [WordRAM/KL90/](ShortestVectorLIP/WordRAM/KL90/) (96 files) | The [KL90] and [LST26] algorithms on the word RAM: `radQuotCodeCited` (P16(i), `CitedResults.CP`), `SocleW.kl90SocleCodeC` (P15(i), `CitedResults.C15`), `ChiefW.kl90ChiefSeriesCodeC` (P11(iii), `CitedResults.C11`), `p6CodeOf` (P6(i), `CitedResults.C6`) and `kl90RepCode` ([LST26], `CitedResults.CQ`), each one fixed program within `(c (s + 1))^c` instructions |
 | [Cost/Heights.lean](ShortestVectorLIP/Cost/Heights.lean) | Heights and Lemma 1's bounds |
 | [WordRAM/LinAlg/](ShortestVectorLIP/WordRAM/LinAlg/) `Bareiss`, `RatSolve`, `RatVec`, `Proj`; [WordRAM/Bignum/Rat.lean](ShortestVectorLIP/WordRAM/Bignum/Rat.lean); [WordRAM/IO.lean](ShortestVectorLIP/WordRAM/IO.lean) | Word-RAM rationals, linear algebra and input/output |
+| [Tools/ExtractWitness.lean](ShortestVectorLIP/Tools/ExtractWitness.lean) | `extract_witness`: the witness of an existence proof as a computable definition with its specification theorem (both kernel-checked); used for the time constants of the cited codes |
 | [Final.lean](ShortestVectorLIP/Final.lean), [FinalCompose.lean](ShortestVectorLIP/FinalCompose.lean), [FinalCompose2.lean](ShortestVectorLIP/FinalCompose2.lean) | `CitedResults`, the guarded oracles, the reduction of Theorem 1 to the remaining codes and their costs |
 | [Main.lean](ShortestVectorLIP/Main.lean) | **Theorem 1 on the word RAM from the cited results** |
 | [ShortestVectorLIP.lean](ShortestVectorLIP.lean) | Root module: imports every module of the library |

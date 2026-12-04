@@ -86,16 +86,15 @@ valid data, and validity cannot be carried by the answers of the recursion (the 
 * Derived from `h : CitedResults`: the point filter `h.PF = guardedPF (pointFilterOf …)` (Corollary
   1, Level F; pruned and with valid outputs, `h.PF_pruned`, `h.PF_validOut`, as the cost analysis
   needs) with its total word-RAM code `h.P = PointFilterClosed.pointFilterCodeFixed …` (from the
-  Lemma 10 codes `h.lemma10Codes`); a Jordan constant `h.jordanConst` from [Col07, Theorem A] and
-  Jordan's theorem `h.collins3` (`exists_jordanSectionBound`, chosen by `Classical.choose`; it
-  enters only the index constant `c` of the balanced split, never a program; the only other
-  noncomputable choices are the constants `c` of the time bounds of `h.CLC` and of the [KL90] and
-  [LST26] codes `h.CP`, `h.C15`, `h.C11`, `h.C6`, `h.CQ`, while their programs are fixed terms
+  Lemma 10 codes `h.lemma10Codes`); the Jordan constant `h.jordanConst = Σ_{i<71} 25^{i²} + 2`
+  (`jordanConst_spec`, from [Col07, Theorem A] and Jordan's theorem with Müller's bound; it enters
+  only the index constant `c` of the balanced split, never a program). All these definitions are
+  computable: the constants `c` of the time bounds of `h.CLC` and of the [KL90] and [LST26] codes
+  `h.CP`, `h.C15`, `h.C11`, `h.C6`, `h.CQ` are read off the existence proofs of their bounds
+  (`extract_witness`, `Tools/ExtractWitness.lean`), and their programs are fixed terms
   (`WordRAM.SW19W.sw19CodeAll_code`, `WordRAM.KL90W.radQuotCodeCited_code`,
   `WordRAM.KL90W.SocleW.kl90SocleCodeC_code`, `WordRAM.KL90W.ChiefW.kl90ChiefSeriesCodeC_code`,
-  `WordRAM.KL90W.p6CodeOf_code`, `WordRAM.KL90W.kl90RepCode_code`); since `h.P`,
-  `h.lemma10Codes` and the final program carry these codes, Lean's code generator treats them as
-  noncomputable, with their terms unchanged);
+  `WordRAM.KL90W.p6CodeOf_code`, `WordRAM.KL90W.kl90RepCode_code`);
   the balanced split `h.BS = guardedBS (balancedSplitOf …)` (Lemma 16; `h.bsOf C hC` for any Jordan
   constant); the codes of the gluing `h.glueCodes` (Lemma 5).
 * `Step4Code h a`, `StepCodes h` (the codes of Steps 4 and 5, assembled per instance by
@@ -125,18 +124,15 @@ No existing file is changed.
 
 namespace ShortestVectorLIP
 
-/- The definitions below that use `CitedResults.CLC` or the [KL90] and [LST26] codes
-`CitedResults.CP`, `CitedResults.C15`, `CitedResults.C11`, `CitedResults.C6`, `CitedResults.CQ`
-(the codes of Lemma 10, the point filter code `P`, the gluing codes, the codes of Step 5 and
-`RemainingCodes.program`) are noncomputable for Lean's code generator: the constants of the time
-bounds of these codes are chosen by `Classical.choose` (for example `WordRAM.SW19W.costCert`,
-`WordRAM.KL90W.ChiefW.chiefCode`, `WordRAM.KL90W.kl90RepCode`, `WordRAM.KL90W.lemma93Const`). Their
-program terms are fixed all the same (`WordRAM.SW19W.sw19CodeAll_code`,
-`WordRAM.KL90W.radQuotCodeCited_code`, `WordRAM.KL90W.SocleW.kl90SocleCodeC_code`,
-`WordRAM.KL90W.ChiefW.kl90ChiefSeriesCodeC_code`, `WordRAM.KL90W.p6CodeOf_code`,
-`WordRAM.KL90W.kl90RepCode_code`, `RemainingCodes.program`), and the final theorem is a statement
-about the existence of such a program. -/
-noncomputable section
+/- The definitions below are computable for Lean's code generator, including the codes of Lemma 10,
+the point filter code `P`, the gluing codes, the codes of Step 5 and `RemainingCodes.program`: the
+constants of the time bounds of the cited codes `CitedResults.CLC`, `CitedResults.CP`,
+`CitedResults.C15`, `CitedResults.C11`, `CitedResults.C6`, `CitedResults.CQ` are computable terms,
+read off the existence proofs of their bounds by `extract_witness` (`Tools/ExtractWitness.lean`:
+`WordRAM.SW19W.sw19Const`, `WordRAM.KL90W.radQuotConst`, `WordRAM.KL90W.SocleW.socleConst`,
+`WordRAM.KL90W.ChiefW.chiefConst`, `WordRAM.KL90W.p6Const`, `WordRAM.KL90W.kl90RepConst` and the
+constants of their cited parts), and the Jordan constant is the explicit `Σ_{i<71} 25^{i²} + 2`.
+Most of these constants are far too large to evaluate. -/
 
 /-! ### The guarded balanced split (Level F) -/
 
@@ -508,7 +504,7 @@ procedures as one coroutine on the generic driver, one fixed program), within
 `2^{c N} (c (s + 1))^c` instructions for an object over `Fin N` of size `s`, transported along
 `CL_eq`. Irreducible, so that elaboration treats it as the former hypothesis and never unfolds the
 SW19 code; `CLC_eq` gives its value. -/
-@[irreducible] noncomputable def CLC (h : CitedResults) : CanonLabelingCode h.CL :=
+@[irreducible] def CLC (h : CitedResults) : CanonLabelingCode h.CL :=
   cast (congrArg CanonLabelingCode (CL_eq h).symm) WordRAM.SW19W.sw19CodeAll
 
 /-- The value of `CitedResults.CLC`. -/
@@ -540,18 +536,15 @@ code `SfLoopW.sfCodeW` with Luks's simplicity test `PnsConcreteW.roundCode h.MC`
 program, `radQuotCodeCited_code`), within `(c (s + 1))^c` instructions, transported along
 `P16_eq`. Irreducible, so that elaboration treats it as the former hypothesis and never unfolds
 the [KL90] code; `CP_eq` gives its value. -/
-@[irreducible] noncomputable def CP (h : CitedResults) : QuotientSolvableRadicalCode h.P16 :=
+@[irreducible] def CP (h : CitedResults) : QuotientSolvableRadicalCode h.P16 :=
   cast (congrArg QuotientSolvableRadicalCode (P16_eq h).symm)
     (KL90W.radQuotCodeCited h.MO h.cfsg.feitThompson h.cfsg.schreier h.MC
       (KL90W.radImagesCodeOf h.MC (KL90W.lemma93CodeOf h.MC) (KL90W.centralizerCodeOf h.MC))
       (KL90W.centralizerCodeOf h.MC)
       (KL90W.SfLoopW.sfCodeW h.MC (KL90W.pnsFnCodeOf (KL90W.PnsConcreteW.roundCode h.MC) h.MC)
         (KL90W.centralizerCodeOf h.MC) (KL90W.pnsSizeOK_pnsFn h.MO))
-      (KL90W.exists_radTime_lemma93_le h.MC).choose_spec
-      (KL90W.exists_centralizerCodeOf_le h.MC).choose_spec
-      (KL90W.SfLoopW.exists_time_le_pns (KL90W.PnsConcreteW.roundCode h.MC) h.MC
-        (KL90W.centralizerCodeOf h.MC) (KL90W.PnsConcreteW.roundCode_time_polyB h.MC)
-        (KL90W.exists_centralizerCodeOf_le h.MC).choose_spec).choose_spec.2)
+      (KL90W.radTimeLemma93Const_spec h.MC) (KL90W.centralizerConst_spec h.MC)
+      (KL90W.sfLoopConst_spec h.MC).2)
 
 /-- The value of `CitedResults.CP`. -/
 theorem CP_eq (h : CitedResults) :
@@ -561,11 +554,8 @@ theorem CP_eq (h : CitedResults) :
         (KL90W.centralizerCodeOf h.MC)
         (KL90W.SfLoopW.sfCodeW h.MC (KL90W.pnsFnCodeOf (KL90W.PnsConcreteW.roundCode h.MC) h.MC)
           (KL90W.centralizerCodeOf h.MC) (KL90W.pnsSizeOK_pnsFn h.MO))
-        (KL90W.exists_radTime_lemma93_le h.MC).choose_spec
-        (KL90W.exists_centralizerCodeOf_le h.MC).choose_spec
-        (KL90W.SfLoopW.exists_time_le_pns (KL90W.PnsConcreteW.roundCode h.MC) h.MC
-          (KL90W.centralizerCodeOf h.MC) (KL90W.PnsConcreteW.roundCode_time_polyB h.MC)
-          (KL90W.exists_centralizerCodeOf_le h.MC).choose_spec).choose_spec.2) := by
+        (KL90W.radTimeLemma93Const_spec h.MC) (KL90W.centralizerConst_spec h.MC)
+        (KL90W.sfLoopConst_spec h.MC).2) := by
   unfold CP
   rfl
 
@@ -590,20 +580,20 @@ radical-chain code `radImagesCodeOf` over the Lemma-9.3′ code `lemma93CodeOf`;
 `SocleW.kl90SocleCodeC_code`), within `(c (s + 1))^c` instructions, transported along `O15_eq`.
 Irreducible, so that elaboration treats it as the former hypothesis and never unfolds the [KL90]
 code; `C15_eq` gives its value. -/
-@[irreducible] noncomputable def C15 (h : CitedResults) : QuotientSocleCode h.O15 :=
+@[irreducible] def C15 (h : CitedResults) : QuotientSocleCode h.O15 :=
   cast (congrArg QuotientSocleCode (O15_eq h).symm)
     (KL90W.SocleW.kl90SocleCodeC h.MC (KL90W.centralizerCodeOf h.MC)
       (KL90W.radImagesCodeOf h.MC (KL90W.lemma93CodeOf h.MC) (KL90W.centralizerCodeOf h.MC))
-      h.cfsg.feitThompson h.cfsg.schreier (KL90W.exists_centralizerCodeOf_le h.MC).choose_spec
-      (KL90W.exists_radTime_lemma93_le h.MC).choose_spec)
+      h.cfsg.feitThompson h.cfsg.schreier (KL90W.centralizerConst_spec h.MC)
+      (KL90W.radTimeLemma93Const_spec h.MC))
 
 /-- The value of `CitedResults.C15`. -/
 theorem C15_eq (h : CitedResults) :
     h.C15 = cast (congrArg QuotientSocleCode (O15_eq h).symm)
       (KL90W.SocleW.kl90SocleCodeC h.MC (KL90W.centralizerCodeOf h.MC)
         (KL90W.radImagesCodeOf h.MC (KL90W.lemma93CodeOf h.MC) (KL90W.centralizerCodeOf h.MC))
-        h.cfsg.feitThompson h.cfsg.schreier (KL90W.exists_centralizerCodeOf_le h.MC).choose_spec
-        (KL90W.exists_radTime_lemma93_le h.MC).choose_spec) := by
+        h.cfsg.feitThompson h.cfsg.schreier (KL90W.centralizerConst_spec h.MC)
+        (KL90W.radTimeLemma93Const_spec h.MC)) := by
   unfold C15
   rfl
 
@@ -624,7 +614,7 @@ theorem O6_eq (h : CitedResults) : h.O6 = Algorithm.KL90.kl90CentralizerOracle h
 `WordRAM.KL90W.p6CodeOf h.MC`; one fixed program, `p6CodeOf_code`), within `(c (s + 1))^c`
 instructions, transported along `O6_eq`. Irreducible, so that elaboration treats it as the former
 hypothesis and never unfolds the [KL90] code; `C6_eq` gives its value. -/
-@[irreducible] noncomputable def C6 (h : CitedResults) : QuotientCentralizerCode h.O6 :=
+@[irreducible] def C6 (h : CitedResults) : QuotientCentralizerCode h.O6 :=
   cast (congrArg QuotientCentralizerCode (O6_eq h).symm) (KL90W.p6CodeOf h.MC)
 
 /-- The value of `CitedResults.C6`. -/
@@ -653,7 +643,7 @@ theorem O11_eq (h : CitedResults) :
 `PnsConcreteW.roundCode h.MC`; one fixed program, `ChiefW.kl90ChiefSeriesCodeC_code`), within
 `(c (s + 1))^c` instructions, transported along `O11_eq`. Irreducible, so that elaboration treats
 it as the former hypothesis and never unfolds the [KL90] code; `C11_eq` gives its value. -/
-@[irreducible] noncomputable def C11 (h : CitedResults) : QuotientChiefSeriesCode h.O11 :=
+@[irreducible] def C11 (h : CitedResults) : QuotientChiefSeriesCode h.O11 :=
   cast (congrArg QuotientChiefSeriesCode (O11_eq h).symm)
     (WordRAM.KL90W.ChiefW.kl90ChiefSeriesCodeC h.MC h.cfsg.feitThompson h.cfsg.schreier)
 
@@ -684,7 +674,7 @@ theorem OL_eq (h : CitedResults) : h.OL = Algorithm.KL90.kl90SimpleQuotientRepOr
 `(c (s + 1))^c` instructions, `s = N + |gG| + |gK|`, transported along `OL_eq`. Irreducible, so
 that elaboration treats it as the former hypothesis and never unfolds the code; `CQ_eq` gives its
 value. -/
-@[irreducible] noncomputable def CQ (h : CitedResults) : SimpleQuotientRepCode h.OL :=
+@[irreducible] def CQ (h : CitedResults) : SimpleQuotientRepCode h.OL :=
   cast (congrArg SimpleQuotientRepCode (OL_eq h).symm) (WordRAM.KL90W.kl90RepCode h.MC)
 
 /-- The value of `CitedResults.CQ`. -/
@@ -745,19 +735,22 @@ theorem bsOf_run (C : ℕ) (hC : JordanSectionBound.{0} C) {w : ℕ} (Q : Matrix
       BalancedSplitF.balancedSplitF h.MO h.P16 h.O15 h.O11 h.O6 h.OL h.FO Q S else ([], [], []) :=
   rfl
 
-/-- **A Jordan constant** from [Col07, Theorem A] and Jordan's theorem `h.collins3` ([Col07,
-Corollary 3], proved) (`exists_jordanSectionBound`), chosen by `Classical.choose`. It enters only
-the index constant `c` of the balanced split `h.BS`, never a function or a program. -/
-noncomputable def jordanConst : ℕ :=
-  Classical.choose (exists_jordanSectionBound.{0} h.collinsA h.collins3)
+/-- **A Jordan constant**, explicitly `Σ_{i<71} 25^{i²} + 2`: the constant of the uniform form of
+Jordan's theorem (`collins_uniform_of`) for [Col07, Theorem A] and Jordan's theorem with Müller's
+bound `25^{n²}` (`jordan_finite_GL`, which proves [Col07, Corollary 3]). It does not depend on `h`
+(the argument keeps the notation `h.jordanConst`), and it enters only the index constant `c` of the
+balanced split `h.BS`, never a function or a program. -/
+def jordanConst (_h : CitedResults) : ℕ := (∑ i ∈ Finset.range 71, 25 ^ (i ^ 2)) + 2
 
-/-- The chosen constant is a Jordan constant. -/
+/-- The constant is a Jordan constant (`jordanSectionBound_of`, `collins_uniform_of` with
+[Col07, Theorem A] `h.collinsA` and `jordan_finite_GL`). -/
 theorem jordanConst_spec : JordanSectionBound.{0} h.jordanConst :=
-  Classical.choose_spec (exists_jordanSectionBound.{0} h.collinsA h.collins3)
+  jordanSectionBound_of (collins_uniform_of (f := fun n => 25 ^ (n ^ 2)) h.collinsA
+    fun n _ G hG => @jordan_finite_GL n G hG)
 
 /-- **The balanced split of the final theorem** (Lemma 16, guarded): `h.bsOf` at the Jordan
 constant `h.jordanConst`. -/
-noncomputable def BS : BalancedSplit :=
+def BS : BalancedSplit :=
   h.bsOf h.jordanConst h.jordanConst_spec
 
 /-- The `run` of `h.BS` is the guarded `balancedSplitF` (computable; independent of the choice of
@@ -837,7 +830,7 @@ variable {h : CitedResults} (K : StepCodes h)
 
 /-- **The codes of Steps 4 and 5 on the instance `a`** (`ShellCoW.SubCodes`): `step4 a` and the
 Step 5 transitions of `Step5TuplesW.subCodes` with the tuple contracts `tupSpec a`. -/
-noncomputable def subCodes (a : Instance) :
+def subCodes (a : Instance) :
     ShellCoW.SubCodes (LatticeCoW.coRep a.G a.G') h.O h.SO a.G a.G'
       (step4Co h.BS h.PF h.MO (LatticeCoW.hermiteOf h.O) a.G a.G')
       (step5Co h.PF h.MO (LatticeCoW.hermiteOf h.O) a.G a.G') :=
@@ -921,8 +914,8 @@ variable {h : CitedResults} (R : RemainingCodes h)
 /-- **The one fixed program of Theorem 1** (`TopLevelW.refTopProgram2`, with the rank test): the
 top-level program of the reference transition code, built from the cited codes `h.CV`, `h.CH`,
 `h.CS`, `h.CG`, the point filter code `h.P` and the code parts `D4`, `D5` of Steps 4 and 5 only (no
-instance data, no Jordan constant). Noncomputable for the code generator only because `h.P` carries
-`h.CLC`, whose time constant is chosen by `Classical.choose`; the program term itself is fixed. -/
+instance data, no Jordan constant). It is computable: the time constants of the cited codes it
+carries are computable terms (`extract_witness`, `Tools/ExtractWitness.lean`). -/
 def program : Cslib.WordRAM.Program .standard
     (14 + (TopLevelW.refMachineCode h.CV h.CH h.CS h.CG h.P R.codes.D4 R.codes.D5).r + 277) :=
   TopLevelW.refTopProgram2 h.CV h.CH h.CS h.CG h.P R.codes.D4 R.codes.D5
@@ -974,7 +967,5 @@ theorem compactLatticeIsomorphismTheorem_of_nonempty (hC : Nonempty CitedResults
   obtain ⟨h⟩ := hC
   obtain ⟨R⟩ := hR h
   exact compactLatticeIsomorphismTheorem_of_cited h R
-
-end
 
 end ShortestVectorLIP

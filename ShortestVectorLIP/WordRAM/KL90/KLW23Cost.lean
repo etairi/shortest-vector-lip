@@ -1,4 +1,5 @@
 import ShortestVectorLIP.WordRAM.KL90.CostW
+import ShortestVectorLIP.Tools.ExtractWitness
 import ShortestVectorLIP.WordRAM.KL90.SolNormCost
 import ShortestVectorLIP.WordRAM.KL90.RadicalGensW
 import ShortestVectorLIP.WordRAM.KL90.CentralizerModRadW
@@ -26,7 +27,9 @@ of the paper is proved here.
 * **`exists_solTimeB_le`**, **`exists_radTime_le`** (the bound of `radImagesCodeOf C L Z`),
   **`exists_radicalGens_le`**, **`exists_centralizerModRad_le`** (`time + alloc` of the P16 and P6
   programs, given a cited bound of the radical-chain code `R`), and
-  **`exists_centralizerCodeOf_le`** (the bound of `centralizerCodeOf C`).
+  **`exists_centralizerCodeOf_le`** (the bound of `centralizerCodeOf C`), with its constant
+  `centralizerConst C` read off the proof by `extract_witness` (`Tools/ExtractWitness.lean`) and
+  `centralizerConst_spec`.
 -/
 
 namespace ShortestVectorLIP.WordRAM.KL90W
@@ -317,6 +320,11 @@ theorem exists_centralizerCodeOf_le :
     show a + b + c + m + k + 1 ≤ _
     omega
   exact Nat.mul_le_mul_left A (Nat.pow_le_pow_left hsz e)
+
+/-- **The constant of the cited bound of the centralizer code**: the witness of
+`exists_centralizerCodeOf_le C`, read off its proof by `extract_witness` (a computable term in
+`C`); `centralizerConst_spec` is its bound. -/
+extract_witness centralizerConst := exists_centralizerCodeOf_le C
 
 end Centralizer
 

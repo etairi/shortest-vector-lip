@@ -207,6 +207,15 @@ theorem exists_jordanSectionBound (hA : CollinsTheoremA) (h3 : CollinsCorollary3
     ∃ C : ℕ, JordanSectionBound.{u} C :=
   exists_abelianSection_index_ker_eq.{u, u, u} hA h3
 
+/-- Every constant `C` of the uniform form of Jordan's theorem (`collins_uniform`, explicitly
+`collins_uniform_of`) is a Jordan constant, `JordanSectionBound C`
+(`exists_abelianSection_index_ker_eq_of`). -/
+theorem jordanSectionBound_of {C : ℕ}
+    (hC : ∀ n : ℕ, ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
+      HasAbelianNormalOfIndexLE G ((2 * n) ^ (C * n))) : JordanSectionBound.{u} C := by
+  intro K _ ι J _ _ _ _ _ r hr G _ _ α
+  exact exists_abelianSection_index_ker_eq_of.{u, u, u} hC ι hr α
+
 /-- **A state of the construction (21)**, in the paper's form: a finite group `G` acts linearly on
 the ambient space `E` through `π` and on `m` symbols through `σ`, `T ≤ E` is `G`-invariant with
 `dim T > 2 dim E / 3`, and `F = ℚ[ρ(ker σ)]` is a field for the action `ρ` on `T`. -/

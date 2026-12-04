@@ -10,9 +10,10 @@ The instruction bound `(PnsConcreteW.roundCode C).time m s` of one round of Luks
 bound is assembled from the TEST_ACTION bound `TestActW.time` (the monotone envelope `monoEnv5` of
 `TestActW.rawTime`, polynomial for any action and test with polynomial costs, by the generic
 lemmas of `ActCostW.lean`), the bounds of Steps 3–6 and of Steps 2–7, and that of the round. With
-it the codes of [KL90, P11] (`ChiefW.kl90ChiefSeriesCode`) and [KL90, P15(i)]
-(`SocleW.kl90SocleCode`) are instantiated with the concrete test. No result of the paper is proved
-here.
+it the codes of [KL90, P11] (`ChiefW.chiefCode`) and [KL90, P15(i)] (`SocleW.socleCode`) are
+instantiated with the concrete test, with the constants of the cited bounds of the test and of the
+socle-factor loop read off their proofs by `extract_witness` (`Tools/ExtractWitness.lean`), so that
+the codes are computable. No result of the paper is proved here.
 
 ## Main results
 
@@ -26,6 +27,8 @@ here.
   `PnsStep6W.time_polyB`, `PnsConcreteW.restCode_time_polyB`;
 * **`PnsConcreteW.roundCode_time_polyB C`**: `PolyB (fun q : ℕ × ℕ => q.1 + q.2)
   (fun q => (PnsConcreteW.roundCode C).time q.1 q.2)`;
+* `pnsFnRoundConst C`, `sfLoopConst C` (with `_spec`): the constants of the cited bounds of Luks's
+  test `pnsFnCodeOf (PnsConcreteW.roundCode C) C` and of the socle-factor loop over it;
 * **`ChiefW.kl90ChiefSeriesCodeC C hFT hS`** (P11) and
   **`SocleW.kl90SocleCodeC C Z R hFT hS hZ hR`** (P15(i)) with Luks's test
   `PnsConcreteW.roundCode C`, and their programs (`_code`, rfl).
@@ -408,13 +411,30 @@ section Codes
 
 variable {O : MembershipOracle} (C : MembershipCode O)
 
+/-- **The constant of the cited bound of Luks's simplicity test** `pnsFnCodeOf
+(PnsConcreteW.roundCode C) C`: the witness of `pnsFnCodeOf_exists_time_le` at the round code
+`PnsConcreteW.roundCode C`, read off its proof by `extract_witness` (a computable term in `C`);
+`pnsFnRoundConst_spec` is its bound. -/
+extract_witness pnsFnRoundConst :=
+  pnsFnCodeOf_exists_time_le (PnsConcreteW.roundCode C) C (PnsConcreteW.roundCode_time_polyB C)
+
+/-- **The constant of the cited bound of the socle factors with Luks's test** (the code
+`SfLoopW.sfCodeW C (pnsFnCodeOf (PnsConcreteW.roundCode C) C) (centralizerCodeOf C) _` of
+`kl90SocleFactors O`): the witness of `SfLoopW.exists_time_le` at the cited bounds
+`pnsFnRoundConst_spec C` and `centralizerConst_spec C`, read off its proof by `extract_witness` (a
+computable term in `C`); `sfLoopConst_spec` is its bound. -/
+extract_witness sfLoopConst :=
+  SfLoopW.exists_time_le C (pnsFnCodeOf (PnsConcreteW.roundCode C) C) (centralizerCodeOf C)
+    (pnsFnRoundConst_spec C) (centralizerConst_spec C)
+
 /-- **The code of `kl90ChiefSeriesOracle O hFT hS`** ([KL90, P11]) with Luks's simplicity test
 `PnsConcreteW.roundCode C`: the program `ChiefW.program C (mnActCodeW C)
-(pnsFnCodeOf (PnsConcreteW.roundCode C) C)`. -/
-noncomputable def ChiefW.kl90ChiefSeriesCodeC (hFT : FeitThompson) (hS : SchreierConjecture) :
+(pnsFnCodeOf (PnsConcreteW.roundCode C) C)`, with the cited bounds `mnActConst_spec C` of the coset
+action and `pnsFnRoundConst_spec C` of the test. -/
+def ChiefW.kl90ChiefSeriesCodeC (hFT : FeitThompson) (hS : SchreierConjecture) :
     QuotientChiefSeriesCode (kl90ChiefSeriesOracle O hFT hS) :=
-  ChiefW.kl90ChiefSeriesCode (PnsConcreteW.roundCode C) C hFT hS
-    (PnsConcreteW.roundCode_time_polyB C)
+  ChiefW.chiefCode C (mnActCodeW C) (pnsFnCodeOf (PnsConcreteW.roundCode C) C)
+    (pnsSizeOK_pnsFn O) (pnsFn_spec O hFT hS) (mnActConst_spec C).2 (pnsFnRoundConst_spec C)
 
 /-- **One fixed program**: the code of `ChiefW.kl90ChiefSeriesCodeC` reads only `C`. -/
 theorem ChiefW.kl90ChiefSeriesCodeC_code (hFT : FeitThompson) (hS : SchreierConjecture) :
@@ -423,14 +443,15 @@ theorem ChiefW.kl90ChiefSeriesCodeC_code (hFT : FeitThompson) (hS : SchreierConj
 
 /-- **The code of `kl90SocleOracle O hFT hS`** ([KL90, P15(i)] for `K = Rad G`) with Luks's
 simplicity test `PnsConcreteW.roundCode C`, for a centralizer code `Z` and a radical-chain code `R`
-with cited polynomial bounds: the program `SocleW.program C (pnsFnCodeOf (roundCode C) C) Z R`. -/
-noncomputable def SocleW.kl90SocleCodeC (Z : CentralizerCodeW O) (R : RadImagesCodeW O)
+with cited polynomial bounds: the program `SocleW.program C (pnsFnCodeOf (roundCode C) C) Z R`,
+with the cited bound `pnsFnRoundConst_spec C` of the test. -/
+def SocleW.kl90SocleCodeC (Z : CentralizerCodeW O) (R : RadImagesCodeW O)
     (hFT : FeitThompson) (hS : SchreierConjecture) {cZ cR : ℕ}
     (hZ : ∀ n s h, Z.time n s h ≤ citedPolyBound cZ (n + s + h))
     (hR : ∀ n s, R.time n s ≤ citedPolyBound cR (n + s)) :
     QuotientSocleCode (kl90SocleOracle O hFT hS) :=
-  SocleW.kl90SocleCode (PnsConcreteW.roundCode C) C Z R hFT hS
-    (PnsConcreteW.roundCode_time_polyB C) hZ hR
+  SocleW.socleCode C (pnsFnCodeOf (PnsConcreteW.roundCode C) C) Z R (pnsSizeOK_pnsFn O)
+    (pnsFn_spec O hFT hS) (pnsFnRoundConst_spec C) hZ hR
 
 /-- **One fixed program**: the code of `SocleW.kl90SocleCodeC` reads only `C`, `Z` and `R`. -/
 theorem SocleW.kl90SocleCodeC_code (Z : CentralizerCodeW O) (R : RadImagesCodeW O)

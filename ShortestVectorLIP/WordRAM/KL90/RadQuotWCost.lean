@@ -2,6 +2,7 @@ import ShortestVectorLIP.WordRAM.KL90.RadQuotWTop2
 import ShortestVectorLIP.WordRAM.KL90.CostW
 import ShortestVectorLIP.Cost.PolyB.Step5Groups
 import ShortestVectorLIP.Algorithm.KL90.SocleBridge
+import ShortestVectorLIP.Tools.ExtractWitness
 
 /-!
 # [KL90] stage W9 on the word RAM: the running time of RadQ and `QuotientSolvableRadicalCode`
@@ -29,7 +30,9 @@ is proved here.
 
 * `exists_radQuot_bound`: one constant `c` with `topTime ≤ citedPolyBound c (N + |gG| + |gK|)` and
   `|radQuot O sf gG gK| ≤ citedPolyBound c (N + |gG| + |gK|)`, given cited bounds on the codes `R`
-  (radical chain), `Z` (centralizers), `F` (socle factors) and the factor-length bound `SfLenOK sf`.
+  (radical chain), `Z` (centralizers), `F` (socle factors) and the factor-length bound `SfLenOK sf`;
+  its constant `radQuotConst …`, read off the proof by `extract_witness`
+  (`Tools/ExtractWitness.lean`), and `radQuotConst_spec`.
 * **`radQuotCode C R Z F hS hsf hR hZ hF hsfl : QuotientSolvableRadicalCode
   (kl90SolvableRadicalOracle O hS sf hsf)`**, with `radQuotCode_code` (proof `rfl`): the program is
   `RadTopW.program C R Z F`, which mentions only `C` and the code part of the transitions.
@@ -459,6 +462,16 @@ theorem exists_radQuot_bound (C : MembershipCode O) (R : RadImagesCodeW O)
   unfold radPhi
   omega
 
+/-- **The constant of the polynomial bound of P16**: the witness of
+`exists_radQuot_bound C R Z F hR hZ hF hsfl`, read off its proof by `extract_witness` (a computable
+term in the codes and the constants of their bounds); `radQuotConst_spec` is its bound. -/
+extract_witness radQuotConst (C : MembershipCode O) (R : RadImagesCodeW O)
+    (Z : CentralizerCodeW O) (F : SocleFactorsCodeW O sf) {cR cZ cF : ℕ}
+    (hR : ∀ n s, R.time n s ≤ citedPolyBound cR (n + s))
+    (hZ : ∀ n s h, Z.time n s h ≤ citedPolyBound cZ (n + s + h))
+    (hF : ∀ d s, F.time d s ≤ citedPolyBound cF (d + s)) (hsfl : SfLenOK sf) :=
+  exists_radQuot_bound C R Z F hR hZ hF hsfl
+
 end Final
 
 /-! ### The contract -/
@@ -470,9 +483,10 @@ variable {O : MembershipOracle} {sf : SocleFactorsFn}
 /-- **[KL90, P16(i)] for every normal `K` on the word RAM** (`QuotientSolvableRadicalCode`), for the
 oracle `kl90SolvableRadicalOracle O hS sf hsf` (procedure `radQuot O sf`), from the membership code
 `C`, the radical chain code `R`, the centralizer code `Z` and the socle-factor code `F` with cited
-polynomial bounds, and the factor-length bound of `sf`. The constant `c` is chosen by
-`exists_radQuot_bound`; the program `RadTopW.program C R Z F` does not depend on it. -/
-noncomputable def radQuotCode (C : MembershipCode O) (R : RadImagesCodeW O)
+polynomial bounds, and the factor-length bound of `sf`. The constant `c` is `radQuotConst …`, read
+off the proof of `exists_radQuot_bound`; the program `RadTopW.program C R Z F` does not depend on
+it. -/
+def radQuotCode (C : MembershipCode O) (R : RadImagesCodeW O)
     (Z : CentralizerCodeW O) (F : SocleFactorsCodeW O sf) (hS : SchreierConjecture)
     (hsf : SocleFactorsSpec sf) {cR cZ cF : ℕ}
     (hR : ∀ n s, R.time n s ≤ citedPolyBound cR (n + s))
@@ -488,12 +502,12 @@ noncomputable def radQuotCode (C : MembershipCode O) (R : RadImagesCodeW O)
   frontier := RadTopW.frontier
   res := RadTopW.res
   roles_nodup := by simp
-  c := Classical.choose (exists_radQuot_bound C R Z F hR hZ hF hsfl)
+  c := radQuotConst C R Z F hR hZ hF hsfl
   run_size := fun gG gK => by
     rw [radQ_permListsSize]
-    exact ((Classical.choose_spec (exists_radQuot_bound C R Z F hR hZ hF hsfl)) 0 _ gG gK).2
+    exact (radQuotConst_spec C R Z F hR hZ hF hsfl 0 _ gG gK).2
   exec := fun {w} x {N f} {gG gK} hw hbeta hhalf hf hG hK hfit => by
-    have hb := ((Classical.choose_spec (exists_radQuot_bound C R Z F hR hZ hF hsfl)) w N gG gK).1
+    have hb := (radQuotConst_spec C R Z F hR hZ hF hsfl w N gG gK).1
     rw [radQ_permListsSize] at hfit ⊢
     exact radQ_citedRun_mono
       (RadTopW.exec C R Z F x hw hbeta hhalf hf hG hK (hfit.of_le (by omega))) hb
@@ -513,7 +527,7 @@ theorem radQuotCode_code (C : MembershipCode O) (R : RadImagesCodeW O) (Z : Cent
 /-- **[KL90, P16(i)] for every normal `K` on the word RAM**, for the oracle
 `kl90SolvableRadicalOracleCited O hFT hS` (socle factors `kl90SocleFactors O`, given Feit–Thompson
 and Schreier's conjecture). -/
-noncomputable def radQuotCodeCited (O : MembershipOracle) (hFT : FeitThompson)
+def radQuotCodeCited (O : MembershipOracle) (hFT : FeitThompson)
     (hS : SchreierConjecture) (C : MembershipCode O) (R : RadImagesCodeW O)
     (Z : CentralizerCodeW O) (F : SocleFactorsCodeW O (kl90SocleFactors O)) {cR cZ cF : ℕ}
     (hR : ∀ n s, R.time n s ≤ citedPolyBound cR (n + s))

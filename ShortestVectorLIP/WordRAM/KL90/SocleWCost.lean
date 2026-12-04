@@ -1,4 +1,5 @@
 import ShortestVectorLIP.WordRAM.KL90.SocleW
+import ShortestVectorLIP.Tools.ExtractWitness
 
 /-!
 # [KL90] stage W5 on the word RAM: the running time of the socle factors and of P15
@@ -18,9 +19,11 @@ here.
 * **`SfLoopW.exists_time_le`**: `∃ c ≥ 2, ∀ d s, SfLoopW.time C P Z d s ≤ citedPolyBound c (d + s)`
   (the bound of `sfCodeW`, used by stage W9);
 * **`SocleW.exists_time_le`**: the certificate `hT` of `SocleW.socleCodeOf`;
-* `SocleW.socleCode`: the `QuotientSocleCode` with the constant chosen from the certificate, and
-  `SocleW.kl90SocleCode`: the code of `kl90SocleOracle O hFT hS` from kl-w4's round code (one fixed
-  program: `socleCode_code`, `kl90SocleCode_code`).
+* `SocleW.socleConst`: the constant of the certificate, read off its proof by `extract_witness`
+  (`Tools/ExtractWitness.lean`), with `SocleW.socleConst_spec`;
+* `SocleW.socleCode`: the `QuotientSocleCode` with the constant `SocleW.socleConst` (one fixed
+  program: `socleCode_code`); the code of `kl90SocleOracle O hFT hS` with kl-w4's round code is
+  `SocleW.kl90SocleCodeC` (`PNSWCost.lean`).
 -/
 
 namespace ShortestVectorLIP.WordRAM.KL90W
@@ -234,16 +237,23 @@ theorem SocleW.exists_time_le (hP : ∀ m s, P.time m s ≤ citedPolyBound cP (m
     (SocleW.time_polyB C P Z R hP hZ hR socleCost_fst_polyB socleCost_snd_polyB)
   exact ⟨c, hc, fun N g k => (h N g).trans (citedPolyBound_le_of_le c (Nat.le_add_right _ _))⟩
 
-/-- **The code of P15(i) for `K = Rad G`** with the constant chosen from the certificate
-`SocleW.exists_time_le`. -/
-noncomputable def SocleW.socleCode (hp : PnsSizeOK p) (hspec : PNSSpec p)
+/-- **The constant of the certificate of P15(i)**: the witness of
+`SocleW.exists_time_le C P Z R hP hZ hR`, read off its proof by `extract_witness` (a computable
+term in the codes and the constants of their bounds); `SocleW.socleConst_spec` is its bound. -/
+extract_witness SocleW.socleConst (hP : ∀ m s, P.time m s ≤ citedPolyBound cP (m + s))
+    (hZ : ∀ n s h, Z.time n s h ≤ citedPolyBound cZ (n + s + h))
+    (hR : ∀ n s, R.time n s ≤ citedPolyBound cR (n + s)) :=
+  SocleW.exists_time_le C P Z R hP hZ hR
+
+/-- **The code of P15(i) for `K = Rad G`** with the constant `SocleW.socleConst` read off the
+certificate `SocleW.exists_time_le`. -/
+def SocleW.socleCode (hp : PnsSizeOK p) (hspec : PNSSpec p)
     (hP : ∀ m s, P.time m s ≤ citedPolyBound cP (m + s))
     (hZ : ∀ n s h, Z.time n s h ≤ citedPolyBound cZ (n + s + h))
     (hR : ∀ n s, R.time n s ≤ citedPolyBound cR (n + s)) :
     QuotientSocleCode (kl90SocleOracleOf O p hspec) :=
-  SocleW.socleCodeOf C P Z R hp hspec (SocleW.exists_time_le C P Z R hP hZ hR).choose
-    (SocleW.exists_time_le C P Z R hP hZ hR).choose_spec.1
-    (SocleW.exists_time_le C P Z R hP hZ hR).choose_spec.2
+  SocleW.socleCodeOf C P Z R hp hspec (SocleW.socleConst C P Z R hP hZ hR)
+    (SocleW.socleConst_spec C P Z R hP hZ hR).1 (SocleW.socleConst_spec C P Z R hP hZ hR).2
 
 /-- **One fixed program**: the code of `SocleW.socleCode` is `SocleW.program C P Z R`. -/
 theorem SocleW.socleCode_code (hp : PnsSizeOK p) (hspec : PNSSpec p)
@@ -275,28 +285,6 @@ theorem SfLoopW.exists_time_le_pns (Z : CentralizerCodeW O) {cZ : ℕ}
     ∃ c, 2 ≤ c ∧ ∀ d s, SfLoopW.time C (pnsFnCodeOf Rd C) Z d s ≤ citedPolyBound c (d + s) :=
   SfLoopW.exists_time_le C (pnsFnCodeOf Rd C) Z
     (pnsFnCodeOf_exists_time_le Rd C hRd).choose_spec hZ
-
-/-- **The code of `kl90SocleOracle O hFT hS`** ([KL90, P15(i)] for `K = Rad G`, Luks's test): the
-program `SocleW.program C (pnsFnCodeOf Rd C) Z R`, for a round code `Rd` with a polynomial bound and
-a centralizer code `Z`, a radical-chain code `R` with cited polynomial bounds. -/
-noncomputable def SocleW.kl90SocleCode (Z : CentralizerCodeW O) (R : RadImagesCodeW O)
-    (hFT : FeitThompson) (hS : SchreierConjecture) {cZ cR : ℕ}
-    (hRd : PolyB (fun q : ℕ × ℕ => q.1 + q.2) (fun q => Rd.time q.1 q.2))
-    (hZ : ∀ n s h, Z.time n s h ≤ citedPolyBound cZ (n + s + h))
-    (hR : ∀ n s, R.time n s ≤ citedPolyBound cR (n + s)) :
-    QuotientSocleCode (kl90SocleOracle O hFT hS) :=
-  SocleW.socleCode C (pnsFnCodeOf Rd C) Z R (pnsSizeOK_pnsFn O) (pnsFn_spec O hFT hS)
-    (pnsFnCodeOf_exists_time_le Rd C hRd).choose_spec hZ hR
-
-/-- **One fixed program**: the code of `SocleW.kl90SocleCode` is
-`SocleW.program C (pnsFnCodeOf Rd C) Z R`. -/
-theorem SocleW.kl90SocleCode_code (Z : CentralizerCodeW O) (R : RadImagesCodeW O)
-    (hFT : FeitThompson) (hS : SchreierConjecture) {cZ cR : ℕ}
-    (hRd : PolyB (fun q : ℕ × ℕ => q.1 + q.2) (fun q => Rd.time q.1 q.2))
-    (hZ : ∀ n s h, Z.time n s h ≤ citedPolyBound cZ (n + s + h))
-    (hR : ∀ n s, R.time n s ≤ citedPolyBound cR (n + s)) :
-    (SocleW.kl90SocleCode Rd C Z R hFT hS hRd hZ hR).code =
-      SocleW.program C (pnsFnCodeOf Rd C) Z R := rfl
 
 end Luks
 

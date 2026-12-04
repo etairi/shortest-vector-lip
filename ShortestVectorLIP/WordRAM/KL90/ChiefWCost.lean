@@ -8,18 +8,19 @@ import ShortestVectorLIP.WordRAM.KL90.SocleWCost
 The instruction bounds of `MnLoopW` (Luk87 §6, `MnLoopW.lean`) and `ChiefW` (P11(iii),
 `ChiefW.lean`) are put in the growth class `PolyB` of `Cost/PolyB.lean`, given cited polynomial
 bounds of the coset-action code `A` and the simplicity test `P`; this gives the certificate of
-`ChiefW.chiefCodeOf` and the code of `kl90ChiefSeriesOracle O hFT hS`. No result of the paper is
-proved here.
+`ChiefW.chiefCodeOf` and the code `ChiefW.chiefCode`, whose instance with Luks's test is the code of
+`kl90ChiefSeriesOracle O hFT hS` (`ChiefW.kl90ChiefSeriesCodeC`, `PNSWCost.lean`). No result of the
+paper is proved here.
 
 ## Main results
 
 * `MnLoopW.kpB_polyB`, `MnLoopW.kpSum_le`, `MnLoopW.rawT_polyB`, **`MnLoopW.exists_time_le`**;
 * `ChiefW.iterB_polyB`, `ChiefW.time_polyB`, **`ChiefW.exists_time_le`** (`∃ c ≥ 4, ∀ N g k,
   ChiefW.time C A P N g k ≤ citedPolyBound c (N + g + k)`);
-* `ChiefW.chiefCode` (the constant chosen from the certificate) and **`ChiefW.kl90ChiefSeriesCode Rd
-  C hFT hS hRd : QuotientChiefSeriesCode (kl90ChiefSeriesOracle O hFT hS)`**: the program
-  `ChiefW.program C (mnActCodeW C) (pnsFnCodeOf Rd C)` (one fixed program:
-  `kl90ChiefSeriesCode_code`), for kl-w4's round code `Rd` with a polynomial bound.
+* `ChiefW.chiefConst`: the constant of the certificate, read off its proof by `extract_witness`
+  (`Tools/ExtractWitness.lean`), with `ChiefW.chiefConst_spec`;
+* **`ChiefW.chiefCode`** (with the constant `ChiefW.chiefConst`): the program
+  `ChiefW.program C A P` (one fixed program: `chiefCode_code`).
 -/
 
 namespace ShortestVectorLIP.WordRAM.KL90W
@@ -158,15 +159,21 @@ theorem ChiefW.exists_time_le (hA : ∀ n s t, A.time n s t ≤ citedPolyBound c
   exact le_citedPolyBound_of_polyBound
     ((hBe (N, g, k)).trans (Nat.mul_le_mul_right _ (le_max_right 4 B)))
 
-/-- **The code of P11(iii)** with the constant chosen from the certificate
+/-- **The constant of the certificate of P11(iii)**: the witness of
+`ChiefW.exists_time_le C A P hA hP`, read off its proof by `extract_witness` (a computable term in
+the codes and the constants of their bounds); `ChiefW.chiefConst_spec` is its bound. -/
+extract_witness ChiefW.chiefConst (hA : ∀ n s t, A.time n s t ≤ citedPolyBound cA (n + s + t))
+    (hP : ∀ m s, P.time m s ≤ citedPolyBound cP (m + s)) :=
+  ChiefW.exists_time_le C A P hA hP
+
+/-- **The code of P11(iii)** with the constant `ChiefW.chiefConst` read off the certificate
 `ChiefW.exists_time_le`. -/
-noncomputable def ChiefW.chiefCode (hp : PnsSizeOK p) (hspec : PNSSpec p)
+def ChiefW.chiefCode (hp : PnsSizeOK p) (hspec : PNSSpec p)
     (hA : ∀ n s t, A.time n s t ≤ citedPolyBound cA (n + s + t))
     (hP : ∀ m s, P.time m s ≤ citedPolyBound cP (m + s)) :
     QuotientChiefSeriesCode (kl90ChiefSeriesOracleOf O p hspec) :=
-  ChiefW.chiefCodeOf C A P hp hspec (ChiefW.exists_time_le C A P hA hP).choose
-    (ChiefW.exists_time_le C A P hA hP).choose_spec.1
-    (ChiefW.exists_time_le C A P hA hP).choose_spec.2
+  ChiefW.chiefCodeOf C A P hp hspec (ChiefW.chiefConst C A P hA hP)
+    (ChiefW.chiefConst_spec C A P hA hP).1 (ChiefW.chiefConst_spec C A P hA hP).2
 
 /-- **One fixed program**: the code of `ChiefW.chiefCode` is `ChiefW.program C A P`. -/
 theorem ChiefW.chiefCode_code (hp : PnsSizeOK p) (hspec : PNSSpec p)
@@ -175,30 +182,5 @@ theorem ChiefW.chiefCode_code (hp : PnsSizeOK p) (hspec : PNSSpec p)
     (ChiefW.chiefCode C A P hp hspec hA hP).code = ChiefW.program C A P := rfl
 
 end ChiefCost
-
-/-! ### The code of `kl90ChiefSeriesOracle` -/
-
-section Luks
-
-variable (Rd : PnsRoundCode O) (C : MembershipCode O)
-
-/-- **The code of `kl90ChiefSeriesOracle O hFT hS`** ([KL90, P11(iii)] for `G/K` a direct product
-of nonabelian simple groups, Luks's simplicity test): the program
-`ChiefW.program C (mnActCodeW C) (pnsFnCodeOf Rd C)`, for a membership code `C` and a round code
-`Rd` with a polynomial bound. -/
-noncomputable def ChiefW.kl90ChiefSeriesCode (hFT : FeitThompson) (hS : SchreierConjecture)
-    (hRd : PolyB (fun q : ℕ × ℕ => q.1 + q.2) (fun q => Rd.time q.1 q.2)) :
-    QuotientChiefSeriesCode (kl90ChiefSeriesOracle O hFT hS) :=
-  ChiefW.chiefCode C (mnActCodeW C) (pnsFnCodeOf Rd C) (pnsSizeOK_pnsFn O) (pnsFn_spec O hFT hS)
-    (mnActCodeW_exists_time_le C).choose_spec.2 (pnsFnCodeOf_exists_time_le Rd C hRd).choose_spec
-
-/-- **One fixed program**: the code of `ChiefW.kl90ChiefSeriesCode` is
-`ChiefW.program C (mnActCodeW C) (pnsFnCodeOf Rd C)`. -/
-theorem ChiefW.kl90ChiefSeriesCode_code (hFT : FeitThompson) (hS : SchreierConjecture)
-    (hRd : PolyB (fun q : ℕ × ℕ => q.1 + q.2) (fun q => Rd.time q.1 q.2)) :
-    (ChiefW.kl90ChiefSeriesCode Rd C hFT hS hRd).code =
-      ChiefW.program C (mnActCodeW C) (pnsFnCodeOf Rd C) := rfl
-
-end Luks
 
 end ShortestVectorLIP.WordRAM.KL90W

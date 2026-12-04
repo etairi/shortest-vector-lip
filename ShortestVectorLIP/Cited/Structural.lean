@@ -75,8 +75,9 @@ source. Every hypothesis is a consequence of the quoted statement, never stronge
 * [GK00]: `GuralnickKantor.exists_closure_pair_eq` (a simple subgroup has a generating pair) and
   `conj_eq_of_closure_pair_eq` (an element fixing the pair under conjugation centralizes the
   subgroup), the kernel argument of Lemma 10.
-* [Col07]: `collins_uniform` (the bound `(2n)^{Cn}` for all `n`) and `collins_image_bound` (the
-  image of the lift, as in Lemma 12).
+* [Col07]: `collins_uniform` (the bound `(2n)^{Cn}` for all `n`; `collins_uniform_of`: with the
+  explicit constant `C = Σ_{i<71} f(i) + 2` for a bound `f` of Corollary 3) and
+  `collins_image_bound` (the image of the lift, as in Lemma 12).
 * [Rob24]: `RobinsonBound.of_int` (Lemma 10's step: a nilpotent normal subgroup of index at most
   `60^{n-1}` in a finite group of integral matrices with no alternating composition factor of
   degree greater than six), `RobinsonBound.of_injective` (through
@@ -651,14 +652,14 @@ def CollinsCorollary3 : Prop :=
   ∃ f : ℕ → ℕ, ∀ n : ℕ, 0 < n → ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
     HasAbelianNormalOfIndexLE G (f n)
 
-/-- **Jordan's theorem with a uniform single-exponential bound.** From [Col07, Theorem A and
-Corollary 3]: there is `C` such that every finite subgroup of `GL(n, ℂ)` has an abelian normal
-subgroup of index at most `(2n)^{Cn} = 2^{C n log₂(2n)}`, for every `n`. -/
-theorem collins_uniform (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
-    ∃ C : ℕ, ∀ n : ℕ, ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
-      HasAbelianNormalOfIndexLE G ((2 * n) ^ (C * n)) := by
-  obtain ⟨f, hf⟩ := h3
-  refine ⟨(∑ i ∈ Finset.range 71, f i) + 2, fun n G hG => ?_⟩
+/-- **Jordan's theorem with a uniform single-exponential bound, explicit constant.** From [Col07,
+Theorem A] and a bound `f` as in [Col07, Corollary 3]: every finite subgroup of `GL(n, ℂ)` has an
+abelian normal subgroup of index at most `(2n)^{Cn}` with `C = Σ_{i<71} f(i) + 2`, for every `n`. -/
+theorem collins_uniform_of (hA : CollinsTheoremA) {f : ℕ → ℕ}
+    (hf : ∀ n : ℕ, 0 < n → ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
+      HasAbelianNormalOfIndexLE G (f n))
+    (n : ℕ) (G : Subgroup (GL (Fin n) ℂ)) (hG : Finite G) :
+    HasAbelianNormalOfIndexLE G ((2 * n) ^ (((∑ i ∈ Finset.range 71, f i) + 2) * n)) := by
   set B := ∑ i ∈ Finset.range 71, f i
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · -- `GL(0, ℂ)` is trivial.
@@ -676,6 +677,15 @@ theorem collins_uniform (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
         _ ≤ 2 ^ B := Nat.lt_two_pow_self.le
         _ ≤ (2 * n) ^ B := Nat.pow_le_pow_left (by omega) _
         _ ≤ (2 * n) ^ ((B + 2) * n) := Nat.pow_le_pow_right (by omega) (by nlinarith)
+
+/-- **Jordan's theorem with a uniform single-exponential bound.** From [Col07, Theorem A and
+Corollary 3]: there is `C` such that every finite subgroup of `GL(n, ℂ)` has an abelian normal
+subgroup of index at most `(2n)^{Cn} = 2^{C n log₂(2n)}`, for every `n` (`collins_uniform_of`). -/
+theorem collins_uniform (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
+    ∃ C : ℕ, ∀ n : ℕ, ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
+      HasAbelianNormalOfIndexLE G ((2 * n) ^ (C * n)) := by
+  obtain ⟨f, hf⟩ := h3
+  exact ⟨_, collins_uniform_of hA hf⟩
 
 /-- **Lemma 12, the Jordan step.** There is `C` such that, whenever a finite group `I` is the
 image of a finite group `L` with a faithful `r`-dimensional complex representation (the lift of

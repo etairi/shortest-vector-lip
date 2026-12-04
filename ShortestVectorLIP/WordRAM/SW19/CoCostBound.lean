@@ -30,8 +30,11 @@ paper.
 * `CostProcOK`, `CostCallsOK`; `cost_callsOf_sw19Co` (the calls hypothesis of the one coroutine).
 * `cost_codeTime_le`: `codeTime F w X ρ S ≤ 2 · citedExpPolyBound 84 N s · (B + 58) + 90` for a
   uniform bound `B = costShape A e N s` of the procedures.
-* **`cost_exists_cert`, `costCert`**: the certificate `Sw19CodeW.Sw19Cert F` from the six calls
-  facts and the six cost facts.
+* **`cost_exists_cert`**: the certificate `Sw19CodeW.Sw19Cert F` in existential form (a constant
+  `c ≥ 2` with the fuel and time bounds), from the six calls facts and the six cost facts. For the
+  instantiated procedures its constant is read off the proof (`sw19Const`, `CoCostAll.lean`), so
+  that the certificate `sw19CertAll C` and the code are computable; a certificate from cost facts
+  given only as propositions would need a choice of the constant.
 -/
 
 namespace ShortestVectorLIP.WordRAM.SW19W
@@ -431,24 +434,6 @@ theorem cost_exists_cert (F : DispFam P₀ P₁ P₂ P₃ P₄ P₅)
     · have : 2 * (84 ^ 84 * (A + 58)) = 2 * 84 ^ 84 * (A + 58) := by ring
       omega
     · omega
-
-/-- **The time certificate of stage W7** (`Sw19CodeW.Sw19Cert F`) for the transitions `F`, from the
-calls facts and the cost facts of the six procedures. -/
-noncomputable def costCert (F : DispFam P₀ P₁ P₂ P₃ P₄ P₅)
-    (c0 : CostCallsOK O 0 P₀.co P₀.bound) (c1 : CostCallsOK O 1 P₁.co P₁.bound)
-    (c2 : CostCallsOK O 2 P₂.co P₂.bound) (c3 : CostCallsOK O 3 P₃.co P₃.bound)
-    (c4 : CostCallsOK O 4 P₄.co P₄.bound) (c5 : CostCallsOK O 5 P₅.co P₅.bound)
-    (h0 : CostProcOK O P₀.bound F.t0) (h1 : CostProcOK O P₁.bound F.t1)
-    (h2 : CostProcOK O P₂.bound F.t2) (h3 : CostProcOK O P₃.bound F.t3)
-    (h4 : CostProcOK O P₄.bound F.t4) (h5 : CostProcOK O P₅.bound F.t5) :
-    Sw19CodeW.Sw19Cert F where
-  c := Classical.choose (cost_exists_cert F c0 c1 c2 c3 c4 c5 h0 h1 h2 h3 h4 h5)
-  two_le := (Classical.choose_spec (cost_exists_cert F c0 c1 c2 c3 c4 c5 h0 h1 h2 h3 h4 h5)).1
-  fuel_le := fun X S =>
-    (Classical.choose_spec (cost_exists_cert F c0 c1 c2 c3 c4 c5 h0 h1 h2 h3 h4 h5)).2.1 X S
-  time_le := fun w {_} X ρ S hw hfuel =>
-    (Classical.choose_spec (cost_exists_cert F c0 c1 c2 c3 c4 c5 h0 h1 h2 h3 h4 h5)).2.2 w X ρ S
-      hw hfuel
 
 end Time
 

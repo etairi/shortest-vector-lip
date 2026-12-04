@@ -22,6 +22,8 @@ computable like its constant. No result of the paper is proved here.
   citedPolyBound c (n + s)`; the constant `lemma93Const C` read off this proof
   (`lemma93Const_spec`) with `two_le_lemma93Const` and
   **`lemma93CodeOf_le`** (the hypothesis `hL` of `exists_radTime_le` and of `p6Code`);
+* `exists_radTime_lemma93_le`: the cited bound of the radical-chain code over `lemma93CodeOf C`,
+  with its constant `radTimeLemma93Const C` and `radTimeLemma93Const_spec`;
 * **`p6CodeOf C : QuotientCentralizerCode (kl90CentralizerOracle O)`** (`p6Code` of `P6CodeW.lean`
   at `L = lemma93CodeOf C`) and `p6CodeOf_code` (rfl).
 -/
@@ -249,9 +251,15 @@ theorem lemma93CodeOf_le (n s : ℕ) :
 of `KLW23Cost.lean`) **within a cited bound**. -/
 theorem exists_radTime_lemma93_le :
     ∃ c, ∀ n s, (radImagesCodeOf C (lemma93CodeOf C) (centralizerCodeOf C)).time n s ≤
-      citedPolyBound c (n + s) := by
-  obtain ⟨cZ, hZ⟩ := exists_centralizerCodeOf_le C
-  exact exists_radTime_le C (lemma93CodeOf C) (centralizerCodeOf C) (lemma93CodeOf_le C) hZ
+      citedPolyBound c (n + s) :=
+  exists_radTime_le C (lemma93CodeOf C) (centralizerCodeOf C) (lemma93CodeOf_le C)
+    (centralizerConst_spec C)
+
+/-- **The constant of the cited bound of the radical-chain code** `radImagesCodeOf C
+(lemma93CodeOf C) (centralizerCodeOf C)`: the witness of `exists_radTime_lemma93_le C`, read off
+its proof by `extract_witness` (a computable term in `C`); `radTimeLemma93Const_spec` is its
+bound. -/
+extract_witness radTimeLemma93Const := exists_radTime_lemma93_le C
 
 /-! ### The cited P6(i) code -/
 

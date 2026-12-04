@@ -541,6 +541,18 @@ theorem finite_slPreimage (hr : 0 < r)
       (slPreimageToAut_surjective hr I)).symm.toEquiv
   exact Finite.of_subgroup_quotient (slPreimageToAut I).ker
 
+/-- **Jordan's theorem for automorphism groups of `M_r(ℂ)`, for a given constant** `C` of the
+uniform form of Jordan's theorem (`collins_uniform`): every finite group of `ℂ`-algebra
+automorphisms of `M_r(ℂ)` (`r ≥ 1`) has an abelian normal subgroup of index at most `(2r)^{Cr}`,
+the image of an abelian normal subgroup of the finite lift `slPreimage I ≤ GL_r(ℂ)`. -/
+theorem hasAbelianNormalOfIndexLE_matrixAut_of {C : ℕ}
+    (hC : ∀ n : ℕ, ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
+      HasAbelianNormalOfIndexLE G ((2 * n) ^ (C * n))) {r : ℕ} (hr : 0 < r)
+    (I : Subgroup (Matrix (Fin r) (Fin r) ℂ ≃ₐ[ℂ] Matrix (Fin r) (Fin r) ℂ)) (_ : Finite I) :
+    HasAbelianNormalOfIndexLE I ((2 * r) ^ (C * r)) := by
+  have := finite_slPreimage hr I
+  exact (hC r (slPreimage I) this).map (slPreimageToAut I) (slPreimageToAut_surjective hr I)
+
 /-- **Jordan's theorem for automorphism groups of `M_r(ℂ)`.** Given [Col07], there is `C` such
 that every finite group of `ℂ`-algebra automorphisms of `M_r(ℂ)` (`r ≥ 1`) has an abelian normal
 subgroup of index at most `(2r)^{Cr}`: the image of an abelian normal subgroup of the finite lift
@@ -550,9 +562,7 @@ theorem hasAbelianNormalOfIndexLE_matrixAut (hA : CollinsTheoremA) (h3 : Collins
       ∀ I : Subgroup (Matrix (Fin r) (Fin r) ℂ ≃ₐ[ℂ] Matrix (Fin r) (Fin r) ℂ), Finite I →
         HasAbelianNormalOfIndexLE I ((2 * r) ^ (C * r)) := by
   obtain ⟨C, hC⟩ := collins_uniform hA h3
-  refine ⟨C, fun {r} hr I _ => ?_⟩
-  have := finite_slPreimage hr I
-  exact (hC r (slPreimage I) this).map (slPreimageToAut I) (slPreimageToAut_surjective hr I)
+  exact ⟨C, fun {_} hr I hI => hasAbelianNormalOfIndexLE_matrixAut_of hC hr I hI⟩
 
 end Lift
 
@@ -630,6 +640,23 @@ theorem pos_of_finrank_eq_sq {K : Type*} [Field K] {J : Type*} [Ring J] [Algebra
     rw [h0, zero_pow two_ne_zero] at h
     exact lt_irrefl 0 h
 
+/-- **Jordan's theorem for automorphism groups of central simple algebras, for a given
+constant** `C` of the uniform form of Jordan's theorem (`collins_uniform`): for a field `K` with an
+embedding `K ↪ ℂ` and a central simple `K`-algebra `J` of degree `r`, every finite group of
+`K`-algebra automorphisms of `J` has an abelian normal subgroup of index at most `(2r)^{Cr}`. -/
+theorem hasAbelianNormalOfIndexLE_algEquiv_of {C : ℕ}
+    (hC : ∀ n : ℕ, ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
+      HasAbelianNormalOfIndexLE G ((2 * n) ^ (C * n)))
+    {K : Type u} [Field K] (ι : K →+* ℂ) {J : Type v} [Ring J] [Algebra K J]
+    [Algebra.IsCentral K J] [IsSimpleRing J] [FiniteDimensional K J] {r : ℕ}
+    (hr : Module.finrank K J = r ^ 2) (I : Subgroup (J ≃ₐ[K] J)) (_ : Finite I) :
+    HasAbelianNormalOfIndexLE I ((2 * r) ^ (C * r)) := by
+  let : Algebra K ℂ := ι.toAlgebra
+  obtain ⟨Φ, hΦ⟩ := exists_injective_algEquiv_matrix (L := ℂ) hr
+  have : Finite (I.map Φ) := Finite.of_equiv _ (I.equivMapOfInjective Φ hΦ).toEquiv
+  exact (hasAbelianNormalOfIndexLE_matrixAut_of hC (pos_of_finrank_eq_sq hr) (I.map Φ)
+    this).of_mulEquiv (I.equivMapOfInjective Φ hΦ)
+
 /-- **Jordan's theorem for automorphism groups of central simple algebras.** Given [Col07], there
 is `C` such that, for a field `K` with an embedding `K ↪ ℂ` and a central simple `K`-algebra `J`
 of degree `r`, every finite group of `K`-algebra automorphisms of `J` has an abelian normal
@@ -639,12 +666,9 @@ theorem hasAbelianNormalOfIndexLE_algEquiv (hA : CollinsTheoremA) (h3 : CollinsC
       [Algebra.IsCentral K J] [IsSimpleRing J] [FiniteDimensional K J] {r : ℕ},
       Module.finrank K J = r ^ 2 → ∀ I : Subgroup (J ≃ₐ[K] J), Finite I →
         HasAbelianNormalOfIndexLE I ((2 * r) ^ (C * r)) := by
-  obtain ⟨C, hC⟩ := hasAbelianNormalOfIndexLE_matrixAut hA h3
-  refine ⟨C, fun {K} _ ι {J} _ _ _ _ _ r hr I _ => ?_⟩
-  let : Algebra K ℂ := ι.toAlgebra
-  obtain ⟨Φ, hΦ⟩ := exists_injective_algEquiv_matrix (L := ℂ) hr
-  have : Finite (I.map Φ) := Finite.of_equiv _ (I.equivMapOfInjective Φ hΦ).toEquiv
-  exact (hC (pos_of_finrank_eq_sq hr) (I.map Φ) this).of_mulEquiv (I.equivMapOfInjective Φ hΦ)
+  obtain ⟨C, hC⟩ := collins_uniform hA h3
+  exact ⟨C, fun {_} _ ι {_} _ _ _ _ _ _ hr I hI =>
+    hasAbelianNormalOfIndexLE_algEquiv_of hC ι hr I hI⟩
 
 /-! ## Step 6: the abelian section and the index -/
 
@@ -654,24 +678,21 @@ theorem mem_ker_algEquiv_iff {K : Type*} [CommSemiring K] {J : Type*} [Semiring 
   ⟨fun hg x => by rw [MonoidHom.mem_ker.1 hg, AlgEquiv.one_apply],
     fun hg => MonoidHom.mem_ker.2 (AlgEquiv.ext hg)⟩
 
-/-- **Lemma 12, second part: the abelian section.** Given [Col07], there is `C` such that the
-following holds. Let `K` be a field with an embedding `K ↪ ℂ`, `J` a central simple `K`-algebra
-of degree `r`, and `α : G →* Aut_K(J)` an action of a finite group `G`. Then there are `U ≤ G`
-and `V ⊴ U` with `U/V` abelian, `[G : U] ≤ (2r)^{Cr}` and `[G : ker α] = [G : U] |U/V|`.
-
-Here `I₀` is an abelian normal subgroup of `I = α(G)` of index at most `(2r)^{Cr}`
-(`hasAbelianNormalOfIndexLE_algEquiv`), `U = α⁻¹(I₀)` and `V = ker α`, so `U/V ≃ I₀` and
-`[G : U] = [I : I₀]`. -/
-theorem exists_abelianSection_index_ker_eq (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
-    ∃ C : ℕ, ∀ {K : Type u} [Field K] (_ : K →+* ℂ) {J : Type v} [Ring J] [Algebra K J]
-      [Algebra.IsCentral K J] [IsSimpleRing J] [FiniteDimensional K J] {r : ℕ},
-      Module.finrank K J = r ^ 2 → ∀ {G : Type w} [Group G] [Finite G] (α : G →* (J ≃ₐ[K] J)),
-        ∃ (U : Subgroup G) (V : Subgroup U) (_ : V.Normal), (∀ a b : U ⧸ V, a * b = b * a) ∧
-          U.index ≤ (2 * r) ^ (C * r) ∧ α.ker.index = U.index * Nat.card (U ⧸ V) := by
-  obtain ⟨C, hC⟩ := hasAbelianNormalOfIndexLE_algEquiv.{u, v} hA h3
-  refine ⟨C, fun {K} _ ι {J} _ _ _ _ _ r hr {G} _ _ α => ?_⟩
+/-- **Lemma 12, second part: the abelian section, for a given constant** `C` of the uniform form
+of Jordan's theorem (`collins_uniform`). Let `K` be a field with an embedding `K ↪ ℂ`, `J` a
+central simple `K`-algebra of degree `r`, and `α : G →* Aut_K(J)` an action of a finite group `G`.
+Then there are `U ≤ G` and `V ⊴ U` with `U/V` abelian, `[G : U] ≤ (2r)^{Cr}` and
+`[G : ker α] = [G : U] |U/V|` (see `exists_abelianSection_index_ker_eq`). -/
+theorem exists_abelianSection_index_ker_eq_of {C : ℕ}
+    (hC : ∀ n : ℕ, ∀ G : Subgroup (GL (Fin n) ℂ), Finite G →
+      HasAbelianNormalOfIndexLE G ((2 * n) ^ (C * n)))
+    {K : Type u} [Field K] (ι : K →+* ℂ) {J : Type v} [Ring J] [Algebra K J]
+    [Algebra.IsCentral K J] [IsSimpleRing J] [FiniteDimensional K J] {r : ℕ}
+    (hr : Module.finrank K J = r ^ 2) {G : Type w} [Group G] [Finite G] (α : G →* (J ≃ₐ[K] J)) :
+    ∃ (U : Subgroup G) (V : Subgroup U) (_ : V.Normal), (∀ a b : U ⧸ V, a * b = b * a) ∧
+      U.index ≤ (2 * r) ^ (C * r) ∧ α.ker.index = U.index * Nat.card (U ⧸ V) := by
   have : Finite α.range := Finite.of_surjective _ α.rangeRestrict_surjective
-  obtain ⟨I₀, _, hI₀c, hI₀k⟩ := hC ι hr α.range inferInstance
+  obtain ⟨I₀, _, hI₀c, hI₀k⟩ := hasAbelianNormalOfIndexLE_algEquiv_of hC ι hr α.range inferInstance
   let U : Subgroup G := I₀.comap α.rangeRestrict
   have hkerU : α.ker ≤ U := fun g hg => by
     have : α.rangeRestrict g = 1 := Subtype.ext (MonoidHom.mem_ker.1 hg)
@@ -690,6 +711,24 @@ theorem exists_abelianSection_index_ker_eq (hA : CollinsTheoremA) (h3 : CollinsC
     simp only [Subgroup.coe_inv, Subgroup.coe_mul, map_mul, map_inv, hab', inv_mul_cancel]
   · rw [← Subgroup.relIndex_mul_index hkerU, mul_comm]
     rfl
+
+/-- **Lemma 12, second part: the abelian section.** Given [Col07], there is `C` such that the
+following holds. Let `K` be a field with an embedding `K ↪ ℂ`, `J` a central simple `K`-algebra
+of degree `r`, and `α : G →* Aut_K(J)` an action of a finite group `G`. Then there are `U ≤ G`
+and `V ⊴ U` with `U/V` abelian, `[G : U] ≤ (2r)^{Cr}` and `[G : ker α] = [G : U] |U/V|`.
+
+Here `I₀` is an abelian normal subgroup of `I = α(G)` of index at most `(2r)^{Cr}`
+(`hasAbelianNormalOfIndexLE_algEquiv`), `U = α⁻¹(I₀)` and `V = ker α`, so `U/V ≃ I₀` and
+`[G : U] = [I : I₀]`. -/
+theorem exists_abelianSection_index_ker_eq (hA : CollinsTheoremA) (h3 : CollinsCorollary3) :
+    ∃ C : ℕ, ∀ {K : Type u} [Field K] (_ : K →+* ℂ) {J : Type v} [Ring J] [Algebra K J]
+      [Algebra.IsCentral K J] [IsSimpleRing J] [FiniteDimensional K J] {r : ℕ},
+      Module.finrank K J = r ^ 2 → ∀ {G : Type w} [Group G] [Finite G] (α : G →* (J ≃ₐ[K] J)),
+        ∃ (U : Subgroup G) (V : Subgroup U) (_ : V.Normal), (∀ a b : U ⧸ V, a * b = b * a) ∧
+          U.index ≤ (2 * r) ^ (C * r) ∧ α.ker.index = U.index * Nat.card (U ⧸ V) := by
+  obtain ⟨C, hC⟩ := collins_uniform hA h3
+  exact ⟨C, fun {_} _ ι {_} _ _ _ _ _ _ hr {_} _ _ α =>
+    exists_abelianSection_index_ker_eq_of hC ι hr α⟩
 
 /-- **Lemma 12, second part, with a parameter for (22).** Given [Col07], there is `C` such that
 the following holds. Let `K` be a field with an embedding `K ↪ ℂ`, `J` a central simple

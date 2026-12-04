@@ -89,13 +89,13 @@ variable (h : CitedResults) (Φ : AsmCoW.Phases h.BS h.PF h.MO (LatticeCoW.hermi
 
 /-- **The codes called by Step 4** in the final theorem: the cited [KB79] code `h.CH`, the point
 filter code `h.P` (Corollary 1) and the assembly code of Lemma 18 built from the phases `Φ`. -/
-noncomputable def step4Codes : Step4CoW.Codes h.BS h.PF h.MO h.O :=
+def step4Codes : Step4CoW.Codes h.BS h.PF h.MO h.O :=
   ⟨h.CH, h.P, AsmCoW.assemblyCodeOfPhases Φ⟩
 
 /-- **The Step 4 code on the instance `a`**:
 `Step4CoW.coRepTransitionCode a.G a.G' (step4Codes h Φ)`; the argument records written by the
 shell step are its arguments (`Step4CoW.transitionCode_argAt`, an `Iff.rfl`). -/
-noncomputable def step4Code (a : Instance) : Step4Code h a where
+def step4Code (a : Instance) : Step4Code h a where
   T4 := Step4CoW.coRepTransitionCode a.G a.G' (step4Codes h Φ)
   arg4 := fun _ hA =>
     (Step4CoW.transitionCode_argAt (Step4CoW.compat_coRep a.G a.G') (step4Codes h Φ)).2 hA
@@ -108,7 +108,7 @@ theorem codeData_step4Code (a : Instance) :
 
 /-- **The codes of Steps 4 and 5 of the final theorem** (`StepCodes.ofStep4`): the Step 4 codes
 `step4Code h Φ` and the implemented routines of Step 5. -/
-noncomputable def stepCodes : StepCodes h :=
+def stepCodes : StepCodes h :=
   StepCodes.ofStep4 h (Step4CoW.step4Data (step4Codes h Φ)) (step4Code h Φ) (codeData_step4Code h Φ)
 
 /-- The code part of Step 4 of `stepCodes h Φ`. -/

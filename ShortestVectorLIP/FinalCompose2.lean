@@ -163,7 +163,7 @@ theorem phaseBounds_entryHt_of_forall {cS E : ℕ}
 
 /-- The uniform bounds of the assembly on the instance `a` for Lemma 16's constant `cS`:
 `asmBd cS h.BS.c n (asmRootHt h.SO.c n n' b₀)` at `b₀ = a.entryHt`. -/
-noncomputable abbrev asmBdOf (cS : ℕ) (a : Instance) : WordRAM.AsmBounds.AsmBd :=
+abbrev asmBdOf (cS : ℕ) (a : Instance) : WordRAM.AsmBounds.AsmBd :=
   AsmBounds.asmBd cS h.BS.c a.n (AsmBounds.asmRootHt h.SO.c a.n a.n' a.entryHt)
 
 /-- **The phase bounds in single-exponential form from bounds polynomial in the size of the
