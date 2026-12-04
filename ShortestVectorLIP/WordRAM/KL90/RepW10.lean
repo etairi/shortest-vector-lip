@@ -1,5 +1,6 @@
 import ShortestVectorLIP.WordRAM.KL90.RepW9
 import ShortestVectorLIP.WordRAM.KL90.CostW
+import ShortestVectorLIP.Tools.ExtractWitness
 
 /-!
 # [LST26, Thm. 2.11] on the word RAM (stage W6): the running time and the code
@@ -9,13 +10,15 @@ The instruction bound `RepW.time C N a b` and the cell bound `RepW.alloc C N a b
 `Cost/PolyB.lean` (`f x ≤ A (sz x + 1)^e`) by the `fun_prop` automation, through compositional
 lemmas for the costs of all the programs of stage W6 (prefixed `rep10_`) and for the worst-case
 envelopes over lengths (`rep10_env1_polyB`, `rep10_env2_polyB`). The constant of the cited bound is
-then chosen from the `PolyB` certificate. No result of the paper is proved here.
+then read off the `PolyB` certificate by `extract_witness` (`Tools/ExtractWitness.lean`), so that it
+and the code are computable. No result of the paper is proved here.
 
 ## Main results
 
 * `rep10_total_polyB`: `RepW.time + RepW.alloc` is `PolyB` in `N + |gG| + |gK|`;
 * `rep10_exists_c`: `∃ c ≥ 2, ∀ N a b, RepW.time C N a b + RepW.alloc C N a b ≤
-  citedPolyBound c (N + a + b)`;
+  citedPolyBound c (N + a + b)`; `kl90RepConst C` and `kl90RepConst_spec`: the constant read off
+  this proof and its bound;
 * **`kl90RepCode C : SimpleQuotientRepCode (kl90SimpleQuotientRepOracle O)`**: [LST26, Thm. 2.11]
   on the word RAM for any membership code `C`, within `(c (s + 1))^c` instructions,
   `s = N + |gG| + |gK|`; `kl90RepCode_code`: its program is `RepW.program C` (one fixed program).
@@ -549,6 +552,10 @@ theorem rep10_exists_c (C : MembershipCode O) :
   obtain ⟨A, e, h⟩ := rep10_total_polyB C
   exact ⟨max 2 (max A e), le_max_left _ _, fun N a b => rep10_le_citedPolyBound (h (N, a, b))⟩
 
+/-- **The constant of the cited bound of [LST26]**: the witness of `rep10_exists_c C`, read off its
+proof by `extract_witness` (a computable term in `C`); `kl90RepConst_spec` is its bound. -/
+extract_witness kl90RepConst (C : MembershipCode O) := rep10_exists_c C
+
 /-- The cited bound of a size `s` is at least `s + 2` for `c ≥ 2`. -/
 theorem rep10_add_two_le {c s : ℕ} (hc : 2 ≤ c) : s + 2 ≤ citedPolyBound c s := by
   unfold citedPolyBound
@@ -575,8 +582,8 @@ theorem rep10_length_run_le {N : ℕ} (gG gK : List (Equiv.Perm (Fin N))) :
 
 /-- **[LST26, Thm. 2.11] on the word RAM**: the code of `kl90SimpleQuotientRepOracle O` from any
 membership code `C`, the program `RepW.program C` within `(c (s + 1))^c` instructions,
-`s = N + |gG| + |gK|`, the constant `c` chosen from `rep10_exists_c C`. -/
-noncomputable def kl90RepCode (C : MembershipCode O) :
+`s = N + |gG| + |gK|`, the constant `c := kl90RepConst C` read off `rep10_exists_c C`. -/
+def kl90RepCode (C : MembershipCode O) :
     SimpleQuotientRepCode (kl90SimpleQuotientRepOracle O) where
   r := 32 + RepW.RB C
   code := RepW.program C
@@ -587,9 +594,9 @@ noncomputable def kl90RepCode (C : MembershipCode O) :
   frontier := RepW.frontier
   res := RepW.res
   roles_nodup := by simp [Fin.ext_iff]
-  c := Classical.choose (rep10_exists_c C)
+  c := kl90RepConst C
   run_size := fun {N} gG gK => by
-    have hc := (Classical.choose_spec (rep10_exists_c C)).1
+    have hc := (kl90RepConst_spec C).1
     have h1 := simpleQuotRun_fst_le (O := O) gG gK
     have h2 := rep10_length_run_le (O := O) gG gK
     have h3 := rep10_add_two_le (s := N + gG.length + gK.length) hc
@@ -597,7 +604,7 @@ noncomputable def kl90RepCode (C : MembershipCode O) :
     rw [rep10_permListsSize_pair]
     omega
   exec := fun {w} x {N f} {gG gK} hw hbeta hhalf hf hG hK hfit => by
-    have hT := (Classical.choose_spec (rep10_exists_c C)).2 N gG.length gK.length
+    have hT := (kl90RepConst_spec C).2 N gG.length gK.length
     rw [← rep10_permListsSize_pair] at hT
     obtain ⟨y, hy, hout, hlo, hhi, hmem, hkeep⟩ :=
       RepW.exec C hw x hf hbeta hhalf hG hK (hfit.of_le (by omega))

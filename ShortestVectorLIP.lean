@@ -1105,6 +1105,7 @@ import ShortestVectorLIP.Groups.HM16.LargeP.Symplectic.Q5Data
 import ShortestVectorLIP.Groups.HM16.LargeP.Symplectic.Q5Cert
 import ShortestVectorLIP.Groups.HM16.LargeP.Symplectic.MonoTwo
 import ShortestVectorLIP.Groups.HM16.Theorem
+import ShortestVectorLIP.Tools.ExtractWitness
 
 /-!
 # ShortestVectorLIP

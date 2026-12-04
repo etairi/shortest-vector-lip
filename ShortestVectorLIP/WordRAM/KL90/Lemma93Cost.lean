@@ -10,15 +10,17 @@ The bound of the Lemma-9.3′ code `lemma93CodeOf C` (`Lemma93W2.lean`; the mono
 block system (`PrimActW`, whose generic `PolyB` lemmas are in `ActCostW.lean`), Lemma 9.2
 (`Lemma92W`), the brute force (`BruteW`, an orbit enumeration of the elements) and the group tools.
 This file puts these costs in the growth class `PolyB` of `Cost/PolyB.lean` and states the cited
-bound of `lemma93CodeOf C`. With it, the P6(i) code of `P6CodeW.lean` becomes one fixed instance.
-No result of the paper is proved here.
+bound of `lemma93CodeOf C`, whose constant is read off the proof by `extract_witness`
+(`Tools/ExtractWitness.lean`). With it, the P6(i) code of `P6CodeW.lean` becomes one fixed instance,
+computable like its constant. No result of the paper is proved here.
 
 ## Main results
 
 * `PolyB` lemmas for `Lemma92W`, `BruteW`, `MovedPtW`, the branch of Lemma 9.2 (`bigTime`,
   `bigAlloc`, a supremum over at most `n` blocks) and `Lemma93W`;
 * **`exists_lemma93CodeOf_le`**: `∃ c, 2 ≤ c ∧ ∀ n s, (lemma93CodeOf C).time n s ≤
-  citedPolyBound c (n + s)`; the constant `lemma93Const C` with `two_le_lemma93Const` and
+  citedPolyBound c (n + s)`; the constant `lemma93Const C` read off this proof
+  (`lemma93Const_spec`) with `two_le_lemma93Const` and
   **`lemma93CodeOf_le`** (the hypothesis `hL` of `exists_radTime_le` and of `p6Code`);
 * **`p6CodeOf C : QuotientCentralizerCode (kl90CentralizerOracle O)`** (`p6Code` of `P6CodeW.lean`
   at `L = lemma93CodeOf C`) and `p6CodeOf_code` (rfl).
@@ -228,18 +230,20 @@ theorem exists_lemma93CodeOf_le :
     (fun a b => le_citedPolyBound_of_polyBound ((h (a, b)).trans
       (Nat.mul_le_mul_right _ (Nat.le_add_right A 2)))) n s
 
-/-- The constant of the cited bound of the Lemma-9.3′ code. -/
-noncomputable def lemma93Const : ℕ := Classical.choose (exists_lemma93CodeOf_le C)
+/-- **The constant of the cited bound of the Lemma-9.3′ code**: the witness of
+`exists_lemma93CodeOf_le C`, read off its proof by `extract_witness` (a computable term in `C`);
+`lemma93Const_spec` is its bound. -/
+extract_witness lemma93Const := exists_lemma93CodeOf_le C
 
 /-- The constant is at least `2`. -/
 theorem two_le_lemma93Const : 2 ≤ lemma93Const C :=
-  (Classical.choose_spec (exists_lemma93CodeOf_le C)).1
+  (lemma93Const_spec C).1
 
 /-- **The cited bound of the Lemma-9.3′ code** (the hypothesis `hL` of `exists_radTime_le` and of
 `p6Code`). -/
 theorem lemma93CodeOf_le (n s : ℕ) :
     (lemma93CodeOf C).time n s ≤ citedPolyBound (lemma93Const C) (n + s) :=
-  (Classical.choose_spec (exists_lemma93CodeOf_le C)).2 n s
+  (lemma93Const_spec C).2 n s
 
 /-- **The radical-chain code** `radImagesCodeOf C (lemma93CodeOf C) (centralizerCodeOf C)` (P16/P15
 of `KLW23Cost.lean`) **within a cited bound**. -/
@@ -254,7 +258,7 @@ theorem exists_radTime_lemma93_le :
 /-- **[KL90, P6(i)] for `K = Rad G` as a cited code** (`QuotientCentralizerCode` of
 `WordRAM/OracleContracts.lean`) for the oracle `kl90CentralizerOracle O`: `p6Code` at the
 Lemma-9.3′ code `lemma93CodeOf C`. -/
-noncomputable def p6CodeOf : QuotientCentralizerCode (KL90.kl90CentralizerOracle O) :=
+def p6CodeOf : QuotientCentralizerCode (KL90.kl90CentralizerOracle O) :=
   p6Code C (lemma93CodeOf C) (lemma93CodeOf_le C)
 
 /-- The program of the cited P6 code is one fixed term in the membership code. -/

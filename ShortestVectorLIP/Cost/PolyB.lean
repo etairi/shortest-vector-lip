@@ -554,14 +554,14 @@ theorem LogB.finset_sum {ι : Type*} (s : Finset ι) {F : α → ι → ℕ} (hg
 /-- Sums over `Finset.range (L a)` of terms at most `g a`, for polynomial `L` and `g`. -/
 theorem PolyB.sum_range {L : α → ℕ} {F : α → ℕ → ℕ} (hL : PolyB sz L) (hg : PolyB sz g)
     (hF : ∀ a, ∀ i < L a, F a i ≤ g a) : PolyB sz (fun a => ∑ i ∈ Finset.range (L a), F a i) :=
-  PolyB.finset_sum (by simpa only [Finset.card_range] using hL) hg
+  PolyB.finset_sum (hL.mono fun a => (Finset.card_range (L a)).le) hg
     fun a i hi => hF a i (Finset.mem_range.1 hi)
 
 /-- Sums over `Finset.range (L a)` of terms at most `g a`, for polynomial `L` and single-exponential
 `g`. -/
 theorem ExpB.sum_range {L : α → ℕ} {F : α → ℕ → ℕ} (hL : PolyB sz L) (hg : ExpB sz g)
     (hF : ∀ a, ∀ i < L a, F a i ≤ g a) : ExpB sz (fun a => ∑ i ∈ Finset.range (L a), F a i) :=
-  ExpB.finset_sum (by simpa only [Finset.card_range] using hL) hg
+  ExpB.finset_sum (hL.mono fun a => (Finset.card_range (L a)).le) hg
     fun a i hi => hF a i (Finset.mem_range.1 hi)
 
 /-- Sums of lists of polynomial length whose entries are at most a polynomial `g`. -/

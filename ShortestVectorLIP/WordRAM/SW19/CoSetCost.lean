@@ -391,14 +391,16 @@ variable {α : Type*} {sz : SizeFun α}
 /-- The map loop with a uniform per-entry bound is `PolyB`. -/
 @[fun_prop]
 theorem mapRev_time_polyB {t n : α → ℕ} (ht : PolyB sz t) (hn : PolyB sz n) :
-    PolyB sz (fun a => MapRevW.time (fun _ => t a) (n a)) := by
-  simp only [mapRev_time_const]; fun_prop
+    PolyB sz (fun a => MapRevW.time (fun _ => t a) (n a)) :=
+  (by fun_prop : PolyB sz (fun a => n a * (t a + 12) + n a * 8 + 28)).mono fun a =>
+    (mapRev_time_const (t a) (n a)).le
 
 /-- The cells of the map loop with a uniform per-entry bound are `PolyB`. -/
 @[fun_prop]
 theorem mapRev_alloc_polyB {t n : α → ℕ} (ht : PolyB sz t) (hn : PolyB sz n) :
-    PolyB sz (fun a => MapRevW.alloc (fun _ => t a) (n a)) := by
-  simp only [mapRev_alloc_const]; fun_prop
+    PolyB sz (fun a => MapRevW.alloc (fun _ => t a) (n a)) :=
+  (by fun_prop : PolyB sz (fun a => n a * (t a + 2) + n a + 1)).mono fun a =>
+    (mapRev_alloc_const (t a) (n a)).le
 
 /-- `BundlesW.time` is `PolyB`. -/
 @[fun_prop]

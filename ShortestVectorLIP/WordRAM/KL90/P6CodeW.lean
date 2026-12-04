@@ -1,6 +1,7 @@
 import ShortestVectorLIP.WordRAM.KL90.KLW23Cost
 import ShortestVectorLIP.WordRAM.KL90.RadQuotWReps
 import ShortestVectorLIP.Algorithm.KL90.RadicalSpec
+import ShortestVectorLIP.Tools.ExtractWitness
 
 /-!
 # [KL90] stage W3 on the word RAM: the cited P6(i) code
@@ -12,14 +13,16 @@ program reads the degree from the first generator of `A` (its `PermAt` header) a
 once when `A` has no generators (`centralizerModRad_nil`: then the result is `[]` in every degree,
 since `kernelGens O [] T = []`). Otherwise it runs `CentralizerModRadW C R Z` with the radical-chain
 code `R = radImagesCodeOf C L Z` and the centralizer code `Z = centralizerCodeOf C`. The program is
-one fixed term in `C` and the code `L` of Lemma 9.3′ (`p6Code_code`). The constant of the bound is
-chosen from the closed forms of `KLW23Cost.lean` (given a cited bound of `L`). No result of the
-paper is proved here.
+one fixed term in `C` and the code `L` of Lemma 9.3′ (`p6Code_code`). The constant of the bound,
+`p6Const C L hL`, is read off the proof of `exists_p6_bound_le` (the closed forms of
+`KLW23Cost.lean`, given a cited bound of `L`) by `extract_witness` (`Tools/ExtractWitness.lean`), so
+that it and the code are computable. No result of the paper is proved here.
 
 ## Main results
 
 * `centralizerModRad_nil` (Level F);
 * `P6CodeW.program C L`, `P6CodeW.exec`;
+* `exists_p6_bound_le`, its witness `p6Const C L hL` and `p6Const_spec`;
 * `p6Code C L hL : QuotientCentralizerCode (kl90CentralizerOracle O)` for a cited bound `hL` of
   `L`, and `p6Code_code` (rfl).
 -/
@@ -306,12 +309,11 @@ theorem exists_p6_bound_le : ∃ c, 40 ≤ c ∧
   unfold P6CodeW.bound
   omega
 
-/-- The constant of the cited P6 code. -/
-noncomputable def p6Const : ℕ := Classical.choose (exists_p6_bound_le C L hL)
-
-theorem p6Const_spec : 40 ≤ p6Const C L hL ∧ ∀ n g k a b,
-    P6CodeW.bound C L n g a b ≤ citedPolyBound (p6Const C L hL) (n + g + k + a + b) :=
-  Classical.choose_spec (exists_p6_bound_le C L hL)
+/-- **The constant of the cited P6 code**: the witness of `exists_p6_bound_le C L hL`, read off
+its proof by `extract_witness` (a computable term); `p6Const_spec` is its bound
+(`40 ≤ p6Const C L hL ∧ ∀ n g k a b, P6CodeW.bound C L n g a b ≤
+citedPolyBound (p6Const C L hL) (n + g + k + a + b)`). -/
+extract_witness p6Const := exists_p6_bound_le C L hL
 
 /-- The contract of the cited P6 code, as a standalone theorem. -/
 theorem p6Code_exec {w : ℕ} (x : Data (16 + P6CodeW.KB C L)) {N f : ℕ}
@@ -345,7 +347,7 @@ theorem p6Code_exec {w : ℕ} (x : Data (16 + P6CodeW.KB C L)) {N f : ℕ}
 /-- **[KL90, P6(i)] for `K = Rad G` as a cited code** (`QuotientCentralizerCode` of
 `WordRAM/OracleContracts.lean`) for the oracle `kl90CentralizerOracle O`, given a cited bound of
 the Lemma-9.3′ code `L`. -/
-noncomputable def p6Code : QuotientCentralizerCode (kl90CentralizerOracle O) where
+def p6Code : QuotientCentralizerCode (kl90CentralizerOracle O) where
   r := 16 + P6CodeW.KB C L
   code := P6CodeW.program C L
   pG := P6CodeW.pG
