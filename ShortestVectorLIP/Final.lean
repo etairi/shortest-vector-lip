@@ -18,6 +18,7 @@ import ShortestVectorLIP.WordRAM.KL90.RadQuotWCost
 import ShortestVectorLIP.WordRAM.KL90.Lemma93Cost
 import ShortestVectorLIP.Cited.CFSGConsequences
 import ShortestVectorLIP.Groups.HM16.Theorem
+import ShortestVectorLIP.WordRAM.Bab16.WCode
 
 /-!
 # The final theorem: Theorem 1 from the cited results and the remaining word-RAM codes
@@ -26,24 +27,25 @@ This module pins down the statement of the end-to-end theorem of the formalizati
 Isomorphism in Single-Exponential Time via the Geometry of Shortest Vectors*: Theorem 1 on the word
 RAM (`CompactLatticeIsomorphismTheorem`, `Statement.lean`) follows from
 
-* **the cited results** (`CitedResults`): the structural results on finite groups that the proofs
-  use, namely [Rob24] and [Col07] Theorem A of `Cited/Structural.lean` and the three results tied
-  to the classification of finite simple groups (`CFSGConsequences`,
-  `Cited/CFSGConsequences.lean`: [GK00], Schreier's conjecture, the Feit–Thompson theorem); [HM16]
-  Theorem 1.1 for solvable groups, which Lemma 9 uses, is proved in `Groups/HM16/`
-  (`HM16.halasiMaroti_holds`), and `CitedResults.halasiMaroti` gives it; Jordan's theorem
-  [Col07, Corollary 3] is proved, with Müller's bound `25^{n²}`, in `Groups/Jordan.lean`, and
-  `CitedResults.collins3` gives it; and, for the one cited algorithm left, graph isomorphism
-  ([Bab16]), a Level-F oracle (function and specification) together with a word-RAM code meeting
-  its contract (`WordRAM/OracleContracts.lean`); constructive membership, the Hermite normal form,
-  factoring over `ℚ`, the Voronoi-relevant vectors, the smallest shrunk subspace, the canonical
-  labeling of hereditarily finite objects, the four quotient-group algorithms of [KL90] (P16(i),
-  P15(i), P11(iii), P6(i)) and the minimal-degree representation of a simple quotient ([LST26])
-  are implemented (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`,
-  `CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`, `CitedResults.CV`, `CitedResults.SO`,
-  `CitedResults.CS`, `CitedResults.CL`, `CitedResults.CLC`, `CitedResults.P16`, `CitedResults.CP`,
-  `CitedResults.O15`, `CitedResults.C15`, `CitedResults.O11`, `CitedResults.C11`,
-  `CitedResults.O6`, `CitedResults.C6`, `CitedResults.OL`, `CitedResults.CQ`);
+* **the cited results** (`CitedResults`): only structural theorems on finite groups, namely
+  [Rob24] and [Col07] Theorem A of `Cited/Structural.lean` and the three results tied to the
+  classification of finite simple groups (`CFSGConsequences`, `Cited/CFSGConsequences.lean`:
+  [GK00], Schreier's conjecture, the Feit–Thompson theorem); [HM16] Theorem 1.1 for solvable
+  groups, which Lemma 9 uses, is proved in `Groups/HM16/` (`HM16.halasiMaroti_holds`), and
+  `CitedResults.halasiMaroti` gives it; Jordan's theorem [Col07, Corollary 3] is proved, with
+  Müller's bound `25^{n²}`, in `Groups/Jordan.lean`, and `CitedResults.collins3` gives it. Every
+  algorithm the paper cites is implemented, with a word-RAM code meeting its contract
+  (`WordRAM/OracleContracts.lean`): constructive membership, the Hermite normal form, factoring
+  over `ℚ`, the Voronoi-relevant vectors, the smallest shrunk subspace, the canonical labeling of
+  hereditarily finite objects, the four quotient-group algorithms of [KL90] (P16(i), P15(i),
+  P11(iii), P6(i)), the minimal-degree representation of a simple quotient ([LST26]) and graph
+  isomorphism ([Bab16], through the vendored graph-iso-lean) (`CitedResults.MO`,
+  `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`,
+  `CitedResults.VO`, `CitedResults.CV`, `CitedResults.SO`, `CitedResults.CS`, `CitedResults.CL`,
+  `CitedResults.CLC`, `CitedResults.P16`, `CitedResults.CP`, `CitedResults.O15`,
+  `CitedResults.C15`, `CitedResults.O11`, `CitedResults.C11`, `CitedResults.O6`,
+  `CitedResults.C6`, `CitedResults.OL`, `CitedResults.CQ`, `CitedResults.GO`,
+  `CitedResults.CG`);
 * **the remaining word-RAM pieces** (`RemainingCodes`; built in `FinalCompose.lean`,
   `FinalCompose2.lean` and `Cost/`, from which `Main.lean` concludes): the codes of Step 4 (one per
   instance, with the same code part on all instances), the code parts and per-instance contracts of
@@ -79,22 +81,23 @@ valid data, and validity cannot be carried by the answers of the recursion (the 
 
 * `CitedResults` (fields documented with their citations); `nonempty_citedResults_iff`: an
   element exists exactly when the structural results hold (with the three tied to the
-  classification bundled in `CFSGConsequences`) and some graph-isomorphism oracle has a code
-  (`∃ O, Nonempty (GraphIsoCode O)`). `h.guralnickKantor` is `h.cfsg.guralnickKantor`;
-  `h.halasiMaroti` is `HM16.halasiMaroti_holds` and `h.collins3` is `collinsCorollary3_holds`, both
-  proved.
+  classification bundled in `CFSGConsequences`). `h.guralnickKantor` is
+  `h.cfsg.guralnickKantor`; `h.halasiMaroti` is `HM16.halasiMaroti_holds` and `h.collins3` is
+  `collinsCorollary3_holds`, both proved. The graph-isomorphism oracle `h.GO` is
+  `Bab16.babOracle` and its code `h.CG` is `WordRAM.Bab16.babCode` (`GO_eq`, `CG_eq`).
 * Derived from `h : CitedResults`: the point filter `h.PF = guardedPF (pointFilterOf …)` (Corollary
   1, Level F; pruned and with valid outputs, `h.PF_pruned`, `h.PF_validOut`, as the cost analysis
   needs) with its total word-RAM code `h.P = PointFilterClosed.pointFilterCodeFixed …` (from the
   Lemma 10 codes `h.lemma10Codes`); the Jordan constant `h.jordanConst = Σ_{i<71} 25^{i²} + 2`
   (`jordanConst_spec`, from [Col07, Theorem A] and Jordan's theorem with Müller's bound; it enters
   only the index constant `c` of the balanced split, never a program). All these definitions are
-  computable: the constants `c` of the time bounds of `h.CLC` and of the [KL90] and [LST26] codes
-  `h.CP`, `h.C15`, `h.C11`, `h.C6`, `h.CQ` are read off the existence proofs of their bounds
-  (`extract_witness`, `Tools/ExtractWitness.lean`), and their programs are fixed terms
-  (`WordRAM.SW19W.sw19CodeAll_code`, `WordRAM.KL90W.radQuotCodeCited_code`,
-  `WordRAM.KL90W.SocleW.kl90SocleCodeC_code`, `WordRAM.KL90W.ChiefW.kl90ChiefSeriesCodeC_code`,
-  `WordRAM.KL90W.p6CodeOf_code`, `WordRAM.KL90W.kl90RepCode_code`);
+  computable: the constants `c` of the time bounds of `h.CLC`, of the [KL90] and [LST26] codes
+  `h.CP`, `h.C15`, `h.C11`, `h.C6`, `h.CQ` and of the [Bab16] code `h.CG` are read off the
+  existence proofs of their bounds (`extract_witness`, `Tools/ExtractWitness.lean`), and their
+  programs are fixed terms (`WordRAM.SW19W.sw19CodeAll_code`,
+  `WordRAM.KL90W.radQuotCodeCited_code`, `WordRAM.KL90W.SocleW.kl90SocleCodeC_code`,
+  `WordRAM.KL90W.ChiefW.kl90ChiefSeriesCodeC_code`, `WordRAM.KL90W.p6CodeOf_code`,
+  `WordRAM.KL90W.kl90RepCode_code`, `WordRAM.Bab16.babProgram`);
   the balanced split `h.BS = guardedBS (balancedSplitOf …)` (Lemma 16; `h.bsOf C hC` for any Jordan
   constant); the codes of the gluing `h.glueCodes` (Lemma 5).
 * `Step4Code h a`, `StepCodes h` (the codes of Steps 4 and 5, assembled per instance by
@@ -127,12 +130,15 @@ namespace ShortestVectorLIP
 /- The definitions below are computable for Lean's code generator, including the codes of Lemma 10,
 the point filter code `P`, the gluing codes, the codes of Step 5 and `RemainingCodes.program`: the
 constants of the time bounds of the cited codes `CitedResults.CLC`, `CitedResults.CP`,
-`CitedResults.C15`, `CitedResults.C11`, `CitedResults.C6`, `CitedResults.CQ` are computable terms,
-read off the existence proofs of their bounds by `extract_witness` (`Tools/ExtractWitness.lean`:
-`WordRAM.SW19W.sw19Const`, `WordRAM.KL90W.radQuotConst`, `WordRAM.KL90W.SocleW.socleConst`,
-`WordRAM.KL90W.ChiefW.chiefConst`, `WordRAM.KL90W.p6Const`, `WordRAM.KL90W.kl90RepConst` and the
-constants of their cited parts), and the Jordan constant is the explicit `Σ_{i<71} 25^{i²} + 2`.
-Most of these constants are far too large to evaluate. -/
+`CitedResults.C15`, `CitedResults.C11`, `CitedResults.C6`, `CitedResults.CQ`, `CitedResults.CG`
+are computable terms, read off the existence proofs of their bounds by `extract_witness`
+(`Tools/ExtractWitness.lean`: `WordRAM.SW19W.sw19Const`, `WordRAM.KL90W.radQuotConst`,
+`WordRAM.KL90W.SocleW.socleConst`, `WordRAM.KL90W.ChiefW.chiefConst`, `WordRAM.KL90W.p6Const`,
+`WordRAM.KL90W.kl90RepConst`, `WordRAM.Bab16.babConst` and the constants of their cited parts;
+the [Bab16] constant `WordRAM.Bab16.babC` also reads static quantities of the compiled program
+`babAM`), and the Jordan constant is the explicit `Σ_{i<71} 25^{i²} + 2`. Most of these constants
+are far too large to evaluate, and so is the compiled program `babAM`: it must never be unfolded
+or reduced in a proof (`CitedResults.GO` and `CitedResults.CG` are irreducible). -/
 
 /-! ### The guarded balanced split (Level F) -/
 
@@ -303,8 +309,8 @@ open Algorithm WordRAM
 
 /-- **The cited results**, exactly the hypotheses of the final theorem: the structural results on
 finite groups used by the proofs (`Cited/Structural.lean`, and `CFSGConsequences` for the three
-tied to the classification of finite simple groups), and, for the one cited algorithm left,
-graph isomorphism ([Bab16]), a Level-F oracle (`Algorithm/Oracles.lean`,
+tied to the classification of finite simple groups). No cited algorithm is left among them: every
+algorithm the paper cites is implemented, as a Level-F oracle (`Algorithm/Oracles.lean`,
 `Algorithm/CitedOracles.lean`: a function with its specification) together with a word-RAM code
 computing that function within the cited bound (`WordRAM/OracleContracts.lean`). Constructive
 membership, which the paper cites from [KL90], the Hermite normal form, which it cites from [KB79],
@@ -312,8 +318,9 @@ factoring over `ℚ`, which it cites from [LLL82], the Voronoi-relevant vectors,
 [MV13], the smallest shrunk subspace, which it cites from [FSG23], the canonical labeling of
 hereditarily finite objects, which it cites from [SW19], the solvable radical, the socle, a chief
 series and centralizers in a quotient, which it cites from [KL90, P16(i), P15(i), P11(iii),
-P6(i)], and the minimal-degree representation of a simple quotient, which it cites from [LST26,
-Thm. 2.11], are implemented instead: `CitedResults.MO`, `CitedResults.MC` are the
+P6(i)], the minimal-degree representation of a simple quotient, which it cites from [LST26,
+Thm. 2.11], and isomorphism of vertex-colored graphs, which it cites from [Bab16], are implemented:
+`CitedResults.MO`, `CitedResults.MC` are the
 Schreier–Sims oracle and its word-RAM code, `CitedResults.O`, `CitedResults.CH` the modular
 Hermite normal form and its word-RAM code, `CitedResults.FO`, `CitedResults.CF` the factoring
 algorithm (3.5) of [LLL82] and its word-RAM code, `CitedResults.VO`, `CitedResults.CV` the Voronoi
@@ -323,11 +330,14 @@ shrunk-subspace oracle built on the deterministic algorithm of [IQS18] and its w
 the full version) and its word-RAM code, `CitedResults.P16`, `CitedResults.CP`,
 `CitedResults.O15`, `CitedResults.C15`, `CitedResults.O11`, `CitedResults.C11`, `CitedResults.O6`,
 `CitedResults.C6` the [KL90] procedures of `Algorithm/KL90/` (after Luks 1987 and 1993) and their
-word-RAM codes (`WordRAM/KL90/`), and `CitedResults.OL`, `CitedResults.CQ` the representation
-procedure of `Algorithm/KL90/RepOracle.lean` and its word-RAM code. P16(i), P15(i) and P11(iii)
-rest on Schreier's conjecture and the Feit–Thompson theorem (`h.cfsg`); P6(i) and the
-representation procedure on no cited result. An
-element exists exactly when every cited statement holds (`nonempty_citedResults_iff`). The
+word-RAM codes (`WordRAM/KL90/`), `CitedResults.OL`, `CitedResults.CQ` the representation
+procedure of `Algorithm/KL90/RepOracle.lean` and its word-RAM code, and `CitedResults.GO`,
+`CitedResults.CG` the graph-isomorphism oracle of `Bab16/Oracle.lean` (graph-iso-lean's
+quasipolynomial algorithm, without the classification) and its word-RAM code
+(`WordRAM/Bab16/WCode.lean`). P16(i), P15(i) and P11(iii) rest on Schreier's conjecture and the
+Feit–Thompson theorem (`h.cfsg`); P6(i), the representation procedure and graph isomorphism on
+no cited result. An element exists exactly when every cited statement holds
+(`nonempty_citedResults_iff`). The
 structural results [GK00], [Rob24] enter through Lemma 10 (Corollary 1 and Lemma 16),
 [Col07, Theorem A] through Lemma 12 (Lemma 16 only). [HM16, Theorem 1.1], which Lemma 9 (hence
 Lemma 10) uses for solvable groups, is proved for them (`HM16.halasiMaroti_holds`,
@@ -337,8 +347,11 @@ Lemma 10) uses for solvable groups, is proved for them (`HM16.halasiMaroti_holds
 supplies it. The abelian
 section bound of Lemma 12 is proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses
 (`card_quotient_le_two_pow`, `Groups/AbelianQuotientBound.lean`), so [KP89] is not a hypothesis.
+
+With no algorithm left among them, every field is a theorem, so `CitedResults` is a proposition:
+the conjunction of the cited structural results (`nonempty_citedResults_iff`).
 -/
-structure CitedResults where
+structure CitedResults : Prop where
   /-- **The results tied to the classification of finite simple groups**
   (`CFSGConsequences`): [GK00, Theorem 8.1] (two-generation, used in Lemma 10;
   `CitedResults.guralnickKantor`), Schreier's conjecture and the Feit–Thompson theorem (used by
@@ -356,24 +369,19 @@ structure CitedResults where
   `(n + 1)!` for `n ≥ 71`. Used in Lemma 12 (`exists_jordanSectionBound`), with Jordan's theorem
   for every `n` (`CitedResults.collins3`, proved). -/
   collinsA : CollinsTheoremA
-  /-- **[Bab16]** (Babai, `GraphIsoOracle`): isomorphism of vertex-colored simple graphs. Used in
-  Step 1 of `Shell_D` (the base case). -/
-  GO : GraphIsoOracle
-  /-- Its word-RAM code (`GraphIsoCode`, [Bab16, Cor. 1.1.4], time `2^{c (log₂ (n + 2))^c}`). -/
-  CG : GraphIsoCode GO
 
 /-- **The cited results exist exactly when every cited statement holds**: the structural results
-([Rob24], [Col07] Theorem A, and `CFSGConsequences`: [GK00], Schreier's conjecture, the
-Feit–Thompson theorem), and an oracle for graph isomorphism ([Bab16]) together with a word-RAM code
-meeting its contract. [HM16] is proved (`CitedResults.halasiMaroti`), so it is not among them. -/
+[Rob24], [Col07] Theorem A, and `CFSGConsequences` ([GK00], Schreier's conjecture, the
+Feit–Thompson theorem). [HM16] is proved (`CitedResults.halasiMaroti`), and every cited algorithm
+is implemented, graph isomorphism ([Bab16]) included (`CitedResults.GO`, `CitedResults.CG`), so
+these are not hypotheses. -/
 theorem nonempty_citedResults_iff : Nonempty CitedResults ↔
-    (CFSGConsequences ∧ RobinsonBound ∧ CollinsTheoremA) ∧
-    (∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) := by
+    CFSGConsequences ∧ RobinsonBound ∧ CollinsTheoremA := by
   constructor
   · rintro ⟨h⟩
-    exact ⟨⟨h.cfsg, h.robinson, h.collinsA⟩, ⟨h.GO, ⟨h.CG⟩⟩⟩
-  · rintro ⟨⟨h1, h2, h3⟩, ⟨GO, ⟨CG⟩⟩⟩
-    exact ⟨⟨h1, h2, h3, GO, CG⟩⟩
+    exact ⟨h.cfsg, h.robinson, h.collinsA⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨⟨h1, h2, h3⟩⟩
 
 namespace CitedResults
 
@@ -684,6 +692,35 @@ theorem CQ_eq (h : CitedResults) :
   unfold CQ
   rfl
 
+/-- **Graph isomorphism is not a hypothesis**: the oracle `Bab16.babOracle` (`Bab16/Oracle.lean`:
+`run Γ Δ` decides whether a colored isomorphism `Fin Γ.n ≃ Fin Δ.n` exists, for all colored
+graphs), which the paper cites from [Bab16] for Step 1 of `Shell_D` (the base case). The
+quasipolynomial algorithm of the vendored graph-iso-lean, which does not use the classification
+of finite simple groups, computes it as a closed program of graph-iso-lean's cost language
+(`Bab16.babEntry_runs`, from `GraphIso.Wielandt.mainSolve_final`). It uses no cited result.
+Irreducible like `MO`; `GO_eq` gives its value. -/
+@[irreducible] def GO (_h : CitedResults) : GraphIsoOracle := Bab16.babOracle
+
+/-- The value of `CitedResults.GO`. -/
+theorem GO_eq (h : CitedResults) : h.GO = Bab16.babOracle := by
+  unfold GO
+  rfl
+
+/-- The word-RAM code of graph isomorphism (`WordRAM/Bab16/WCode.lean`, `WordRAM.Bab16.babCode`:
+graph-iso-lean's closed program compiled by a verified compiler to an abstract machine, which the
+fixed program `WordRAM.Bab16.babProgram` runs on the word RAM), within
+`2^{c (log₂ (n + 2))^c}` instructions, `n = Γ.n + Δ.n`, with the computable constant
+`c = WordRAM.Bab16.babC`, transported along `GO_eq`. Irreducible, so that elaboration treats it as
+the former hypothesis and never unfolds the compiled program; `CG_eq` gives its value. -/
+@[irreducible] def CG (h : CitedResults) : GraphIsoCode h.GO :=
+  cast (congrArg GraphIsoCode (GO_eq h).symm) WordRAM.Bab16.babCode
+
+/-- The value of `CitedResults.CG`. -/
+theorem CG_eq (h : CitedResults) :
+    h.CG = cast (congrArg GraphIsoCode (GO_eq h).symm) WordRAM.Bab16.babCode := by
+  unfold CG
+  rfl
+
 /-- **The point filter of the final theorem** (Corollary 1, Level F): `pointFilterOf` (Lemma 10
 from [HM16] (proved), [GK00], [Rob24], the [KL90] and [LST26] oracles, the canonical labeling of
 [SW19]) under the guard `pfGuard` (`guardedPF`). -/
@@ -943,8 +980,8 @@ end RemainingCodes
 
 /-- **Theorem 1 on the word RAM from the cited results and the remaining codes.** Given the cited
 results `h` (the structural results [Rob24], [Col07] Theorem A and the consequences of the
-classification `h.cfsg` ([GK00], Schreier's conjecture, the Feit–Thompson theorem), the oracle of
-[Bab16] with its word-RAM code, the implemented algorithms with their codes, and the proved [HM16]
+classification `h.cfsg` ([GK00], Schreier's conjecture, the Feit–Thompson theorem); `h` also
+provides the implemented algorithms with their codes, [Bab16] included, and the proved [HM16]
 (`h.halasiMaroti`) and Jordan's theorem (`h.collins3`)) and the remaining
 pieces `R` (the codes of Steps 4 and 5 with instance-independent code parts, and the cost bound on
 the instances with `n = n'`), `CompactLatticeIsomorphismTheorem` holds, with the one program
@@ -960,8 +997,8 @@ theorem compactLatticeIsomorphismTheorem_of_cited (h : CitedResults) (R : Remain
     R.codes.codeData_subCodes_T5 R.c R.k R.bound
 
 /-- **Theorem 1 on the word RAM, propositional form**: if the cited results hold
-(`nonempty_citedResults_iff`) and, for every choice of the cited oracles and codes, the remaining
-codes exist, then `CompactLatticeIsomorphismTheorem` holds. -/
+(`nonempty_citedResults_iff`) and, for every proof of the cited results, the remaining codes
+exist, then `CompactLatticeIsomorphismTheorem` holds. -/
 theorem compactLatticeIsomorphismTheorem_of_nonempty (hC : Nonempty CitedResults)
     (hR : ∀ h : CitedResults, Nonempty (RemainingCodes h)) : CompactLatticeIsomorphismTheorem := by
   obtain ⟨h⟩ := hC

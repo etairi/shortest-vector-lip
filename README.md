@@ -17,14 +17,14 @@ theorem compactLatticeIsomorphismTheorem_of_citedResults (h : CitedResults) :
 ([`Main.lean`](ShortestVectorLIP/Main.lean); its axioms are `propext`, `Classical.choice` and
 `Quot.sound`). [`CitedResults`](ShortestVectorLIP/Final.lean) bundles the results that the
 paper cites rather than proves and that this repository does not prove either, each stated as
-close to its source as possible:
+close to its source as possible. They are all structural theorems on finite groups: every
+algorithm the paper cites is implemented (see below), so `CitedResults` is a proposition.
 
 - two structural theorems: [Rob24] (Theorem 1.2(i), the bound on the Fitting subgroup: a
   nilpotent normal subgroup of index at most `60^{n-1}` in finite linear groups without large
   alternating composition factors; its abelian form, Corollary 1.7, is not proved in full in
   [Rob24] and is not used), and [Col07] Theorem A (Jordan's theorem with index at most `(n + 1)!`
-  for `n ≥ 71`). Both depend on the classification of finite simple groups, as does [Bab16]
-  below;
+  for `n ≥ 71`). Both depend on the classification of finite simple groups;
 - three results on finite groups tied to the classification, bundled as `CFSGConsequences`
   ([`Cited/CFSGConsequences.lean`](ShortestVectorLIP/Cited/CFSGConsequences.lean)): [GK00]
   (finite nonabelian simple groups are 2-generated) and Schreier's conjecture (the outer
@@ -35,12 +35,13 @@ close to its source as possible:
   theorem for the groups of the catalog together with the classification it proves (as in
   AxiomMath/LeanEval-solutions), and [GK00] is proved in AxiomMath/CFSGCorollary. The optional
   CFSG build mode (see [Build](#build)) discharges Schreier's conjecture and the Feit–Thompson
-  theorem from AxiomMath/CFSG;
-- for the one cited algorithm left, [Bab16] (graph isomorphism), an executable oracle with its
-  specification together with a word-RAM code meeting a contract with the cited running time.
+  theorem from AxiomMath/CFSG.
 
-`compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses
-(`nonempty_citedResults_iff`).
+`compactLatticeIsomorphismTheorem_of_cited_unbundled` states them as separate hypotheses,
+`CFSGConsequences ∧ RobinsonBound ∧ CollinsTheoremA` (`nonempty_citedResults_iff`). So the
+hypotheses left are [Rob24], [Col07] Theorem A and `CFSGConsequences` ([GK00], Schreier's
+conjecture, the Feit–Thompson theorem) in the default build, and [Rob24], [Col07] Theorem A and
+[GK00] in the CFSG mode.
 
 [HM16] Theorem 1.1, which Lemma 9 uses, is proved for solvable groups:
 [`Groups/HM16/`](ShortestVectorLIP/Groups/HM16/) proves `HM16.halasiMaroti_holds : HalasiMaroti`
@@ -201,7 +202,47 @@ followed: its Case 1 claim is false for `k ≥ 2`, and
 the search instead. This algorithm uses no cited result. All five run on the word RAM
 ([`WordRAM/KL90/`](ShortestVectorLIP/WordRAM/KL90/)), each as one fixed program over the
 Schreier–Sims code, within `(c (s + 1))^c` instructions (the constants are computable terms read
-off the proofs in the same way). Everything else is proved:
+off the proofs in the same way).
+
+Graph isomorphism, which the paper cites from [Bab16] for Step 1 of `Shell_D` (isomorphism of
+vertex-colored graphs, within `2^{c ⌊log₂ (n + 2)⌋^c}` instructions for `n` vertices in all), is
+implemented with the vendored graph-iso-lean (see [Vendored code](#vendored-code)), a Lean
+formalization of Babai's quasipolynomial algorithm in an explicit cost language. graph-iso-lean
+does not use the classification of finite simple groups: it uses Pyber's CFSG-free form of the
+lemma on alternating quotients (Babai's Lemma 8.2.4) and a logarithmic-squared transitivity
+bound proved without Wielandt's theory in place of Cameron's theorem, and its bound has exponent
+8, `2^{c (⌊log₂ n⌋ + 1)^8}`; the contract only asks for some constant `c`. The implementation has
+three steps:
+
+- [`Bab16/`](ShortestVectorLIP/Bab16/) reduces colored graphs to graph-iso-lean's string
+  isomorphism. It encodes the two graphs as strings on the points that graph-iso-lean's graph
+  entry uses (one per vertex and one per ordered pair), and writes at each vertex point a color
+  key, the index of the color's first occurrence. The lift of `Sym(n)` never maps a vertex point
+  to a pair point, so string isomorphism becomes exactly colored-graph isomorphism. With
+  graph-iso-lean's unconditional headline `mainSolve_final`, this gives a closed program
+  `babEntry` of its cost language computing the oracle `babOracle` within cost
+  `2^{c (⌊log₂ n⌋ + 1)^8}`, `n = Γ.n + Δ.n` (`babEntry_runs`).
+- A verified compiler translates the closed program into an abstract machine with an explicit
+  environment and return stack (`amCode`, `WordRAM/Bab16/AM*.lean`). Every run of the
+  cost-language semantics is simulated by a run of the machine whose weight is linear in the cost
+  (`amCode_sim`), and a run of weight `W` keeps numbers below `2^B` below `2^{B + W}`
+  (`Steps.bnd`).
+- A word-RAM interpreter loop (`WordRAM/Bab16/W*.lean`) dispatches on the machine's label through
+  a balanced tree over the compiled instructions and runs each instruction, the 27 primitives
+  included, on multi-word data (`step_sim`, `amLoop_sim`). With the conversion of the two input
+  graphs (`glueC_spec`), this gives `babCode : GraphIsoCode babOracle` (`WordRAM/Bab16/WCode.lean`),
+  which `CitedResults.CG` supplies.
+
+Every lemma about the machine is proved for an arbitrary compiled program and only instantiated at
+the compiled program `babAM`, which is never evaluated, not even by the kernel (it is far too
+large: merely counting the nodes of the closed solver in the kernel took minutes and tens of GB).
+The time constant `babC` of `babCode` is a computable term, built from the constant of
+`babAM_runs` (read off its proof by `extract_witness`, see *Computability* below) and from static
+quantities of `babAM`.
+`CitedResults.GO` and `CitedResults.CG` are irreducible definitions with value lemmas `GO_eq`,
+`CG_eq`, so that no proof downstream unfolds them. This uses no cited result.
+
+Everything else is proved:
 
 | Layer | Content |
 | --- | --- |
@@ -268,9 +309,10 @@ theorem compactLatticeIsomorphismTheorem_of_citedCore (h : CitedResultsCore)
 
 What remains a hypothesis:
 
-- `CitedResultsCore`: [Rob24], [Col07] Theorem A, and the oracle of [Bab16] with its word-RAM
-  code. These are not consequences of the classification that AxiomMath proves. ([HM16] is a
-  hypothesis of neither build: it is proved for solvable groups, see [Status](#status).)
+- `CitedResultsCore`: [Rob24] and [Col07] Theorem A. These are not consequences of the
+  classification that AxiomMath proves. ([HM16] is a hypothesis of neither build: it is proved
+  for solvable groups, see [Status](#status). Neither is any cited algorithm: all are implemented,
+  [Bab16] without the classification.)
 - [GK00]. AxiomMath proves it in
   [AxiomMath/CFSGCorollary](https://github.com/AxiomMath/CFSGCorollary), which is not yet on
   Lean v4.36.0.
@@ -336,14 +378,15 @@ The conventions are explicit in the module:
   operations.
 
 **Computability.** Every definition that carries word-RAM code, up to the final program
-`RemainingCodes.program`, is computable for Lean's code generator (it is a function of the cited
-results `h`, whose [Bab16] code is still a hypothesis). The time constants of the [SW19], [KL90]
-and [LST26] codes are read off the existence proofs of their bounds by the command
+`RemainingCodes.program`, is computable for Lean's code generator (the cited results `h` it takes
+are only proofs of propositions, so no code depends on them). The time constants of the [SW19],
+[KL90], [LST26] and [Bab16] codes are read off the existence proofs of their bounds by the command
 `extract_witness` ([`Tools/ExtractWitness.lean`](ShortestVectorLIP/Tools/ExtractWitness.lean)),
 which emits an ordinary definition and its specification theorem, both checked by the kernel. These
 constants are machine-generated terms, not readable numerals. Those of the four [KL90] codes are too
 large for Lean's runtime to evaluate; at the Schreier–Sims code, `⌊log₂ c⌋` is 20645 for [SW19]
-and 2192 for [LST26]. They say nothing about the constants hidden in the paper's `O(·)`. The
+and 2192 for [LST26]. The [Bab16] constant also reads static quantities of the compiled program,
+which no proof evaluates. They say nothing about the constants hidden in the paper's `O(·)`. The
 Jordan constant is the explicit `Σ_{i<71} 25^{i²} + 2`. Generic code builders whose cost facts
 were given only as propositions would need a choice of the constant, so the codes are built from
 the instantiated facts instead. The constants `c` and `k` of the headline statement are still
@@ -444,6 +487,8 @@ every declaration of the vendored graph-iso-lean modules, and first for its head
 | [WordRAM/KL90/](ShortestVectorLIP/WordRAM/KL90/) (96 files) | The [KL90] and [LST26] algorithms on the word RAM: `radQuotCodeCited` (P16(i), `CitedResults.CP`), `SocleW.kl90SocleCodeC` (P15(i), `CitedResults.C15`), `ChiefW.kl90ChiefSeriesCodeC` (P11(iii), `CitedResults.C11`), `p6CodeOf` (P6(i), `CitedResults.C6`) and `kl90RepCode` ([LST26], `CitedResults.CQ`), each one fixed program within `(c (s + 1))^c` instructions |
 | [Cost/Heights.lean](ShortestVectorLIP/Cost/Heights.lean) | Heights and Lemma 1's bounds |
 | [WordRAM/LinAlg/](ShortestVectorLIP/WordRAM/LinAlg/) `Bareiss`, `RatSolve`, `RatVec`, `Proj`; [WordRAM/Bignum/Rat.lean](ShortestVectorLIP/WordRAM/Bignum/Rat.lean); [WordRAM/IO.lean](ShortestVectorLIP/WordRAM/IO.lean) | Word-RAM rationals, linear algebra and input/output |
+| [Bab16/](ShortestVectorLIP/Bab16/) `ColoredEntry`, `Oracle` | [Bab16] at Level F through graph-iso-lean: the colored entry `babEntry` in graph-iso-lean's cost language (color keys at the vertex points of the string encoding, `iso_cStr`), the input `babInput`, the oracle `babOracle : GraphIsoOracle` (correct on all colored graphs) and `babEntry_runs` (cost `2^{c (⌊log₂ n⌋ + 1)^8}`, from `GraphIso.Wielandt.mainSolve_final`); `CitedResults.GO` |
+| [WordRAM/Bab16/](ShortestVectorLIP/WordRAM/Bab16/) (20 files, `WCode`) | [Bab16] on the word RAM: the abstract machine (`AM`), the verified compiler from the cost language (`AMCompile`, `amCode_sim` in `AMSim`, size bounds in `AMSize`), the compiled program `babAM` (`AMBab`, never evaluated), the word-RAM interpreter (representations, the 27 primitives, `step_sim`, the dispatch tree and `amLoop_sim`), the input conversion (`glueC_spec`), and `babCode : GraphIsoCode babOracle` with the computable constant `babC`; `CitedResults.CG` |
 | [Tools/ExtractWitness.lean](ShortestVectorLIP/Tools/ExtractWitness.lean) | `extract_witness`: the witness of an existence proof as a computable definition with its specification theorem (both kernel-checked); used for the time constants of the cited codes |
 | [Final.lean](ShortestVectorLIP/Final.lean), [FinalCompose.lean](ShortestVectorLIP/FinalCompose.lean), [FinalCompose2.lean](ShortestVectorLIP/FinalCompose2.lean) | `CitedResults`, the guarded oracles, the reduction of Theorem 1 to the remaining codes and their costs |
 | [Main.lean](ShortestVectorLIP/Main.lean) | **Theorem 1 on the word RAM from the cited results** |
@@ -469,9 +514,10 @@ have no hypotheses beyond valid input, and their only axioms are `propext`, `Cla
   unused-tactic linter reports); no statement, definition or program changed. Each modified file
   starts with a one-line comment saying so, and [`GraphIsoLean/NOTICE`](GraphIsoLean/NOTICE) lists
   them. All other files are unchanged.
-- **Use:** only for [Bab16], to replace the cited graph-isomorphism oracle and its word-RAM code.
-  Only `ShortestVectorLIP/Bab16/` and `ShortestVectorLIP/WordRAM/Bab16/` may import `GraphIso.*`;
-  at present nothing in `ShortestVectorLIP` does, and [Bab16] is still a cited result.
+- **Use:** only for [Bab16]: it replaces the cited graph-isomorphism oracle and its word-RAM code
+  (see [Status](#status)), so [Bab16] is not a hypothesis. Only `ShortestVectorLIP/Bab16/` and
+  `ShortestVectorLIP/WordRAM/Bab16/` may import `GraphIso.*` (`docs/tools/build-check.sh` checks
+  this); the rest of `ShortestVectorLIP` reaches it through `WordRAM/Bab16/WCode.lean`.
 
 ## Dependencies and Licensing
 

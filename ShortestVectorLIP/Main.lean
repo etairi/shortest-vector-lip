@@ -11,23 +11,21 @@ constants `c` and `k > 0`, computes on every instance with positive definite Gra
 every word size `w ≥ k (n + ⌊log₂ b⌋ + 1)`, a correct compact answer for the isometry problem,
 within `2^{c n} (b + 1)^c` instructions.
 
-The only hypotheses are the cited results of the paper, bundled in `CitedResults` (`Final.lean`):
-the structural theorems [Rob24] and [Col07] Theorem A; the three results on finite groups tied to
-the classification of finite simple groups, bundled in `CFSGConsequences`
+The only hypotheses are the cited results of the paper, bundled in `CitedResults` (`Final.lean`),
+and they are all structural theorems on finite groups: [Rob24] and [Col07] Theorem A, and the
+three results tied to the classification of finite simple groups, bundled in `CFSGConsequences`
 (`Cited/CFSGConsequences.lean`: [GK00], Schreier's conjecture and the Feit–Thompson theorem, all
 proved in AxiomMath's CFSG libraries; the CFSG build mode, `ShortestVectorLIPWithCFSG`, discharges
-the last two); and, for the one cited algorithm left, graph isomorphism ([Bab16]), an oracle with
-its specification and a word-RAM code meeting its contract. `nonempty_citedResults_iff` unbundles
-them. [HM16] Theorem 1.1, which Lemma 9 uses for solvable groups, is proved for them
+the last two). `nonempty_citedResults_iff` unbundles them. No cited algorithm is among them.
+[HM16] Theorem 1.1, which Lemma 9 uses for solvable groups, is proved for them
 (`HM16.halasiMaroti_holds`, `Groups/HM16/`, after Halasi–Maróti, Seress 1996, Suprunenko,
 Manz–Wolf, Gluck–Manz, Pálfy and Halasi–Podoski), so it is not among them. Jordan's theorem
 [Col07, Corollary 3], which Lemma 12 uses with [Col07, Theorem A], is proved with Müller's bound
-`25^{n²}` (`collinsCorollary3_holds`, `Groups/Jordan.lean`), so it is not among them. Eleven
+`25^{n²}` (`collinsCorollary3_holds`, `Groups/Jordan.lean`), so it is not among them. All twelve
 algorithms the paper cites are implemented instead, so they are not among them either:
-constructive membership in permutation
-groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after Knuth, with its word-RAM code
-`WordRAM/Groups/SchreierSimsW*.lean`), the Hermite normal form of [KB79]
-(`Algorithm/HNFMod.lean`, computed modulo the determinant, with its word-RAM code
+constructive membership in permutation groups (`Algorithm/SchreierSims.lean`, Schreier–Sims after
+Knuth, with its word-RAM code `WordRAM/Groups/SchreierSimsW*.lean`), the Hermite normal form of
+[KB79] (`Algorithm/HNFMod.lean`, computed modulo the determinant, with its word-RAM code
 `WordRAM/Lattice/HNFModW*.lean`), factoring over `ℚ` by the algorithm of [LLL82]
 (`Algorithm/FactorLLL82.lean`, with `LLL/`, `Factoring/` and the word-RAM code
 `WordRAM/FactorLLL82/`), the Voronoi-relevant vectors by the algorithm of [MV13]
@@ -39,9 +37,12 @@ the canonical labeling of hereditarily finite objects by the algorithm of [SW19]
 four quotient-group algorithms of [KL90] that Lemmas 9 and 10 use, P16(i) (the solvable radical),
 P15(i) (the socle), P11(iii) (a chief series) and P6(i) (centralizers), after Luks 1987 and 1993
 (`Algorithm/KL90/`, with the word-RAM codes `WordRAM/KL90/`; P16(i), P15(i) and P11(iii) use
-Schreier's conjecture and the Feit–Thompson theorem), and the minimal-degree representation of a
+Schreier's conjecture and the Feit–Thompson theorem), the minimal-degree representation of a
 simple quotient, [LST26, Thm. 2.11] (`Algorithm/KL90/RepOracle.lean`, with the word-RAM code
-`WordRAM/KL90/RepW10.lean`).
+`WordRAM/KL90/RepW10.lean`), and isomorphism of vertex-colored graphs, [Bab16]
+(`Bab16/Oracle.lean`: the quasipolynomial algorithm of the vendored graph-iso-lean, which does
+not use the classification, as a closed program of its cost language; compiled by a verified
+compiler to an abstract machine and run on the word RAM by `WordRAM/Bab16/`).
 The Kovács–Praeger bound [KP89] is not among them: the abelian-section bound of Lemma 12 is
 proved, in the weaker form `|U/V| ≤ |ker σ| · 2^m` that Lemma 14 uses (`card_quotient_le_two_pow`,
 `Groups/AbelianQuotientBound.lean`). [KP89] itself is also proved (`kovacsPraeger`,
@@ -87,24 +88,23 @@ theorem compactLatticeIsomorphismTheorem_of_nonempty_citedResults (h : Nonempty 
   h.elim compactLatticeIsomorphismTheorem_of_citedResults
 
 /-- **Theorem 1 of the paper on the word RAM, with the cited results as separate hypotheses**: the
-structural theorems ([Rob24], [Col07] Theorem A, and `CFSGConsequences`: [GK00], Schreier's
-conjecture, the Feit–Thompson theorem) and an oracle for graph isomorphism ([Bab16]) together with
-a word-RAM code meeting its contract. Constructive membership, the Hermite normal
-form, factoring over `ℚ`, the Voronoi-relevant vectors, the smallest shrunk subspace, the
-canonical labeling of hereditarily finite objects, the four [KL90] quotient-group algorithms
-(P16(i), P15(i), P11(iii), P6(i)) and the minimal-degree representation of a simple quotient
-([LST26]) are implemented, not assumed (`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`,
-`CitedResults.CH`, `CitedResults.FO`, `CitedResults.CF`, `CitedResults.VO`, `CitedResults.CV`,
-`CitedResults.SO`, `CitedResults.CS`, `CitedResults.CL`, `CitedResults.CLC`, `CitedResults.P16`,
-`CitedResults.CP`, `CitedResults.O15`, `CitedResults.C15`, `CitedResults.O11`,
-`CitedResults.C11`, `CitedResults.O6`, `CitedResults.C6`, `CitedResults.OL`, `CitedResults.CQ`),
-[HM16] Theorem 1.1 for solvable groups is proved (`HM16.halasiMaroti_holds`), and Jordan's
-theorem [Col07, Corollary 3] is proved (`collinsCorollary3_holds`, with Müller's bound
-`25^{n²}`). -/
+structural theorems [Rob24], [Col07] Theorem A, and `CFSGConsequences` ([GK00], Schreier's
+conjecture, the Feit–Thompson theorem). Every algorithm the paper cites is implemented, not
+assumed: constructive membership, the Hermite normal form, factoring over `ℚ`, the
+Voronoi-relevant vectors, the smallest shrunk subspace, the canonical labeling of hereditarily
+finite objects, the four [KL90] quotient-group algorithms (P16(i), P15(i), P11(iii), P6(i)), the
+minimal-degree representation of a simple quotient ([LST26]) and graph isomorphism ([Bab16])
+(`CitedResults.MO`, `CitedResults.MC`, `CitedResults.O`, `CitedResults.CH`, `CitedResults.FO`,
+`CitedResults.CF`, `CitedResults.VO`, `CitedResults.CV`, `CitedResults.SO`, `CitedResults.CS`,
+`CitedResults.CL`, `CitedResults.CLC`, `CitedResults.P16`, `CitedResults.CP`,
+`CitedResults.O15`, `CitedResults.C15`, `CitedResults.O11`, `CitedResults.C11`,
+`CitedResults.O6`, `CitedResults.C6`, `CitedResults.OL`, `CitedResults.CQ`, `CitedResults.GO`,
+`CitedResults.CG`). [HM16] Theorem 1.1 for solvable groups is proved
+(`HM16.halasiMaroti_holds`), and Jordan's theorem [Col07, Corollary 3] is proved
+(`collinsCorollary3_holds`, with Müller's bound `25^{n²}`). -/
 theorem compactLatticeIsomorphismTheorem_of_cited_unbundled
-    (hS : CFSGConsequences ∧ RobinsonBound ∧ CollinsTheoremA)
-    (hB : ∃ O : GraphIsoOracle, Nonempty (GraphIsoCode O)) :
+    (hS : CFSGConsequences ∧ RobinsonBound ∧ CollinsTheoremA) :
     CompactLatticeIsomorphismTheorem :=
-  compactLatticeIsomorphismTheorem_of_nonempty_citedResults (nonempty_citedResults_iff.2 ⟨hS, hB⟩)
+  compactLatticeIsomorphismTheorem_of_nonempty_citedResults (nonempty_citedResults_iff.2 hS)
 
 end ShortestVectorLIP
