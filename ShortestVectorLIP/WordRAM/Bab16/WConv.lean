@@ -1,6 +1,7 @@
 import ShortestVectorLIP.WordRAM.Bab16.WWalk
 import ShortestVectorLIP.WordRAM.Bignum.Shift
 import ShortestVectorLIP.WordRAM.Bignum.Compare
+import CslibFrontier.Computability.WordRAM.SymbolicExec.Call
 
 /-!
 # [Bab16], route A, stage 2: words and blocks
@@ -25,6 +26,13 @@ namespace ShortestVectorLIP.WordRAM.Bab16
 
 open Cslib.WordRAM Cslib.WordRAM.Multiword GraphIso.Cost
 
+/-- Simplify the register and memory reads of a goal (with the given lemmas), then try `omega`. -/
+syntax "wfin" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| wfin) => `(tactic| ((try wram_simp) <;> (try omega)))
+  | `(tactic| wfin [$ls,*]) => `(tactic| ((try wram_simp [$ls,*]) <;> (try omega)))
+
 /-! ### The scratch bank -/
 
 /-- Bank register `0`. -/
@@ -38,10 +46,26 @@ abbrev k3 : Fin R := 3
 /-- Bank register `4`. -/
 abbrev k4 : Fin R := 4
 
+/-- The scratch bank of `k ≤ 16` registers: the registers `0, …, k - 1`. -/
+def bank {k : ℕ} (h : k ≤ R) : Fin k → Fin R := Fin.castLE h
+
+theorem bank_injective {k : ℕ} (h : k ≤ R) : (bank h).Injective := Fin.castLE_injective h
+
 /-- Registers from `16` on lie outside a bank of at most `16` registers. -/
 theorem bank_ne {k : ℕ} (h : k ≤ R) (hk : k ≤ 16) {j : Fin R} (hj : 16 ≤ j.val) (i : Fin k) :
-    natBank h i ≠ j :=
-  natBank_ne h (by omega) i
+    bank h i ≠ j := by
+  intro hij
+  have h1 := congrArg Fin.val hij
+  rw [bank, Fin.val_castLE] at h1
+  have := i.2
+  omega
+
+/-- A register from `16` on differs from every bank register. -/
+theorem ne_bank {j : Fin R} (hj : 16 ≤ j.val) (k : Fin R) (hk : k.val < 16 := by decide) :
+    j ≠ k := by
+  intro h
+  rw [h] at hj
+  omega
 
 /-! ### A block as a word -/
 
@@ -75,7 +99,8 @@ theorem toWordC_spec {w : ℕ} (hw : 2 ≤ w) {x : Data R} {N : ℕ} (hg : Glob 
   refine WP.name fun x₀ hx₀ => ?_
   have hI₀ : ToWordInv w p N x.mem x x₀ := by
     subst hx₀
-    refine ⟨rfl, by wram_simp [hp], by wram_simp, ?_, fun j h5 h6 h7 h8 => by wram_simp⟩
+    refine ⟨rfl, by wram_simp [hp], by wram_simp [le_refl], ?_,
+      fun j h5 h6 h7 h8 => by wram_simp⟩
     wram_simp
     exact ((Nat.div_eq_zero_iff_lt (Nat.pow_pos (by omega))).2
       (lt_radix_pow_digitLen hw N)).symm
@@ -109,27 +134,24 @@ theorem toWordC_spec {w : ℕ} (hw : 2 ≤ w) {x : Data R} {N : ℕ} (hg : Glob 
     wram_exec [hyp, hi, hym, hyb, hyv, hyo, haddr, hdig]
     refine ⟨⟨by wram_simp [hym], by wram_simp [hyp], by wram_simp; omega, ?_, ?_⟩, ?_⟩
     · wram_simp
-      rw [hsplit]
+      exact hsplit.symm
     · intro j h5 h6 h7 h8
       wram_simp [hyr j h5 h6 h7 h8]
     · wram_simp
       omega
+  have h07 : x₀.regs t7 = digitLen w N := by subst hx₀; wram_simp
   obtain ⟨y, hrun, ⟨hym, -, -, hyv, hyr⟩, hc⟩ := ExecWithin.loop_invariant
     (ToWordInv w p N x.mem x) (fun y => y.regs t7) hstep hI₀
+  rw [h07] at hrun
   have hyz : y.regs zero = 0 := by rw [hyr zero (by decide) (by decide) (by decide) (by decide), hz]
   have hy7 : y.regs t7 = 0 := by simp only [Cond.holds_lt, hyz] at hc; omega
-  refine WP.of_execWithin hrun ⟨?_, ?_, hym, fun j h5 h6 h7 h8 => hyr j h5 h6 h7 h8⟩
-  · subst hx₀
-    have : x.regs t7 = x.regs t7 := rfl
-    simp only [Data.set_regs] at *
-    wram_simp at *
-    omega
-  · rw [hyv, hy7, pow_zero, Nat.div_one]
+  refine WP.of_execWithin hrun ⟨by omega, ?_, hym, fun j h5 h6 h7 h8 => hyr j h5 h6 h7 h8⟩
+  rw [hyv, hy7, pow_zero, Nat.div_one]
 
 /-! ### A word as a block -/
 
 /-- The bank map of `NatOfWord`. -/
-abbrev bank10 : Fin 10 → Fin R := natBank (by decide)
+abbrev bank10 : Fin 10 → Fin R := bank (by decide)
 
 /-- The word in `t9` as a fresh block at the frontier, its address in `t8`. -/
 def ofWordC : Code .standard R := ram[
@@ -151,15 +173,24 @@ theorem ofWordC_spec {w : ℕ} (hw : 2 ≤ w) {x : Data R} {v : ℕ} (hg : Glob 
   have hd3 := digitLen_le_three hw hfitv
   unfold ofWordC
   wram_exec [hv, hb, hf]
-  wram_call (NatOfWord.exec hw (B := .standard) _ (f := f)
-    (by wram_simp [hb]) (by wram_simp [hf]) (by wram_simp [hv]; exact hfitv)
-    (by wram_simp [hv]; exact hfit.of_le (by unfold NatOfWord.alloc; omega)))
-    renamed (natBank_injective (k := 10) (n := R) (by decide)) with
+  refine WP.name fun y₁ hy₁ => ?_
+  have em₁ : y₁.mem = x.mem := by subst hy₁; rfl
+  wram_call (NatOfWord.exec hw (y₁.comap bank10) (f := f)
+    (by show y₁.regs k1 = radix w; subst hy₁; wram_simp)
+    (by show y₁.regs k2 = f; subst hy₁; wram_simp)
+    (by show Fits w (y₁.regs k0); subst hy₁; wram_simp; exact hfitv)
+    (by show Fits w (f + NatOfWord.alloc (digitLen w (y₁.regs k0)))
+        subst hy₁; wram_simp; exact hfit.of_le (by unfold NatOfWord.alloc; omega)))
+    renamed (bank_injective (k := 10) (by decide)) with
     y ⟨⟨hres, hH, hlo, hhi, hmem, -, -⟩, hout⟩
-  wram_simp [hv] at hres hH hlo hhi
-  wram_exec [hres, hlo]
+  have hk0 : y₁.regs (bank10 NatOfWord.vv) = v := by show y₁.regs k0 = v; subst hy₁; wram_simp
+  rw [hk0] at hH hlo hhi ⊢
+  replace hres : y.regs k3 = f := hres
+  replace hlo : blockEnd w f v ≤ y.regs k2 := hlo
+  replace hhi : y.regs k2 ≤ f + NatOfWord.alloc (digitLen w v) := hhi
+  wram_exec [hres]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · unfold NatOfWord.time at *
+  · unfold NatOfWord.time
     omega
   · wram_simp [hres]
   · wram_simp
@@ -171,14 +202,18 @@ theorem ofWordC_spec {w : ℕ} (hw : 2 ≤ w) {x : Data R} {v : ℕ} (hg : Glob 
     unfold NatOfWord.alloc at hhi
     omega
   · intro a ha
-    wram_simp [hmem a ha]
+    wram_simp [hmem a ha, em₁]
   · intro j hj h8 hfr
-    wram_simp [hout j (bank_ne (by decide) (by decide) hj)]
+    have h1 := hout j (bank_ne (by decide) (by decide) hj)
+    have e0 := ne_bank hj k0
+    have e1 := ne_bank hj k1
+    have e2 := ne_bank hj k2
+    wram_simp [h1, hy₁]
 
 /-! ### Comparison -/
 
 /-- The bank map of `NatCmp`. -/
-abbrev bank12 : Fin 12 → Fin R := natBank (by decide)
+abbrev bank12 : Fin 12 → Fin R := bank (by decide)
 
 /-- The comparison code of the blocks at `k0` and `k1` in `t8`: `0` if the first is smaller, `1`
 if they are equal, `2` otherwise. -/
@@ -200,18 +235,28 @@ theorem cmpC_spec {w : ℕ} (hw : 2 ≤ w) {x : Data R} {A B : ℕ}
   rw [hpB] at hB
   unfold cmpC
   wram_exec
-  wram_call (NatCmp.exec hw (B := .standard) _ (A := A) (B := B)
-    (by wram_simp [hpA]; exact hA.1) (by wram_simp [hpB]; exact hB.1)
-    (by wram_simp [hpA]; exact hfit.of_le hA.2) (by wram_simp [hpB]; exact hfit.of_le hB.2))
-    renamed (natBank_injective (k := 12) (n := R) (by decide)) with
+  refine WP.name fun y₁ hy₁ => ?_
+  have em₁ : y₁.mem = x.mem := by subst hy₁; rfl
+  wram_call (NatCmp.exec hw (y₁.comap bank12) (A := A) (B := B)
+    (by show Holds w y₁.mem (y₁.regs k0) A; rw [em₁]; subst hy₁; wram_simp [hpA]; exact hA.1)
+    (by show Holds w y₁.mem (y₁.regs k1) B; rw [em₁]; subst hy₁; wram_simp [hpB]; exact hB.1)
+    (by show Fits w (blockEnd w (y₁.regs k0) A); subst hy₁; wram_simp [hpA]
+        exact hfit.of_le hA.2)
+    (by show Fits w (blockEnd w (y₁.regs k1) B); subst hy₁; wram_simp [hpB]
+        exact hfit.of_le hB.2))
+    renamed (bank_injective (k := 12) (by decide)) with
     y ⟨⟨hord, hmem, -, -, -, -⟩, hout⟩
+  replace hord : y.regs k4 = (if A < B then 0 else if A = B then 1 else 2) := hord
   wram_exec [hord]
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold NatCmp.time
     omega
   · wram_simp [hord]
-  · wram_simp [hmem]
+  · wram_simp [hmem, em₁]
   · intro j hj h8
-    wram_simp [hout j (bank_ne (by decide) (by decide) hj)]
+    have h1 := hout j (bank_ne (by decide) (by decide) hj)
+    have e2 := ne_bank hj k2
+    have e3 := ne_bank hj k3
+    wram_simp [h1, hy₁]
 
 end ShortestVectorLIP.WordRAM.Bab16

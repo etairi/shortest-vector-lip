@@ -1113,6 +1113,15 @@ import ShortestVectorLIP.WordRAM.Bab16.AMCompile
 import ShortestVectorLIP.WordRAM.Bab16.AMSim
 import ShortestVectorLIP.WordRAM.Bab16.AMSize
 import ShortestVectorLIP.WordRAM.Bab16.AMBab
+import ShortestVectorLIP.WordRAM.Bab16.WRepr
+import ShortestVectorLIP.WordRAM.Bab16.WWalk
+import ShortestVectorLIP.WordRAM.Bab16.WConv
+import ShortestVectorLIP.WordRAM.Bab16.WPrimA
+import ShortestVectorLIP.WordRAM.Bab16.WPrimB
+import ShortestVectorLIP.WordRAM.Bab16.WPrimC
+import ShortestVectorLIP.WordRAM.Bab16.WPrimD
+import ShortestVectorLIP.WordRAM.Bab16.WPrim
+import ShortestVectorLIP.WordRAM.Bab16.WStep
 
 /-!
 # ShortestVectorLIP
