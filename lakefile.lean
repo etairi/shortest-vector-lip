@@ -1057,6 +1057,13 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Groups.HM16.LargeP.Symplectic.MonoTwo,
     `ShortestVectorLIP.Groups.HM16.Theorem,
     `ShortestVectorLIP.Tools.ExtractWitness,
+    `ShortestVectorLIP.Bab16.ColoredEntry,
+    `ShortestVectorLIP.Bab16.Oracle,
+    `ShortestVectorLIP.WordRAM.Bab16.AM,
+    `ShortestVectorLIP.WordRAM.Bab16.AMCompile,
+    `ShortestVectorLIP.WordRAM.Bab16.AMSim,
+    `ShortestVectorLIP.WordRAM.Bab16.AMSize,
+    `ShortestVectorLIP.WordRAM.Bab16.AMBab,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

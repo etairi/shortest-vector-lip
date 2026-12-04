@@ -1106,6 +1106,13 @@ import ShortestVectorLIP.Groups.HM16.LargeP.Symplectic.Q5Cert
 import ShortestVectorLIP.Groups.HM16.LargeP.Symplectic.MonoTwo
 import ShortestVectorLIP.Groups.HM16.Theorem
 import ShortestVectorLIP.Tools.ExtractWitness
+import ShortestVectorLIP.Bab16.ColoredEntry
+import ShortestVectorLIP.Bab16.Oracle
+import ShortestVectorLIP.WordRAM.Bab16.AM
+import ShortestVectorLIP.WordRAM.Bab16.AMCompile
+import ShortestVectorLIP.WordRAM.Bab16.AMSim
+import ShortestVectorLIP.WordRAM.Bab16.AMSize
+import ShortestVectorLIP.WordRAM.Bab16.AMBab
 
 /-!
 # ShortestVectorLIP
