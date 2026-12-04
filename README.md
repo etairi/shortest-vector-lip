@@ -233,7 +233,8 @@ lake build
 
 The default target checks every proof module, the root module
 [`ShortestVectorLIP.lean`](ShortestVectorLIP.lean), which imports all of them, and
-[`Audit.lean`](ShortestVectorLIP/Audit.lean). Mathlib's cache supplies precompiled Mathlib;
+[`Audit.lean`](ShortestVectorLIP/Audit.lean). It also builds the vendored graph-iso-lean library
+and its audit (see [Vendored code](#vendored-code)). Mathlib's cache supplies precompiled Mathlib;
 the needed cslib and cslib-frontier modules are compiled locally.
 
 This default build does not depend on the classification of finite simple groups (CFSG): the
@@ -338,7 +339,9 @@ The conventions are explicit in the module:
 
 [`Audit.lean`](ShortestVectorLIP/Audit.lean) recursively checks every declaration in the
 `ShortestVectorLIP` namespace and rejects any axiom other than `propext`, `Classical.choice`
-and `Quot.sound`.
+and `Quot.sound`. [`GraphIsoLeanAudit.lean`](GraphIsoLean/GraphIsoLeanAudit.lean) does the same for
+every declaration of the vendored graph-iso-lean modules, and first for its headline theorems
+`GraphIso.Wielandt.giSolve_final`, `gi_simpleGraph_final` and `mainSolve_final`.
 
 ## Module Organization
 
@@ -432,6 +435,29 @@ and `Quot.sound`.
 | [ShortestVectorLIP.lean](ShortestVectorLIP.lean) | Root module: imports every module of the library |
 | [Audit.lean](ShortestVectorLIP/Audit.lean) | Recursive axiom audit (imports the root module) |
 
+## Vendored code
+
+[`GraphIsoLean/`](GraphIsoLean/) vendors part of
+[graph-iso-lean](https://github.com/troyjlee/graph-iso-lean) at commit
+`70d55e26b7fbf8a8725b5faf65c3372a2aa5c26a` (Apache-2.0): a Lean formalization of Babai's
+quasipolynomial-time graph isomorphism algorithm in an explicit cost language. It is CFSG-free: its
+headline theorems (`GraphIso.Wielandt.giSolve_final`, `gi_simpleGraph_final`, `mainSolve_final`)
+have no hypotheses beyond valid input, and their only axioms are `propext`, `Classical.choice` and
+`Quot.sound`.
+
+- **What:** the 281 modules of the import closure of `GraphIso.Wielandt.Final`, under upstream's
+  module names (`GraphIso.*`) and with upstream's module system, built as the separate library
+  `GraphIsoLean` (`srcDir := "GraphIsoLean"`).
+- **Modifications:** 22 files were ported to Lean v4.36.0 and Mathlib `fc4f59e` (three imports
+  that Mathlib no longer provides transitively, a changed lemma signature, a name made ambiguous by
+  core Lean, a rewrite that needs its predicate, two deprecated lemmas, and tactics that the
+  unused-tactic linter reports); no statement, definition or program changed. Each modified file
+  starts with a one-line comment saying so, and [`GraphIsoLean/NOTICE`](GraphIsoLean/NOTICE) lists
+  them. All other files are unchanged.
+- **Use:** only for [Bab16], to replace the cited graph-isomorphism oracle and its word-RAM code.
+  Only `ShortestVectorLIP/Bab16/` and `ShortestVectorLIP/WordRAM/Bab16/` may import `GraphIso.*`;
+  at present nothing in `ShortestVectorLIP` does, and [Bab16] is still a cited result.
+
 ## Dependencies and Licensing
 
 cslib-frontier is pinned to commit `8d2c13693386a60dd7ea085d3fb64f1fde9bd17f`; it supplies the
@@ -446,4 +472,7 @@ revisions as this repository's. The proof of Schreier's conjecture in
 [`ShortestVectorLIPWithCFSG/Schreier.lean`](ShortestVectorLIPWithCFSG/Schreier.lean) follows
 `outer_solvable` of AxiomMath/LeanEval-solutions (Apache-2.0).
 
-This repository is licensed under Apache License 2.0; see [`LICENSE`](LICENSE).
+This repository is licensed under Apache License 2.0; see [`LICENSE`](LICENSE). The vendored
+graph-iso-lean files in [`GraphIsoLean/GraphIso/`](GraphIsoLean/GraphIso/) are Copyright the
+graph-iso-lean authors and licensed under Apache License 2.0; see
+[`GraphIsoLean/LICENSE`](GraphIsoLean/LICENSE) and [`GraphIsoLean/NOTICE`](GraphIsoLean/NOTICE).

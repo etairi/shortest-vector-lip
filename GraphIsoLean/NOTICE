@@ -1,0 +1,76 @@
+graph-iso-lean (vendored)
+=========================
+
+The directory GraphIsoLean/GraphIso/ contains source files of graph-iso-lean,
+
+  https://github.com/troyjlee/graph-iso-lean
+  commit 70d55e26b7fbf8a8725b5faf65c3372a2aa5c26a (2026-10-29)
+
+Copyright the graph-iso-lean authors. Licensed under the Apache License, Version 2.0; a copy of
+the license is in GraphIsoLean/LICENSE (upstream's LICENSE, unchanged).
+
+What is included
+----------------
+
+Only the 281 modules in the import closure of GraphIso.Wielandt.Final are included, under their
+upstream module names: upstream's lean/GraphIso/X.lean is GraphIsoLean/GraphIso/X.lean here.
+Upstream's other files (among them lean/GraphIso.lean, GraphIso/TM, GraphIso/Palomar,
+GraphIsoChecks, Challenge.lean, Solution.lean and the build configuration) are not included.
+
+Modifications
+-------------
+
+Upstream builds with Lean v4.35.0-rc2 and Mathlib 065356127b. The 22 files below were modified to
+build without errors or warnings with Lean v4.36.0 and Mathlib fc4f59e577 (Mathlib's v4.36.0 tag).
+Each of them starts with the comment line
+
+  -- Modified from troyjlee/graph-iso-lean @ 70d55e2 for Lean v4.36.0 / Mathlib fc4f59e.
+
+The edits only port the code: no statement, definition or program was changed. The tactic edits
+remove only what the unused-tactic linter of Mathlib fc4f59e reports as having no effect: an
+`all_goals` acting on a single goal (dropped, keeping its tactic; where it wrapped `first | ...`,
+only the alternative that succeeds is kept), a `try` around a tactic that always succeeds
+(dropped), and `first` alternatives that never succeed or never run (dropped; a final `| skip`
+alternative, which never changes the goal, became a `try` in front of `first`).
+
+  GraphIso/Certificates/Cases.lean           deprecated lemma replaced (`smul_apply`)
+  GraphIso/CertProg/Cert.lean                deprecated lemma replaced (`Set.eq_empty_of_subset`)
+  GraphIso/Coherent/ListProg.lean            single-goal `all_goals` dropped (5 sites)
+  GraphIso/Giant/Case1.lean                  Mathlib import added; `rw [Set.mem_ofPred_eq]`
+                                             given its predicate
+  GraphIso/Graph/Subsets.lean                `try` dropped
+  GraphIso/Main/DynSeq.lean                  single-goal `all_goals` dropped; `first`
+                                             alternatives that never succeed or never run
+                                             dropped (3 sites)
+  GraphIso/Main/M2bLoop.lean                 single-goal `all_goals first` reduced to the
+                                             succeeding alternative
+  GraphIso/Main/M5Restrict.lean              single-goal `all_goals first` reduced to the
+                                             succeeding alternative
+  GraphIso/Main/SharpWork.lean               single-goal `all_goals` dropped (6 sites); `try`
+                                             dropped (2 sites)
+  GraphIso/Main/SimsM4.lean                  single-goal `all_goals` dropped (2 sites)
+  GraphIso/Programs/List.lean                single-goal `all_goals` dropped (3 sites)
+  GraphIso/Pyber/CompA.lean                  Mathlib import added
+  GraphIso/Reductions/RestrictionProg.lean   single-goal `all_goals first` reduced to the
+                                             succeeding alternative
+  GraphIso/Reductions/SequentialProg.lean    single-goal `all_goals` dropped
+  GraphIso/SoJProg/DLTest.lean               single-goal `all_goals` dropped
+  GraphIso/SoJProg/WLSets.lean               `code` qualified as `SplitJohnson.code` (3 sites;
+                                             core Lean now has a root-level `code`)
+  GraphIso/SoJTree/Frame.lean                `code` qualified (2 sites); `first` alternatives
+                                             that never succeed dropped
+  GraphIso/SoJTree/StepProg.lean             `Nat.pow_pred_clog_lt_self` takes the base
+                                             explicitly (2 sites); unused `first` alternatives
+                                             dropped (2 `trivial`, 2 `skip`)
+  GraphIso/SoJTree/Trees.lean                `try` dropped
+  GraphIso/SplitJohnson/BipartiteCount.lean  `Nat.pow_pred_clog_lt_self` takes the base explicitly
+  GraphIso/Toolkit/Labels.lean               single-goal `all_goals` dropped (3 sites)
+  GraphIso/Wielandt/Power.lean               Mathlib import added
+
+All other files in GraphIsoLean/GraphIso/ are vendored unchanged.
+
+Files of this repository
+------------------------
+
+GraphIsoLean/GraphIsoLeanAudit.lean (the axiom audit of the vendored library) and this NOTICE are
+not part of graph-iso-lean; they belong to this repository (Apache License 2.0).

@@ -1061,6 +1061,27 @@ lean_lib ShortestVectorLIP where
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
 
+-- Vendored graph-iso-lean (troyjlee/graph-iso-lean @ 70d55e2, Apache-2.0; see
+-- GraphIsoLean/NOTICE), Babai's quasipolynomial graph isomorphism without CFSG, for [Bab16]: the
+-- import closure of `GraphIso.Wielandt.Final` under upstream's module names, which use the module
+-- system. Only `ShortestVectorLIP/Bab16/` and `ShortestVectorLIP/WordRAM/Bab16/` may import
+-- `GraphIso.*` (docs/tools/build-check.sh checks this); until they exist nothing does, so the
+-- library is a default target of its own.
+@[default_target]
+lean_lib GraphIsoLean where
+  srcDir := "GraphIsoLean"
+  roots := #[`GraphIso.Wielandt.Final]
+  -- Makes every vendored module buildable; the root alone covers only itself and its submodules.
+  globs := #[.submodules `GraphIso]
+
+-- The axiom audit of the vendored library (not part of graph-iso-lean).
+@[default_target]
+lean_lib GraphIsoLeanAudit where
+  srcDir := "GraphIsoLean"
+  roots := #[`GraphIsoLeanAudit]
+  -- The vendored modules use the module system; the audit does not.
+  allowNonModules := true
+
 -- Only in the CFSG mode (`lake build -R -Kcfsg=on`): Schreier's conjecture and the Feit–Thompson
 -- theorem proved from AxiomMath/CFSG, and Theorem 1 without them as hypotheses.
 meta if get_config? cfsg = some "on" then
