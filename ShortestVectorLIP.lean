@@ -1122,6 +1122,12 @@ import ShortestVectorLIP.WordRAM.Bab16.WPrimC
 import ShortestVectorLIP.WordRAM.Bab16.WPrimD
 import ShortestVectorLIP.WordRAM.Bab16.WPrim
 import ShortestVectorLIP.WordRAM.Bab16.WStep
+import ShortestVectorLIP.WordRAM.Bab16.WLoop
+import ShortestVectorLIP.WordRAM.Bab16.WGlueA
+import ShortestVectorLIP.WordRAM.Bab16.WGlueB
+import ShortestVectorLIP.WordRAM.Bab16.WGlueC
+import ShortestVectorLIP.WordRAM.Bab16.WGlue
+import ShortestVectorLIP.WordRAM.Bab16.WCode
 
 /-!
 # ShortestVectorLIP
