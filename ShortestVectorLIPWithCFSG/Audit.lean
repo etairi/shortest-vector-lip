@@ -13,6 +13,10 @@ import ShortestVectorLIPWithCFSG.Degree.Twisted.TrialityD4
 import ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedA
 import ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedE6
 import ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedD
+import ShortestVectorLIPWithCFSG.Degree.Assembly.Dispatch
+import ShortestVectorLIPWithCFSG.Degree.Assembly.Inputs
+import ShortestVectorLIPWithCFSG.Degree.Assembly.LieAut
+import ShortestVectorLIPWithCFSG.Degree.Assembly.Catalog
 import Lean.Util.CollectAxioms
 
 /-!
