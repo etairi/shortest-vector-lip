@@ -1118,6 +1118,23 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Groups.TheoremE.Linear.ElemSection,
     `ShortestVectorLIP.Groups.TheoremE.Linear.NilpotentCase,
     `ShortestVectorLIP.Groups.TheoremE.Inputs,
+    `ShortestVectorLIP.Groups.Degree.Weights,
+    `ShortestVectorLIP.Groups.Degree.PrimeOrder,
+    `ShortestVectorLIP.Groups.Degree.Heisenberg,
+    `ShortestVectorLIP.Groups.Degree.Rank,
+    `ShortestVectorLIP.Groups.Degree.Extraspecial,
+    `ShortestVectorLIP.Groups.Degree.Center,
+    `ShortestVectorLIP.Groups.Degree.Lifting,
+    `ShortestVectorLIP.Groups.Degree.Transport,
+    `ShortestVectorLIP.Groups.Degree.Frobenius,
+    `ShortestVectorLIP.Groups.Degree.Arith.Basic,
+    `ShortestVectorLIP.Groups.Degree.Arith.Formulas,
+    `ShortestVectorLIP.Groups.Degree.Arith.Classical,
+    `ShortestVectorLIP.Groups.Degree.Arith.Exceptional,
+    `ShortestVectorLIP.Groups.Degree.Arith.Special,
+    `ShortestVectorLIP.Groups.Degree.HeisenbergCover,
+    `ShortestVectorLIP.Groups.Degree.SpecialLinear,
+    `ShortestVectorLIP.Groups.Degree.CFBound,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

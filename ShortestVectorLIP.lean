@@ -1162,6 +1162,23 @@ import ShortestVectorLIP.Groups.TheoremE.Linear.TraceBound
 import ShortestVectorLIP.Groups.TheoremE.Linear.ElemSection
 import ShortestVectorLIP.Groups.TheoremE.Linear.NilpotentCase
 import ShortestVectorLIP.Groups.TheoremE.Inputs
+import ShortestVectorLIP.Groups.Degree.Weights
+import ShortestVectorLIP.Groups.Degree.PrimeOrder
+import ShortestVectorLIP.Groups.Degree.Heisenberg
+import ShortestVectorLIP.Groups.Degree.Rank
+import ShortestVectorLIP.Groups.Degree.Extraspecial
+import ShortestVectorLIP.Groups.Degree.Center
+import ShortestVectorLIP.Groups.Degree.Lifting
+import ShortestVectorLIP.Groups.Degree.Transport
+import ShortestVectorLIP.Groups.Degree.Frobenius
+import ShortestVectorLIP.Groups.Degree.Arith.Basic
+import ShortestVectorLIP.Groups.Degree.Arith.Formulas
+import ShortestVectorLIP.Groups.Degree.Arith.Classical
+import ShortestVectorLIP.Groups.Degree.Arith.Exceptional
+import ShortestVectorLIP.Groups.Degree.Arith.Special
+import ShortestVectorLIP.Groups.Degree.HeisenbergCover
+import ShortestVectorLIP.Groups.Degree.SpecialLinear
+import ShortestVectorLIP.Groups.Degree.CFBound
 
 /-!
 # ShortestVectorLIP
