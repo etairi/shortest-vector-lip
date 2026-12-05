@@ -38,6 +38,24 @@ import ShortestVectorLIPWithCFSG.Degree.Sporadic.Ly
 import ShortestVectorLIPWithCFSG.Degree.Sporadic.Fi23
 import ShortestVectorLIPWithCFSG.Degree.Sporadic.Co1
 import ShortestVectorLIPWithCFSG.Degree.Sporadic.Fi22
+import ShortestVectorLIPWithCFSG.Degree.Special.O8Plus2
+import ShortestVectorLIPWithCFSG.Degree.Special.O8Minus2
+import ShortestVectorLIPWithCFSG.Degree.Special.O73
+import ShortestVectorLIPWithCFSG.Degree.Special.U62
+import ShortestVectorLIPWithCFSG.Degree.Special.E6Twisted2Cert
+import ShortestVectorLIPWithCFSG.Degree.Special.E6Twisted2Facts
+import ShortestVectorLIPWithCFSG.Degree.Special.E6Twisted2Model
+import ShortestVectorLIPWithCFSG.Degree.Special.F4Two
+import ShortestVectorLIPWithCFSG.Degree.Special.E6Twisted2
+import ShortestVectorLIPWithCFSG.Degree.Special.F4Ree8
+import ShortestVectorLIPWithCFSG.Degree.Special.Base
+import ShortestVectorLIPWithCFSG.Degree.Special.Alternating
+import ShortestVectorLIPWithCFSG.Degree.Special.Sp6Two
+import ShortestVectorLIPWithCFSG.Degree.Special.Unitary
+import ShortestVectorLIPWithCFSG.Degree.Special.Tits
+import ShortestVectorLIPWithCFSG.Degree.Special.G2
+import ShortestVectorLIPWithCFSG.Degree.Special.Suzuki
+import ShortestVectorLIPWithCFSG.Degree.Special.L34
 import Lean.Util.CollectAxioms
 
 /-!

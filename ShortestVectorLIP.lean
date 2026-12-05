@@ -1187,6 +1187,22 @@ import ShortestVectorLIP.Groups.Degree.Classical.Unipotent
 import ShortestVectorLIP.Groups.Degree.Classical.Siegel
 import ShortestVectorLIP.Groups.Degree.Classical.Symplectic
 import ShortestVectorLIP.Groups.Degree.Twisted.Torus
+import ShortestVectorLIP.Groups.Degree.Special.CoverTools
+import ShortestVectorLIP.Groups.Degree.Special.SmallFields
+import ShortestVectorLIP.Groups.Degree.Special.Orbit
+import ShortestVectorLIP.Groups.Degree.Special.Alternating
+import ShortestVectorLIP.Groups.Degree.Special.Sp6Two
+import ShortestVectorLIP.Groups.Degree.Special.Unitary
+import ShortestVectorLIP.Groups.Degree.Special.G2Three
+import ShortestVectorLIP.Groups.Degree.Special.G2Four
+import ShortestVectorLIP.Groups.Degree.Special.Suzuki
+import ShortestVectorLIP.Groups.Degree.Special.L34
+import ShortestVectorLIP.Groups.Degree.Special.TwoCubeSeven
+import ShortestVectorLIP.Groups.Degree.Special.OrthogonalTwo
+import ShortestVectorLIP.Groups.Degree.Special.OrthogonalThree
+import ShortestVectorLIP.Groups.Degree.Special.UnitarySix
+import ShortestVectorLIP.Groups.Degree.Special.ThreeLocal
+import ShortestVectorLIP.Groups.Degree.Special.RootTorusWeights
 import ShortestVectorLIP.Groups.Degree.Sporadic.SemiregularCover
 import ShortestVectorLIP.Groups.Degree.Twisted.TwistedDFrame
 
