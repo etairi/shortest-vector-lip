@@ -21,10 +21,11 @@ close to its source as possible. They are all structural theorems on finite grou
 algorithm the paper cites is implemented (see below), so `CitedResults` is a proposition.
 
 - two structural theorems: [Rob24] (Theorem 1.2(i), the bound on the Fitting subgroup: a
-  nilpotent normal subgroup of index at most `60^{n-1}` in finite linear groups without large
-  alternating composition factors; its abelian form, Corollary 1.7, is not proved in full in
-  [Rob24] and is not used), and [Col07] Theorem A (Jordan's theorem with index at most `(n + 1)!`
-  for `n ≥ 71`). Both depend on the classification of finite simple groups;
+  nilpotent normal subgroup of index at most `60^{n-1}` in finite linear groups with no
+  alternating composition factor of degree greater than six, the paper's hypothesis; its abelian
+  form, Corollary 1.7, is not proved in full in [Rob24] and is not used), and [Col07] Theorem A
+  (Jordan's theorem, kept in the weaker form "index at most `(2n)^{42n}` for `n ≥ 71`" instead of
+  `(n + 1)!`). Both depend on the classification of finite simple groups;
 - three results on finite groups tied to the classification, bundled as `CFSGConsequences`
   ([`Cited/CFSGConsequences.lean`](ShortestVectorLIP/Cited/CFSGConsequences.lean)): [GK00]
   (finite nonabelian simple groups are 2-generated) and Schreier's conjecture (the outer

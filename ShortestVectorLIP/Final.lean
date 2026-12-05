@@ -359,15 +359,16 @@ structure CitedResults : Prop where
   `CitedResults.O15`, `CitedResults.O11`). -/
   cfsg : CFSGConsequences
   /-- **[Rob24, Theorem 1.2(i)], the bound on `α`** (Robinson, `RobinsonBound`): a finite subgroup
-  `H` of `GL(n, ℂ)` with no alternating composition factor of degree greater than `151` has a
-  nilpotent normal subgroup of index at most `60^{n-1}`, that is, `[H : F(H)] ≤ 60^{n-1}` for the
-  Fitting subgroup `F(H)`. Used in Lemma 10 (`|S_B| ≤ 60^{d-1}`, as `F(E) ≤ R`). The abelian form
-  (the bound on `γ`, and Corollary 1.7) is not used: its proof in [Rob24] is incomplete (see
-  `RobinsonBound`). -/
+  `H` of `GL(n, ℂ)` with no alternating composition factor of degree greater than `6` (the paper's
+  hypothesis; Robinson's theorem allows `151`) has a nilpotent normal subgroup of index at most
+  `60^{n-1}`, that is, `[H : F(H)] ≤ 60^{n-1}` for the Fitting subgroup `F(H)`. Used in Lemma 10
+  (`|S_B| ≤ 60^{d-1}`, as `F(E) ≤ R`). The abelian form (the bound on `γ`, and Corollary 1.7) is
+  not used: its proof in [Rob24] is incomplete (see `RobinsonBound`). -/
   robinson : RobinsonBound
   /-- **[Col07, Theorem A]** (Collins, `CollinsTheoremA`): Jordan's theorem with index at most
-  `(n + 1)!` for `n ≥ 71`. Used in Lemma 12 (`exists_jordanSectionBound`), with Jordan's theorem
-  for every `n` (`CitedResults.collins3`, proved). -/
+  `(2n)^{42 n}` for `n ≥ 71` (weakened from Theorem A's `(n + 1)!`). Used in Lemma 12
+  (`exists_jordanSectionBound`), with Jordan's theorem for every `n` (`CitedResults.collins3`,
+  proved). -/
   collinsA : CollinsTheoremA
 
 /-- **The cited results exist exactly when every cited statement holds**: the structural results

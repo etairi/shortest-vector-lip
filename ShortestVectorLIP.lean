@@ -1161,6 +1161,7 @@ import ShortestVectorLIP.Groups.TheoremE.Linear.QuotAut
 import ShortestVectorLIP.Groups.TheoremE.Linear.TraceBound
 import ShortestVectorLIP.Groups.TheoremE.Linear.ElemSection
 import ShortestVectorLIP.Groups.TheoremE.Linear.NilpotentCase
+import ShortestVectorLIP.Groups.TheoremE.Inputs
 
 /-!
 # ShortestVectorLIP

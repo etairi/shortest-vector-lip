@@ -1117,6 +1117,7 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Groups.TheoremE.Linear.TraceBound,
     `ShortestVectorLIP.Groups.TheoremE.Linear.ElemSection,
     `ShortestVectorLIP.Groups.TheoremE.Linear.NilpotentCase,
+    `ShortestVectorLIP.Groups.TheoremE.Inputs,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
