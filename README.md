@@ -1,7 +1,7 @@
-# Lattice Isomorphism in Single-Exponential Time: a Lean 4 certificate
+# Lean Certificates for Lattice Isomorphism in Single-Exponential Time
 
 A Lean 4 formalization of the manuscript *Lattice Isomorphism in Single-Exponential Time via the
-Geometry of Shortest Vectors*: its Theorem 1, together with the running time, for one fixed program on
+Geometry of Shortest Vectors* ([SingleExponentialLIP.pdf](SingleExponentialLIP.pdf)): its Theorem 1, together with the running time, for one fixed program on
 the word RAM of [cslib-frontier](https://github.com/cslib-community/cslib-frontier).
 
 ## Highlights
@@ -16,7 +16,7 @@ the word RAM of [cslib-frontier](https://github.com/cslib-community/cslib-fronti
 - **No flaw was found in the paper.** Errors found in some of the sources it cites, all repaired or
   avoided, are listed in [FINDINGS.md](FINDINGS.md).
 
-## Main theorems
+## Main Theorems
 
 Default build, [`ShortestVectorLIP/Main.lean`](ShortestVectorLIP/Main.lean):
 
@@ -40,7 +40,7 @@ instructions. It outputs `none` if `G` and `G'` are not isometric, and otherwise
 standard binary encodings. Words of `Θ(n + log b)` bits are needed because the algorithm stores
 `2^{Θ(n)}` words; at this width the instruction bound matches the paper's bound on bit operations.
 
-## What is assumed
+## Assumptions
 
 The paper cites 18 results: six theorems about finite groups and twelve algorithms. Fifteen of them
 are proved or implemented here outright:
@@ -81,7 +81,7 @@ classification from degree bounds for every finite simple group
 subgroups for the 16 families of Lie type, explicit certificates for 17 special small groups, and
 certificates in AxiomMath's models of the 26 sporadic groups, checked by Lean's kernel.
 
-## The cited algorithms
+## Cited Algorithms
 
 Each is implemented, proved correct, and runs on the word RAM as one fixed program with an explicit
 instruction bound. Paths are relative to [`ShortestVectorLIP/`](ShortestVectorLIP/); the word-RAM
@@ -98,7 +98,7 @@ versions are under `WordRAM/`.
 | Quotient-group algorithms [KL90] P16(i), P15(i), P11(iii), P6(i) and [LST26] Theorem 2.11 | after Luks (1987, 1993) and Kantor (1985) (`Algorithm/KL90/`) |
 | Graph isomorphism [Bab16] | Babai's algorithm from the vendored graph-iso-lean, compiled to the word RAM by a verified compiler (`Bab16/`, `WordRAM/Bab16/`) |
 
-## What is formalized
+## Formalization
 
 | Layer | Content |
 | --- | --- |
@@ -133,7 +133,7 @@ docker compose build
 docker compose run --rm certificate
 ```
 
-### Optional: the CFSG build
+### Optional: CFSG Build
 
 ```sh
 lake exe cache get
@@ -156,7 +156,7 @@ the library [`ShortestVectorLIPWithCFSG`](ShortestVectorLIPWithCFSG/) with its o
   `lake update -R -Kcfsg=on`: a `lake update` in the default mode drops the CFSG entries from
   `lake-manifest.json`, which the default build otherwise ignores.
 
-## Repository layout
+## Repository Layout
 
 | Path | Contents |
 | --- | --- |
@@ -172,7 +172,7 @@ the library [`ShortestVectorLIPWithCFSG`](ShortestVectorLIPWithCFSG/) with its o
 
 Each module's docstring describes its content and its sources.
 
-## Vendored code
+## Vendored Code
 
 [`GraphIsoLean/`](GraphIsoLean/) vendors the 281 modules of
 [graph-iso-lean](https://github.com/troyjlee/graph-iso-lean) that `GraphIso.Wielandt.Final` needs: a
@@ -181,7 +181,7 @@ classification. 22 files were ported to Lean v4.36.0 and the pinned Mathlib with
 statement, definition or program; each says so in its first line, and
 [`GraphIsoLean/NOTICE`](GraphIsoLean/NOTICE) lists them. Only `Bab16/` and `WordRAM/Bab16/` import it.
 
-## Dependencies and license
+## Dependencies and License
 
 | Dependency | Pinned revision |
 | --- | --- |
