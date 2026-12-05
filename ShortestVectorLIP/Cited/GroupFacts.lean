@@ -11,8 +11,10 @@ The implementations of the cited permutation-group algorithms of [KL90] (milesto
 radical of a quotient, P16(i); Luks's simplicity test and socle factors, P15(i) and P11(iii);
 E. M. Luks, *Computing the composition factors of a permutation group in polynomial time*,
 Combinatorica 7 (1987) 87–99) use two results on finite groups that are not proved in this
-repository. Each one is stated here as a proposition with Mathlib notions only, to be taken as an
-explicit hypothesis and discharged later from the AxiomMath corpus.
+repository. Each one is stated here as a proposition with Mathlib notions only and taken as an
+explicit hypothesis in the default build; the optional CFSG build mode proves both from the
+AxiomMath corpus (`schreierConjecture_holds`, `feitThompson_holds` in
+`ShortestVectorLIPWithCFSG/`).
 
 * `SchreierConjecture`: for every finite simple group `S`, `Out(S) = Aut(S)/Inn(S)` is solvable.
   Luks uses it in Step 7 of his simplicity test (Luk87, p. 97), and the radical of a quotient

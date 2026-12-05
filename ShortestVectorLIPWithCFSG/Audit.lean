@@ -6,12 +6,13 @@ import Lean.Util.CollectAxioms
 
 Every declaration of the modules of `ShortestVectorLIPWithCFSG` is checked recursively: its axiom
 dependencies may only be Lean's standard foundations `propext`, `Classical.choice` and
-`Quot.sound`. The check follows every constant used, so it runs through AxiomMath's proof of the
-classification of finite simple groups, of Schreier's conjecture and of the Feit–Thompson
-theorem, and through the default library `ShortestVectorLIP` (whose declarations its own
-`Audit.lean` checks in the default build). In particular no `sorryAx` and no `Lean.ofReduceBool`
-(`native_decide`) is used. The axioms of the main results are also printed. This checks proof
-dependencies; it does not check that a statement says what its name claims.
+`Quot.sound`. The check follows every constant used, so it runs through AxiomMath's proofs of the
+classification of finite simple groups, of Schreier's conjecture and of the Feit–Thompson theorem
+(AxiomMath/CFSG) and of two-generation ([GK00], AxiomMath/CFSGCorollary), and through the default
+library `ShortestVectorLIP` (whose declarations its own `Audit.lean` checks in the default build).
+In particular no `sorryAx` and no `Lean.ofReduceBool` (`native_decide`) is used. The axioms of the
+main results are also printed. This checks proof dependencies; it does not check that a statement
+says what its name claims.
 -/
 
 open Lean Elab Command in
@@ -28,7 +29,8 @@ run_elab do
             throwError "Unexpected axiom {axiomName} in {name}"
         checked := checked + 1
   for name in [``ShortestVectorLIP.classificationStatement_holds,
-      ``ShortestVectorLIP.schreierConjecture_holds, ``ShortestVectorLIP.feitThompson_holds,
+      ``ShortestVectorLIP.guralnickKantor_holds, ``ShortestVectorLIP.schreierConjecture_holds,
+      ``ShortestVectorLIP.feitThompson_holds, ``ShortestVectorLIP.cfsgConsequences_holds,
       ``ShortestVectorLIP.compactLatticeIsomorphismTheorem_of_citedCore,
       ``ShortestVectorLIP.compactLatticeIsomorphismTheorem_of_cfsg_unbundled] do
     logInfo m!"{name} depends on axioms: {← Lean.collectAxioms name}"
