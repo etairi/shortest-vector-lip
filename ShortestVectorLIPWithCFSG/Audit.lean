@@ -17,6 +17,27 @@ import ShortestVectorLIPWithCFSG.Degree.Assembly.Dispatch
 import ShortestVectorLIPWithCFSG.Degree.Assembly.Inputs
 import ShortestVectorLIPWithCFSG.Degree.Assembly.LieAut
 import ShortestVectorLIPWithCFSG.Degree.Assembly.Catalog
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Common
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Packed
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Monster
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Baby
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.J4
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Fi24
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.McL
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Th
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Mathieu
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Janko
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Conway
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.HigmanSims
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Held
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Rudvalis
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Suzuki
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.ONan
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.HaradaNorton
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Ly
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Fi23
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Co1
+import ShortestVectorLIPWithCFSG.Degree.Sporadic.Fi22
 import Lean.Util.CollectAxioms
 
 /-!

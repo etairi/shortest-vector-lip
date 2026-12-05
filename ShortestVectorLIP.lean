@@ -1180,11 +1180,14 @@ import ShortestVectorLIP.Groups.Degree.HeisenbergCover
 import ShortestVectorLIP.Groups.Degree.SpecialLinear
 import ShortestVectorLIP.Groups.Degree.CFBound
 import ShortestVectorLIP.Groups.Degree.Exceptional.RootHeisenberg
+import ShortestVectorLIP.Groups.Degree.Sporadic.Register
 import ShortestVectorLIP.Groups.Degree.Assembly.Basic
+import ShortestVectorLIP.Groups.Degree.Sporadic.ExtraspecialCover
 import ShortestVectorLIP.Groups.Degree.Classical.Unipotent
 import ShortestVectorLIP.Groups.Degree.Classical.Siegel
 import ShortestVectorLIP.Groups.Degree.Classical.Symplectic
 import ShortestVectorLIP.Groups.Degree.Twisted.Torus
+import ShortestVectorLIP.Groups.Degree.Sporadic.SemiregularCover
 import ShortestVectorLIP.Groups.Degree.Twisted.TwistedDFrame
 
 /-!
