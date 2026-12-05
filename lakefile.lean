@@ -1250,6 +1250,7 @@ lean_lib ShortestVectorLIPWithCFSG where
     `ShortestVectorLIPWithCFSG.Degree.Special.G2,
     `ShortestVectorLIPWithCFSG.Degree.Special.Suzuki,
     `ShortestVectorLIPWithCFSG.Degree.Special.L34,
+    `ShortestVectorLIPWithCFSG.Degree.Assembly.Final,
     `ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedD,
     `ShortestVectorLIPWithCFSG.Main, `ShortestVectorLIPWithCFSG.Audit]
   -- AxiomMath/CFSG, CFSGCorollary, TauCeti and Mathlib use the module system; these files do not.
