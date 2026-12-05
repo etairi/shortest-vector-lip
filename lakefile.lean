@@ -1084,6 +1084,12 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.WordRAM.Bab16.WGlueC,
     `ShortestVectorLIP.WordRAM.Bab16.WGlue,
     `ShortestVectorLIP.WordRAM.Bab16.WCode,
+    `ShortestVectorLIP.Groups.Fitting.Defs,
+    `ShortestVectorLIP.Groups.Fitting.Basic,
+    `ShortestVectorLIP.Groups.Fitting.Quasisimple,
+    `ShortestVectorLIP.Groups.Fitting.Components,
+    `ShortestVectorLIP.Groups.Fitting.CompositionFactors,
+    `ShortestVectorLIP.Groups.Fitting.ComponentsPi,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true

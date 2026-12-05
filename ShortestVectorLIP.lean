@@ -1128,6 +1128,12 @@ import ShortestVectorLIP.WordRAM.Bab16.WGlueB
 import ShortestVectorLIP.WordRAM.Bab16.WGlueC
 import ShortestVectorLIP.WordRAM.Bab16.WGlue
 import ShortestVectorLIP.WordRAM.Bab16.WCode
+import ShortestVectorLIP.Groups.Fitting.Defs
+import ShortestVectorLIP.Groups.Fitting.Basic
+import ShortestVectorLIP.Groups.Fitting.Quasisimple
+import ShortestVectorLIP.Groups.Fitting.Components
+import ShortestVectorLIP.Groups.Fitting.CompositionFactors
+import ShortestVectorLIP.Groups.Fitting.ComponentsPi
 
 /-!
 # ShortestVectorLIP
