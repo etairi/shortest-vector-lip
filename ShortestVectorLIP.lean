@@ -1134,6 +1134,33 @@ import ShortestVectorLIP.Groups.Fitting.Quasisimple
 import ShortestVectorLIP.Groups.Fitting.Components
 import ShortestVectorLIP.Groups.Fitting.CompositionFactors
 import ShortestVectorLIP.Groups.Fitting.ComponentsPi
+import ShortestVectorLIP.Groups.TheoremE.Defs
+import ShortestVectorLIP.Groups.TheoremE.Interfaces
+import ShortestVectorLIP.Groups.TheoremE.Assembly
+import ShortestVectorLIP.Groups.TheoremE.Collins.ChermakDelgado
+import ShortestVectorLIP.Groups.TheoremE.Perm.Intransitive
+import ShortestVectorLIP.Groups.TheoremE.Perm.Imprimitive
+import ShortestVectorLIP.Groups.TheoremE.Perm.Affine
+import ShortestVectorLIP.Groups.TheoremE.Perm.NonAffine
+import ShortestVectorLIP.Groups.TheoremE.Linear.Basic
+import ShortestVectorLIP.Groups.TheoremE.Linear.ComponentGroup
+import ShortestVectorLIP.Groups.TheoremE.Linear.ComponentTensor
+import ShortestVectorLIP.Groups.TheoremE.Linear.ComponentRep
+import ShortestVectorLIP.Groups.TheoremE.Linear.ComponentCase
+import ShortestVectorLIP.Groups.TheoremE.Linear.Multiplicity
+import ShortestVectorLIP.Groups.TheoremE.Linear.Reducible
+import ShortestVectorLIP.Groups.TheoremE.Linear.Imprimitive
+import ShortestVectorLIP.Groups.TheoremE.Collins.MonomialBlocks
+import ShortestVectorLIP.Groups.TheoremE.Collins.Monomial
+import ShortestVectorLIP.Groups.TheoremE.Collins.ScalarIndex
+import ShortestVectorLIP.Groups.TheoremE.Collins.AlternatingDegree
+import ShortestVectorLIP.Groups.TheoremE.Collins.AlternatingStep
+import ShortestVectorLIP.Groups.TheoremE.Linear.Arith
+import ShortestVectorLIP.Groups.TheoremE.Linear.CommPairing
+import ShortestVectorLIP.Groups.TheoremE.Linear.QuotAut
+import ShortestVectorLIP.Groups.TheoremE.Linear.TraceBound
+import ShortestVectorLIP.Groups.TheoremE.Linear.ElemSection
+import ShortestVectorLIP.Groups.TheoremE.Linear.NilpotentCase
 
 /-!
 # ShortestVectorLIP
