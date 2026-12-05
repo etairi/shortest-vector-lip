@@ -1135,6 +1135,12 @@ lean_lib ShortestVectorLIP where
     `ShortestVectorLIP.Groups.Degree.HeisenbergCover,
     `ShortestVectorLIP.Groups.Degree.SpecialLinear,
     `ShortestVectorLIP.Groups.Degree.CFBound,
+    `ShortestVectorLIP.Groups.Degree.Exceptional.RootHeisenberg,
+    `ShortestVectorLIP.Groups.Degree.Classical.Unipotent,
+    `ShortestVectorLIP.Groups.Degree.Classical.Siegel,
+    `ShortestVectorLIP.Groups.Degree.Classical.Symplectic,
+    `ShortestVectorLIP.Groups.Degree.Twisted.Torus,
+    `ShortestVectorLIP.Groups.Degree.Twisted.TwistedDFrame,
     `ShortestVectorLIP.Audit]
   -- Mathlib and cslib-frontier use the module system; these files do not.
   allowNonModules := true
@@ -1168,6 +1174,20 @@ meta if get_config? cfsg = some "on" then
 lean_lib ShortestVectorLIPWithCFSG where
   roots := #[`ShortestVectorLIPWithCFSG.Classification, `ShortestVectorLIPWithCFSG.FeitThompson,
     `ShortestVectorLIPWithCFSG.Schreier, `ShortestVectorLIPWithCFSG.GuralnickKantor,
+    `ShortestVectorLIPWithCFSG.Degree.Multiplier,
+    `ShortestVectorLIPWithCFSG.Degree.TypeA,
+    `ShortestVectorLIPWithCFSG.Degree.Bridges,
+    `ShortestVectorLIPWithCFSG.Degree.Exceptional.Adjoint,
+    `ShortestVectorLIPWithCFSG.Degree.Exceptional.Catalog,
+    `ShortestVectorLIPWithCFSG.Degree.Classical.Symplectic,
+    `ShortestVectorLIPWithCFSG.Degree.Classical.Orthogonal,
+    `ShortestVectorLIPWithCFSG.Degree.Twisted.Multiplier,
+    `ShortestVectorLIPWithCFSG.Degree.Twisted.Suzuki,
+    `ShortestVectorLIPWithCFSG.Degree.Twisted.Ree,
+    `ShortestVectorLIPWithCFSG.Degree.Twisted.TrialityD4,
+    `ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedA,
+    `ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedE6,
+    `ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedD,
     `ShortestVectorLIPWithCFSG.Main, `ShortestVectorLIPWithCFSG.Audit]
   -- AxiomMath/CFSG, CFSGCorollary, TauCeti and Mathlib use the module system; these files do not.
   allowNonModules := true

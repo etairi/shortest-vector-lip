@@ -1,4 +1,18 @@
 import ShortestVectorLIPWithCFSG.Main
+import ShortestVectorLIPWithCFSG.Degree.TypeA
+import ShortestVectorLIPWithCFSG.Degree.Bridges
+import ShortestVectorLIPWithCFSG.Degree.Exceptional.Catalog
+import ShortestVectorLIPWithCFSG.Degree.Multiplier
+import ShortestVectorLIPWithCFSG.Degree.Exceptional.Adjoint
+import ShortestVectorLIPWithCFSG.Degree.Classical.Symplectic
+import ShortestVectorLIPWithCFSG.Degree.Classical.Orthogonal
+import ShortestVectorLIPWithCFSG.Degree.Twisted.Multiplier
+import ShortestVectorLIPWithCFSG.Degree.Twisted.Suzuki
+import ShortestVectorLIPWithCFSG.Degree.Twisted.Ree
+import ShortestVectorLIPWithCFSG.Degree.Twisted.TrialityD4
+import ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedA
+import ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedE6
+import ShortestVectorLIPWithCFSG.Degree.Twisted.TwistedD
 import Lean.Util.CollectAxioms
 
 /-!
