@@ -1,8 +1,9 @@
 # Lean Certificates for Lattice Isomorphism in Single-Exponential Time
 
-A Lean 4 formalization of the manuscript *Lattice Isomorphism in Single-Exponential Time via the
-Geometry of Shortest Vectors* ([SingleExponentialLIP.pdf](SingleExponentialLIP.pdf)): its Theorem 1, together with the running time, for one fixed program on
-the word RAM of [cslib-frontier](https://github.com/cslib-community/cslib-frontier).
+A Lean 4 formalization of the manuscript *Lattice Isomorphism in Single-Exponential Time*
+([SingleExponentialLIP.pdf](SingleExponentialLIP.pdf)): its Theorem 1, together with the running
+time, for one fixed program on the word RAM of
+[cslib-frontier](https://github.com/cslib-community/cslib-frontier).
 
 ## Highlights
 
