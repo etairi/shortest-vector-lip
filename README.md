@@ -5,6 +5,10 @@ A Lean 4 formalization of the manuscript *Lattice Isomorphism in Single-Exponent
 time, for one fixed program on the word RAM of
 [cslib-frontier](https://github.com/cslib-community/cslib-frontier).
 
+Browse the formalization on its
+[VisualProof board](https://visualproof.erkantairi.com/shortest-vector-lip): the declaration graph
+of the default build, with the main theorem highlighted.
+
 ## Highlights
 
 - **Theorem 1 is proved.** The default build proves it from five published theorems about finite
