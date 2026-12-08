@@ -107,7 +107,7 @@ versions are under `WordRAM/`.
 
 | Layer | Content |
 | --- | --- |
-| Mathematics (§§2–6) | Lemmas 1–20, Theorems 2 and 3, Corollaries 1 and 2, Propositions 1 and 2 |
+| Mathematics (§§2–6) | Lemmas 1–20, Theorems 2 and 3, Corollaries 1 and 2, Proposition 1 |
 | Executable algorithm | Algorithm 1.1 and `Shell_D` as computable functions, with Theorem 1's output specification |
 | Word RAM | One fixed program: multi-word arithmetic, linear algebra, permutation and matrix groups, the driver, input parsing and output printing, each refining the executable algorithm exactly |
 | Running time | At most `2^{2^199 n}` recursive calls (Theorem 3) and heights `2^{O(n)} (b + 1)` (Lemma 20), hence `2^{c n} (b + 1)^c` instructions |
